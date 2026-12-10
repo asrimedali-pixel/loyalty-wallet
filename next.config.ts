@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+// Tells next-intl where the per-request language settings live.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -12,6 +15,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  experimental: {
+    serverActions: {
+      // Logos are resized in the browser first; this leaves room for them.
+      bodySizeLimit: "3mb",
+    },
+  },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

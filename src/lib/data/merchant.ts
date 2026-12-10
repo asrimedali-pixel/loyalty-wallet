@@ -1,0 +1,61 @@
+import "server-only";
+
+import { cache } from "react";
+
+import type { Tables } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+
+/**
+ * The one place that reads "who is logged in and which business is theirs".
+ * Pages and server actions call these instead of querying Supabase directly.
+ * `cache` makes repeated calls in the same request hit the database once.
+ */
+
+export type SessionUser = { id: string; email: string };
+
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+});
+
+export type MerchantContext = {
+  role: "owner" | "staff";
+  merchant: Tables<"merchants">;
+  program: Tables<"loyalty_programs"> | null;
+};
+
+/** The logged-in user's business, their role in it, and its active loyalty program. */
+export const getMyMerchantContext = cache(async (): Promise<MerchantContext | null> => {
+  const user = await getSessionUser();
+  if (!user) return null;
+
+  const supabase = await createClient();
+  const { data: membership, error } = await supabase
+    .from("merchant_users")
+    .select("merchant_id, role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load membership: ${error.message}`);
+  if (!membership) return null;
+
+  const [merchantResult, programResult] = await Promise.all([
+    supabase.from("merchants").select("*").eq("id", membership.merchant_id).single(),
+    supabase
+      .from("loyalty_programs")
+      .select("*")
+      .eq("merchant_id", membership.merchant_id)
+      .eq("active", true)
+      .maybeSingle(),
+  ]);
+  if (merchantResult.error) {
+    throw new Error(`Could not load business: ${merchantResult.error.message}`);
+  }
+  if (programResult.error) {
+    throw new Error(`Could not load loyalty program: ${programResult.error.message}`);
+  }
+
+  return { role: membership.role, merchant: merchantResult.data, program: programResult.data };
+});

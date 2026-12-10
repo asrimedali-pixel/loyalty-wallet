@@ -1,0 +1,352 @@
+/**
+ * TypeScript description of the database (tables, columns, functions).
+ * It lets the editor catch typos like `.from("merchnts")` before you run the app.
+ *
+ * Written by hand to match supabase/migrations. Once your Supabase project
+ * exists you can regenerate it automatically with:
+ *   npx supabase gen types typescript --project-id <your-project-id> > src/lib/supabase/database.types.ts
+ */
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type MerchantRole = "owner" | "staff";
+type MerchantStatus = "active" | "suspended";
+type PlanCode = "trial" | "starter" | "pro";
+type CampaignType = "manual" | "birthday" | "slow_day";
+type CampaignStatus = "draft" | "scheduled" | "active" | "paused" | "sent" | "cancelled";
+type SendStatus = "sending" | "sent" | "failed";
+type PaymentMethod = "bank_transfer" | "cash" | "online";
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "12";
+  };
+  public: {
+    Tables: {
+      merchants: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          category: string;
+          logo_url: string | null;
+          brand_color: string;
+          city: string | null;
+          phone: string | null;
+          default_locale: string;
+          timezone: string;
+          average_ticket_mad: number | null;
+          plan: PlanCode;
+          status: MerchantStatus;
+          paid_until: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          slug: string;
+          category: string;
+          logo_url?: string | null;
+          brand_color?: string;
+          city?: string | null;
+          phone?: string | null;
+          default_locale?: string;
+          timezone?: string;
+          average_ticket_mad?: number | null;
+          plan?: PlanCode;
+          status?: MerchantStatus;
+          paid_until?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["merchants"]["Insert"]>;
+        Relationships: [];
+      };
+      merchant_users: {
+        Row: {
+          merchant_id: string;
+          user_id: string;
+          role: MerchantRole;
+          display_name: string | null;
+          created_at: string;
+        };
+        Insert: {
+          merchant_id: string;
+          user_id: string;
+          role: MerchantRole;
+          display_name?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["merchant_users"]["Insert"]>;
+        Relationships: [];
+      };
+      platform_admins: {
+        Row: { user_id: string; created_at: string };
+        Insert: { user_id: string; created_at?: string };
+        Update: { user_id?: string; created_at?: string };
+        Relationships: [];
+      };
+      loyalty_programs: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          card_title: string;
+          stamps_required: number;
+          reward_text: string;
+          active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          card_title: string;
+          stamps_required?: number;
+          reward_text: string;
+          active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["loyalty_programs"]["Insert"]>;
+        Relationships: [];
+      };
+      customers: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          name: string;
+          phone: string;
+          birth_day: number | null;
+          birth_month: number | null;
+          locale: string;
+          consent_at: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          name: string;
+          phone: string;
+          birth_day?: number | null;
+          birth_month?: number | null;
+          locale?: string;
+          consent_at?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["customers"]["Insert"]>;
+        Relationships: [];
+      };
+      passes: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          customer_id: string;
+          program_id: string;
+          serial_number: string;
+          auth_token: string;
+          stamps: number;
+          rewards_redeemed: number;
+          last_message: string | null;
+          last_message_at: string | null;
+          google_object_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          customer_id: string;
+          program_id: string;
+          serial_number?: string;
+          auth_token?: string;
+          stamps?: number;
+          rewards_redeemed?: number;
+          last_message?: string | null;
+          last_message_at?: string | null;
+          google_object_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["passes"]["Insert"]>;
+        Relationships: [];
+      };
+      visits: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          pass_id: string;
+          staff_user_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          pass_id: string;
+          staff_user_id?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["visits"]["Insert"]>;
+        Relationships: [];
+      };
+      reward_redemptions: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          pass_id: string;
+          staff_user_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          pass_id: string;
+          staff_user_id?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["reward_redemptions"]["Insert"]>;
+        Relationships: [];
+      };
+      campaigns: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          type: CampaignType;
+          title: string;
+          message: string;
+          status: CampaignStatus;
+          scheduled_at: string | null;
+          weekdays: number[] | null;
+          send_hour: number | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          type: CampaignType;
+          title: string;
+          message: string;
+          status?: CampaignStatus;
+          scheduled_at?: string | null;
+          weekdays?: number[] | null;
+          send_hour?: number | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["campaigns"]["Insert"]>;
+        Relationships: [];
+      };
+      campaign_sends: {
+        Row: {
+          id: string;
+          campaign_id: string;
+          merchant_id: string;
+          run_date: string;
+          status: SendStatus;
+          recipients_count: number;
+          error: string | null;
+          started_at: string;
+          finished_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          campaign_id: string;
+          merchant_id: string;
+          run_date: string;
+          status?: SendStatus;
+          recipients_count?: number;
+          error?: string | null;
+          started_at?: string;
+          finished_at?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["campaign_sends"]["Insert"]>;
+        Relationships: [];
+      };
+      apple_device_registrations: {
+        Row: {
+          device_library_id: string;
+          pass_id: string;
+          push_token: string;
+          created_at: string;
+        };
+        Insert: {
+          device_library_id: string;
+          pass_id: string;
+          push_token: string;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["apple_device_registrations"]["Insert"]>;
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          amount_mad: number;
+          method: PaymentMethod;
+          period_start: string;
+          period_end: string;
+          provider: string | null;
+          reference: string | null;
+          note: string | null;
+          recorded_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          amount_mad: number;
+          method: PaymentMethod;
+          period_start: string;
+          period_end: string;
+          provider?: string | null;
+          reference?: string | null;
+          note?: string | null;
+          recorded_by?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
+        Relationships: [];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      create_merchant: {
+        Args: {
+          p_name: string;
+          p_slug: string;
+          p_category: string;
+          p_brand_color: string;
+          p_city: string;
+          p_card_title: string;
+          p_stamps_required: number;
+          p_reward_text: string;
+          p_default_locale?: string;
+        };
+        Returns: string;
+      };
+      is_slug_available: {
+        Args: { p_slug: string };
+        Returns: boolean;
+      };
+    };
+    Enums: {
+      merchant_role: MerchantRole;
+      merchant_status: MerchantStatus;
+      plan_code: PlanCode;
+      campaign_type: CampaignType;
+      campaign_status: CampaignStatus;
+      send_status: SendStatus;
+      payment_method: PaymentMethod;
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+export type Tables<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Row"];

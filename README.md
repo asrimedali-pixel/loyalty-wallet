@@ -1,36 +1,172 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wafa — digital loyalty cards for Moroccan shops
 
-## Getting Started
+> "Wafa" (وفا) is a placeholder name. Change it in `messages/ar.json` and
+> `messages/fr.json` (`Common.appName`) whenever you pick the real name.
 
-First, run the development server:
+Businesses (salons, cafés, shops…) create a loyalty card. Customers add it to
+Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
+gets a reward. The app speaks **Darija (Arabic script, right-to-left)** by
+default and **French** as second language.
+
+**Status: Phase 1 is done.** That covers:
+
+- email login with a 6-digit code
+- business onboarding in 3 steps
+- a card designer with a live preview
+- the dashboard
+
+Wallet passes come in Phase 2.
+
+---
+
+## 1. What you need on your computer
+
+- **Node.js 22 or newer.** Check with `node -v`. Download it from https://nodejs.org.
+- **A free Supabase account** at https://supabase.com.
+
+## 2. Create the Supabase project (one time, about 10 minutes)
+
+> I couldn't open Supabase's website from my work environment. The menu names
+> below are correct as of late 2026, but a label may be slightly different.
+
+1. On https://supabase.com/dashboard, click **New project**.
+   - Region: pick a European one (e.g. *West EU (Paris)* or *Central EU (Frankfurt)*). It's closest to Morocco.
+   - Save the database password somewhere safe. The app doesn't need it, but you may later.
+2. **Create the tables.** In the left menu, open **SQL Editor**, then **New query**.
+   Open `supabase/migrations/20261210000000_initial_schema.sql` from this project, copy **all** of it,
+   paste it into the editor and click **Run**. You should see "Success. No rows returned".
+3. **Login emails.** In the left menu, go to **Authentication → Emails** (the templates):
+   - Open **Magic link**. Set the subject to `Code dyal dkhoul / Code de connexion`, replace the body with
+     the whole content of `supabase/templates/login-code.html`, then click **Save**.
+   - Open **Confirm signup** and do exactly the same thing (same file). New users get this email.
+   - The email shows the code **and** a link. Both work.
+4. **Website address.** Go to **Authentication → URL Configuration**:
+   - **Site URL**: `http://localhost:3000`
+   - **Redirect URLs**: add `http://localhost:3000/**`
+   - When the app goes online, change the Site URL to `https://your-domain.ma` and add `https://your-domain.ma/**`.
+5. Check that **Authentication → Sign In / Providers → Email** is enabled. It is enabled by default.
+
+### Where to find the keys
+
+The app needs two values from Supabase. The easiest place to get them is the **Connect** button at the top of
+your project's dashboard. Or:
+
+| What | Where in the Supabase dashboard | Looks like | Goes in `.env.local` as |
+|---|---|---|---|
+| Project URL | **Project Settings → Data API** (or the **Connect** button) | `https://abcdefgh.supabase.co` | `NEXT_PUBLIC_SUPABASE_URL` |
+| Publishable key | **Project Settings → API Keys**, then the **Publishable key** row | `sb_publishable_...` | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
+
+- If your project only shows "anon" and "service_role" keys (tab **Legacy API Keys**), use the **anon** key instead.
+  It's a long text starting with `eyJ`. It works the same way.
+- The **secret key** (`sb_secret_...`, or the legacy **service_role** key) is **not needed yet**. It comes in Phase 2.
+  Never put it in a variable starting with `NEXT_PUBLIC_`, never paste it in chat, and never commit it.
+
+### About the emails Supabase sends
+
+Supabase's built-in email sender is only for testing:
+
+- it sends just **a few emails per hour**
+- it may only deliver to the email addresses of your Supabase team
+
+That's enough to test with your own email. **Before real businesses sign up**, connect a real email service
+under **Project Settings → Authentication → SMTP Settings**. Resend and Brevo both have free plans.
+I'll remind you before launch.
+
+## 3. Run the app on your computer
+
+```bash
+npm install                 # first time only: downloads the libraries
+cp .env.example .env.local  # creates your private settings file
+```
+
+Open `.env.local` and fill in the two Supabase values from the table above. Keep
+`NEXT_PUBLIC_SITE_URL=http://localhost:3000`. Then run:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 on your computer. To try it on your phone, your phone must be on the same Wi-Fi.
+Use the "Network" address that `npm run dev` prints, and add it to the Redirect URLs in Supabase too.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 4. Test Phase 1 by hand (5 minutes)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
+2. Click **Start for free** (بدا فابور). Type your email and you get an email with a 6-digit code.
+   Type the code and you land on **"Create your card"**. The link in the email works too.
+3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
+   fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
+   in small Latin letters, e.g. `salon-yasmine`. Try `admin`: it's refused, because some words are reserved for the app.
+4. **Step 2:** upload a logo (PNG/JPG/WebP) and pick a color. The card preview changes immediately.
+5. **Step 3:** choose the number of stamps (2–20) and type the reward. Click **صاوب البطاقة**.
+6. You arrive on the **dashboard**. You should see:
+   - your business name
+   - "free trial until …" (14 days from today)
+   - your card
+   - your customer link
+7. Click **Edit card**, change something, then save. The dashboard shows the change.
+8. Click the exit icon (top corner) to log out. Opening `localhost:3000/dashboard` now sends you to the login page.
 
-## Learn More
+**Make yourself super admin** (needed in Phase 6). After logging in once, run this in the Supabase **SQL Editor**:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+insert into public.platform_admins (user_id)
+select id from auth.users where email = 'your-email@example.com';
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 5. Automatic checks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run check   # lint (code style) + typecheck + unit tests
+npm run build   # makes sure the production build works
+```
 
-## Deploy on Vercel
+There is also a database security test. It needs PostgreSQL 15+ installed locally (`psql` command).
+**Never** run it against your real Supabase project:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+scripts/check-db.sh postgres://postgres@localhost:5432/postgres
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+It creates a throwaway database called `loyalty_checks` and checks that:
+
+- one business can never see or change another business's data
+- staff can't do owner things
+- customers can't add stamps themselves
+
+…and more. Every line should say `PASS`.
+
+## 6. Language and text
+
+- All text lives in `messages/ar.json` (Darija) and `messages/fr.json` (French). The code never contains user-facing sentences.
+- **Please have a native Darija speaker read `messages/ar.json`** before launch, and adjust the words to how your customers talk.
+- A test checks that both files have the same keys. If you add a sentence in one file, add it in the other.
+
+## 7. How the code is organised
+
+```
+supabase/migrations/      the database: tables + security rules (RLS)
+supabase/templates/       the login email
+supabase/checks/          database security tests (local only)
+messages/                 Darija + French text
+src/proxy.ts              runs before every page: language + login check
+src/i18n/                 language settings
+src/app/[locale]/         the pages (home, login, onboarding, dashboard, card editor)
+src/app/auth/confirm/     the link inside the login email
+src/components/ui/        basic building blocks (buttons, inputs, cards)
+src/components/card-preview/   the wallet card preview
+src/components/card-designer/  the form pieces (color picker, stamps, logo…)
+src/lib/validation/       rules for what users can type (names, slug, colors)
+src/lib/supabase/         connection to Supabase
+```
+
+## 8. Coming next, and what you'll need to provide
+
+| Phase | What | What you'll need to give me |
+|---|---|---|
+| 2 | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Supabase **secret key**. Later: Apple Developer account ($99/year) + Pass Type ID certificate, Google Wallet issuer account + service account JSON |
+| 3 | Staff scanning, stamps, rewards, live pass updates | Same Apple/Google items |
+| 4 | Campaigns (manual, birthday, slow days) | A real email/SMTP service; maybe an SMS provider |
+| 5 | Dashboard stats | Nothing |
+| 6 | Admin panel + manual billing | Nothing (CMI online payment later) |
+| Launch | Online on Vercel | A domain name + a Vercel account |

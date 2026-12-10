@@ -1,0 +1,185 @@
+{
+  "Common": {
+    "appName": "وفا",
+    "loading": "كنحملو...",
+    "soon": "قريبا",
+    "back": "رجع",
+    "signOut": "خروج",
+    "language": "اللغة",
+    "languages": {
+      "ar-MA": "الدارجة",
+      "fr-MA": "Français"
+    }
+  },
+  "Metadata": {
+    "title": "وفا: بطاقة الوفاء فالتيليفون",
+    "description": "بطاقة الوفاء ديال المحل ديالك فـ Apple Wallet و Google Wallet، بلا تطبيق."
+  },
+  "Landing": {
+    "badge": "للصالونات، القهاوي والحوانت",
+    "title": "بطاقة الوفاء ديال المحل ديالك، فتيليفون الكليان",
+    "subtitle": "الكليان كيزيدو البطاقة لـ Apple Wallet ولا Google Wallet بلا ما يتيليشارجيو حتى تطبيق. كل زيارة طابع، والهدية كتجي بوحدها.",
+    "cta": "بدا فابور",
+    "login": "عندي حساب",
+    "trial": "14 يوم فابور، بلا كارط بنكية",
+    "features": {
+      "scan": {
+        "title": "سكاني وزيد طابع",
+        "text": "الخدام كيسكاني البطاقة من التيليفون ديالو، والطابع كيتزاد فالبلاصة."
+      },
+      "notify": {
+        "title": "العروض كتوصل للتيليفون",
+        "text": "صيفط عرض، وكيبان للكليان فالشاشة ديال التيليفون."
+      },
+      "stats": {
+        "title": "شوف شكون كيرجع",
+        "text": "شحال من كليان جديد، شحال رجعو، وشحال من هدية عطيتي."
+      }
+    }
+  },
+  "Auth": {
+    "title": "مرحبا بيك",
+    "subtitle": "دخل الإيميل ديالك، وغادي نصيفطو ليك كود باش تدخل.",
+    "newAccountNote": "إلا كانت هادي أول مرة، غادي يتصاوب ليك حساب أوتوماتيكيا.",
+    "emailLabel": "الإيميل",
+    "emailPlaceholder": "nom@exemple.com",
+    "sendCode": "صيفط ليا الكود",
+    "sending": "كنصيفطو...",
+    "codeTitle": "دخل الكود",
+    "codeSubtitle": "صيفطنا كود لـ {email}. إلا ماشفتيهش، شوف حتى فـ Spam.",
+    "codeLabel": "الكود",
+    "verify": "دخل",
+    "verifying": "كنتأكدو...",
+    "changeEmail": "بدل الإيميل",
+    "resend": "عاود صيفط الكود",
+    "resendIn": "تقدر تعاود تصيفط من بعد {seconds} ثانية",
+    "codeResent": "صيفطنا كود جديد",
+    "errors": {
+      "invalidEmail": "هاد الإيميل ماشي صحيح",
+      "invalidCode": "الكود غالط ولا سالا الوقت ديالو",
+      "tooManyRequests": "بزاف ديال المحاولات. تسنى شوية وعاود.",
+      "linkInvalid": "الرابط مابقاش صالح. طلب كود جديد.",
+      "generic": "وقع مشكل. عاود من بعد شوية."
+    }
+  },
+  "Categories": {
+    "beauty_salon": "صالون التجميل",
+    "barbershop": "حلاق",
+    "cafe": "قهوة",
+    "restaurant": "ريسطو",
+    "bakery": "مخبزة وحلويات",
+    "clothing": "حوايج",
+    "other": "آخر"
+  },
+  "CardPreview": {
+    "caption": "هكا غادي تبان البطاقة فالتيليفون",
+    "stamps": "الطوابع",
+    "reward": "الهدية",
+    "customer": "الكليان",
+    "demoCustomer": "خديجة",
+    "businessPlaceholder": "المحل ديالك",
+    "rewardPlaceholder": "الهدية ديالك",
+    "titlePlaceholder": "بطاقة الوفاء",
+    "scanHint": "وري هاد الكود فالكاسة",
+    "rewardRule": "{count, plural, two {جوج طوابع} few {# طوابع} other {# طابع}} = <bdi>{reward}</bdi>"
+  },
+  "CardForm": {
+    "nameLabel": "سمية المحل",
+    "namePlaceholder": "مثلا: صالون ياسمين",
+    "categoryLabel": "شنو نوع المحل؟",
+    "cityLabel": "المدينة",
+    "cityPlaceholder": "مثلا: الدار البيضاء",
+    "optional": "(ماشي ضروري)",
+    "logoLabel": "اللوغو",
+    "logoHelp": "PNG، JPG ولا WebP. غادي نصغروه أوتوماتيكيا.",
+    "logoChoose": "ختار صورة",
+    "logoChange": "بدل الصورة",
+    "logoRemove": "حيد",
+    "logoProcessing": "كنوجدو الصورة...",
+    "colorLabel": "اللون ديال البطاقة",
+    "customColor": "لون آخر",
+    "stampsLabel": "شحال من طابع باش ياخد الهدية؟",
+    "stampsValue": "{count, plural, two {جوج طوابع} few {# طوابع} other {# طابع}}",
+    "fewerStamps": "نقص طابع",
+    "moreStamps": "زيد طابع",
+    "rewardLabel": "شنو هي الهدية؟",
+    "rewardPlaceholder": "مثلا: براشينغ فابور",
+    "cardTitleLabel": "سمية البطاقة",
+    "cardTitlePlaceholder": "بطاقة الوفاء",
+    "slugLabel": "العنوان ديال الصفحة ديالك",
+    "slugHelp": "هادا هو الرابط اللي غادي يحلو الكليان ملي يسكانيو الكود. حروف لاتينية صغار، أرقام و -",
+    "slugChecking": "كنشوفو واش متوفر...",
+    "slugAvailable": "متوفر",
+    "slugLocked": "العنوان ماكيتبدلش حيت غادي يكون مطبوع فالكود QR. إلا بغيتي تبدلو، تواصل معانا."
+  },
+  "Onboarding": {
+    "title": "صاوب البطاقة ديالك",
+    "subtitle": "3 مراحل صغار، والبطاقة كتبان قدامك وانت كتكتب.",
+    "stepOf": "المرحلة {current} من {total}",
+    "steps": {
+      "business": "المحل",
+      "look": "الشكل",
+      "reward": "الهدية"
+    },
+    "next": "كمل",
+    "create": "صاوب البطاقة",
+    "creating": "كنصاوبو...",
+    "created": "مبروك! البطاقة ديالك واجدة",
+    "errors": {
+      "alreadyHasBusiness": "هاد الحساب عندو محل من قبل.",
+      "logoFailed": "تصاوب المحل، ولكن اللوغو ماطلعش. زيدو من صفحة البطاقة.",
+      "notLoggedIn": "خرجتي من الحساب. دخل عاوتاني.",
+      "generic": "وقع مشكل. عاود من بعد شوية."
+    }
+  },
+  "Dashboard": {
+    "hello": "مرحبا",
+    "trialUntil": "التجربة فابور حتى {date}",
+    "paidUntil": "الاشتراك خدام حتى {date}",
+    "yourCard": "البطاقة ديالك",
+    "editCard": "بدل البطاقة",
+    "publicLink": "الرابط ديال الكليان",
+    "publicLinkSoon": "هاد الصفحة غادي تخدم فالمرحلة الجاية",
+    "comingNext": "جاي قريبا",
+    "tiles": {
+      "qr": "كود QR للكونطوار",
+      "scan": "سكاني وزيد طابع",
+      "campaigns": "العروض والميساجات",
+      "customers": "الكليان والإحصائيات"
+    },
+    "staffNotice": "هاد الحساب ديال خدام. شاشة السكان غادي تكون واجدة قريبا."
+  },
+  "CardEditor": {
+    "title": "صمم البطاقة",
+    "subtitle": "أي تبديل كيبان فالبطاقة مباشرة.",
+    "save": "سجل التبديلات",
+    "saving": "كنسجلو...",
+    "saved": "تسجل",
+    "errors": {
+      "notOwner": "غير مول المحل لي يقدر يبدل البطاقة.",
+      "logoFailed": "التبديلات تسجلو، ولكن اللوغو ماطلعش. عاود جرب.",
+      "generic": "وقع مشكل. عاود من بعد شوية."
+    }
+  },
+  "Validation": {
+    "nameTooShort": "السمية قصيرة بزاف",
+    "nameTooLong": "السمية طويلة بزاف",
+    "categoryRequired": "ختار النوع ديال المحل",
+    "cityTooLong": "سمية المدينة طويلة بزاف",
+    "invalidColor": "اللون ماشي صحيح",
+    "cardTitleRequired": "كتب سمية البطاقة",
+    "cardTitleTooLong": "سمية البطاقة طويلة بزاف",
+    "stampsRange": "خاص يكون بين 2 و 20 طابع",
+    "rewardRequired": "كتب شنو هي الهدية",
+    "rewardTooLong": "الهدية طويلة بزاف",
+    "invalidSlug": "غير حروف لاتينية صغار، أرقام و -، من 3 حتى 40 حرف",
+    "reservedSlug": "هاد العنوان ممنوع، ختار واحد آخر",
+    "slugTaken": "هاد العنوان محجوز، جرب واحد آخر",
+    "logoTooBig": "الصورة كبيرة بزاف",
+    "logoType": "غير PNG، JPG ولا WebP"
+  },
+  "NotFound": {
+    "title": "هاد الصفحة ماكايناش",
+    "back": "رجع للصفحة الرئيسية"
+  }
+}

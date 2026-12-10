@@ -1,0 +1,185 @@
+{
+  "Common": {
+    "appName": "Wafa",
+    "loading": "Chargement...",
+    "soon": "Bientôt",
+    "back": "Retour",
+    "signOut": "Se déconnecter",
+    "language": "Langue",
+    "languages": {
+      "ar-MA": "الدارجة",
+      "fr-MA": "Français"
+    }
+  },
+  "Metadata": {
+    "title": "Wafa : la carte de fidélité dans le téléphone",
+    "description": "La carte de fidélité de votre commerce dans Apple Wallet et Google Wallet, sans application."
+  },
+  "Landing": {
+    "badge": "Pour salons, cafés et boutiques",
+    "title": "La carte de fidélité de votre commerce, dans le téléphone de vos clients",
+    "subtitle": "Vos clients ajoutent la carte à Apple Wallet ou Google Wallet sans rien télécharger. Chaque visite = un tampon, et le cadeau arrive tout seul.",
+    "cta": "Commencer gratuitement",
+    "login": "J'ai déjà un compte",
+    "trial": "14 jours gratuits, sans carte bancaire",
+    "features": {
+      "scan": {
+        "title": "Scannez, tamponnez",
+        "text": "Votre équipe scanne la carte avec son téléphone et le tampon s'ajoute aussitôt."
+      },
+      "notify": {
+        "title": "Vos offres sur leur écran",
+        "text": "Envoyez une offre : elle s'affiche sur l'écran de verrouillage de vos clients."
+      },
+      "stats": {
+        "title": "Voyez qui revient",
+        "text": "Nouveaux clients, clients fidèles, cadeaux offerts : tout en un coup d'œil."
+      }
+    }
+  },
+  "Auth": {
+    "title": "Bienvenue",
+    "subtitle": "Entrez votre e-mail, nous vous envoyons un code pour vous connecter.",
+    "newAccountNote": "Si c'est votre première fois, votre compte sera créé automatiquement.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "nom@exemple.com",
+    "sendCode": "Recevoir mon code",
+    "sending": "Envoi...",
+    "codeTitle": "Entrez le code",
+    "codeSubtitle": "Nous avons envoyé un code à {email}. Pensez à vérifier vos spams.",
+    "codeLabel": "Code",
+    "verify": "Se connecter",
+    "verifying": "Vérification...",
+    "changeEmail": "Changer d'e-mail",
+    "resend": "Renvoyer le code",
+    "resendIn": "Vous pourrez renvoyer le code dans {seconds} s",
+    "codeResent": "Nouveau code envoyé",
+    "errors": {
+      "invalidEmail": "Cette adresse e-mail n'est pas valide",
+      "invalidCode": "Code incorrect ou expiré",
+      "tooManyRequests": "Trop de tentatives. Patientez un peu puis réessayez.",
+      "linkInvalid": "Ce lien n'est plus valide. Demandez un nouveau code.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Categories": {
+    "beauty_salon": "Salon de beauté",
+    "barbershop": "Barbier",
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "bakery": "Boulangerie-pâtisserie",
+    "clothing": "Vêtements",
+    "other": "Autre"
+  },
+  "CardPreview": {
+    "caption": "Voici votre carte dans le téléphone",
+    "stamps": "Tampons",
+    "reward": "Cadeau",
+    "customer": "Client",
+    "demoCustomer": "Khadija",
+    "businessPlaceholder": "Votre commerce",
+    "rewardPlaceholder": "Votre cadeau",
+    "titlePlaceholder": "Carte fidélité",
+    "scanHint": "Présentez ce code en caisse",
+    "rewardRule": "{count} tampons = <bdi>{reward}</bdi>"
+  },
+  "CardForm": {
+    "nameLabel": "Nom du commerce",
+    "namePlaceholder": "ex. : Salon Yasmine",
+    "categoryLabel": "Type de commerce",
+    "cityLabel": "Ville",
+    "cityPlaceholder": "ex. : Casablanca",
+    "optional": "(facultatif)",
+    "logoLabel": "Logo",
+    "logoHelp": "PNG, JPG ou WebP. Il sera redimensionné automatiquement.",
+    "logoChoose": "Choisir une image",
+    "logoChange": "Changer l'image",
+    "logoRemove": "Retirer",
+    "logoProcessing": "Préparation de l'image...",
+    "colorLabel": "Couleur de la carte",
+    "customColor": "Autre couleur",
+    "stampsLabel": "Combien de tampons pour le cadeau ?",
+    "stampsValue": "{count} tampons",
+    "fewerStamps": "Un tampon de moins",
+    "moreStamps": "Un tampon de plus",
+    "rewardLabel": "Quel est le cadeau ?",
+    "rewardPlaceholder": "ex. : Brushing offert",
+    "cardTitleLabel": "Nom de la carte",
+    "cardTitlePlaceholder": "Carte fidélité",
+    "slugLabel": "Adresse de votre page",
+    "slugHelp": "Le lien que vos clients ouvrent en scannant le QR code. Lettres minuscules, chiffres et -",
+    "slugChecking": "Vérification...",
+    "slugAvailable": "Disponible",
+    "slugLocked": "L'adresse ne peut pas changer car elle sera imprimée dans votre QR code. Contactez-nous pour la modifier."
+  },
+  "Onboarding": {
+    "title": "Créez votre carte",
+    "subtitle": "3 petites étapes, et la carte s'affiche pendant que vous écrivez.",
+    "stepOf": "Étape {current} sur {total}",
+    "steps": {
+      "business": "Commerce",
+      "look": "Apparence",
+      "reward": "Cadeau"
+    },
+    "next": "Continuer",
+    "create": "Créer ma carte",
+    "creating": "Création...",
+    "created": "Bravo ! Votre carte est prête",
+    "errors": {
+      "alreadyHasBusiness": "Ce compte a déjà un commerce.",
+      "logoFailed": "Commerce créé, mais le logo n'a pas pu être envoyé. Ajoutez-le depuis la page Carte.",
+      "notLoggedIn": "Vous avez été déconnecté. Reconnectez-vous.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Dashboard": {
+    "hello": "Bonjour",
+    "trialUntil": "Essai gratuit jusqu'au {date}",
+    "paidUntil": "Abonnement actif jusqu'au {date}",
+    "yourCard": "Votre carte",
+    "editCard": "Modifier la carte",
+    "publicLink": "Lien pour vos clients",
+    "publicLinkSoon": "Cette page sera active à la prochaine étape",
+    "comingNext": "Bientôt disponible",
+    "tiles": {
+      "qr": "QR code pour le comptoir",
+      "scan": "Scanner et tamponner",
+      "campaigns": "Offres et messages",
+      "customers": "Clients et statistiques"
+    },
+    "staffNotice": "Ce compte est un compte employé. L'écran de scan arrive bientôt."
+  },
+  "CardEditor": {
+    "title": "Personnaliser la carte",
+    "subtitle": "Chaque modification s'affiche tout de suite sur la carte.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "saved": "Enregistré",
+    "errors": {
+      "notOwner": "Seul le propriétaire peut modifier la carte.",
+      "logoFailed": "Modifications enregistrées, mais le logo n'a pas pu être envoyé. Réessayez.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Validation": {
+    "nameTooShort": "Le nom est trop court",
+    "nameTooLong": "Le nom est trop long",
+    "categoryRequired": "Choisissez le type de commerce",
+    "cityTooLong": "Le nom de la ville est trop long",
+    "invalidColor": "Couleur invalide",
+    "cardTitleRequired": "Donnez un nom à la carte",
+    "cardTitleTooLong": "Le nom de la carte est trop long",
+    "stampsRange": "Entre 2 et 20 tampons",
+    "rewardRequired": "Indiquez le cadeau",
+    "rewardTooLong": "Le cadeau est trop long",
+    "invalidSlug": "Lettres minuscules, chiffres et - uniquement, de 3 à 40 caractères",
+    "reservedSlug": "Cette adresse est réservée, choisissez-en une autre",
+    "slugTaken": "Cette adresse est déjà prise, essayez-en une autre",
+    "logoTooBig": "L'image est trop lourde",
+    "logoType": "PNG, JPG ou WebP uniquement"
+  },
+  "NotFound": {
+    "title": "Cette page n'existe pas",
+    "back": "Retour à l'accueil"
+  }
+}

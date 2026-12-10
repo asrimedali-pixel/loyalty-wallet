@@ -30,8 +30,15 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: real settings and secrets stay on your computer only
 .env*
+!.env.example
+
+# Apple Wallet certificates and other private keys (Phase 2+)
+/certs/
+*.p12
+*.p8
+*.key
 
 # vercel
 .vercel

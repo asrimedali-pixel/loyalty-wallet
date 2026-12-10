@@ -1,0 +1,48 @@
+"use client";
+
+import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import { Button } from "@/components/ui/button";
+import { MAX_STAMPS, MIN_STAMPS } from "@/lib/validation/merchant";
+
+/** "−  10 stamps  +" : big buttons, no typing needed. */
+export function StampsStepper({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const t = useTranslations("CardForm");
+
+  return (
+    <div id={id} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-2">
+      <Button
+        type="button"
+        variant="secondary"
+        size="icon"
+        aria-label={t("fewerStamps")}
+        onClick={() => onChange(Math.max(MIN_STAMPS, value - 1))}
+        disabled={value <= MIN_STAMPS}
+      >
+        <Minus aria-hidden />
+      </Button>
+      <output aria-live="polite" className="text-lg font-bold" data-testid="stamps-value">
+        {t("stampsValue", { count: value })}
+      </output>
+      <Button
+        type="button"
+        variant="secondary"
+        size="icon"
+        aria-label={t("moreStamps")}
+        onClick={() => onChange(Math.min(MAX_STAMPS, value + 1))}
+        disabled={value >= MAX_STAMPS}
+      >
+        <Plus aria-hidden />
+      </Button>
+    </div>
+  );
+}

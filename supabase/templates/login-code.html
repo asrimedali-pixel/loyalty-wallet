@@ -1,0 +1,27 @@
+<!--
+  Email template for the login code. Paste this into BOTH of these Supabase templates:
+    Authentication → Emails → "Magic link"     (used for people who already have an account)
+    Authentication → Emails → "Confirm signup" (used the very first time)
+  Suggested subject:  الكود ديالك / Votre code : {{ .Token }}
+-->
+<div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #171725;">
+  <div dir="rtl" style="text-align: right;">
+    <h2 style="margin: 0 0 8px;">الكود ديالك باش تدخل</h2>
+    <p style="margin: 0 0 16px; color: #555;">دخل هاد الكود فالصفحة اللي كنتي فيها:</p>
+  </div>
+  <p style="font-size: 36px; font-weight: bold; letter-spacing: 8px; text-align: center; background: #f1f0fe; border-radius: 16px; padding: 16px; margin: 0 0 16px;" dir="ltr">
+    {{ .Token }}
+  </p>
+  <div dir="ltr" style="text-align: left;">
+    <p style="margin: 0 0 16px; color: #555;">Votre code de connexion : saisissez-le sur la page ouverte.</p>
+  </div>
+  <p style="text-align: center; margin: 24px 0;">
+    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email"
+       style="background: #4f46e5; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 12px; display: inline-block;">
+      دخل مباشرة / Se connecter
+    </a>
+  </p>
+  <p style="font-size: 12px; color: #888; text-align: center;">
+    إلا ماطلبتيش هاد الكود، خلي هاد الإيميل. / Si vous n'avez rien demandé, ignorez cet e-mail.
+  </p>
+</div>
