@@ -9,20 +9,19 @@ import { z } from "zod";
 const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
-  NEXT_PUBLIC_SITE_URL: z.url(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
 let cached: PublicEnv | undefined;
 
+/** The Supabase settings. Works on the server and in the browser. */
 export function getPublicEnv(): PublicEnv {
   if (cached) return cached;
   // Each variable is written out in full so Next.js can embed it in the browser code.
   const result = publicEnvSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   });
   if (!result.success) {
     const missing = result.error.issues.map((issue) => issue.path.join(".")).join(", ");
@@ -34,7 +33,37 @@ export function getPublicEnv(): PublicEnv {
   return cached;
 }
 
-/** "yoursite.ma" (without https://), used to show a business's public address. */
+/**
+ * The website address, in this order:
+ * 1. NEXT_PUBLIC_SITE_URL if you set it (do this once you have your own domain),
+ * 2. on Vercel: the project's main address, e.g. https://loyalty-wallet.vercel.app
+ *    (Vercel fills this in by itself),
+ * 3. on your computer (npm run dev): http://localhost:3000.
+ */
+export function resolveSiteUrl(values: {
+  siteUrl?: string;
+  vercelProductionHost?: string;
+  nodeEnv?: string;
+}): string | undefined {
+  if (values.siteUrl) return values.siteUrl;
+  if (values.vercelProductionHost) return `https://${values.vercelProductionHost}`;
+  if (values.nodeEnv === "development") return "http://localhost:3000";
+  return undefined;
+}
+
+/** "yoursite.ma" (without https://), used to show a business's public address. Server only. */
 export function getSiteHost(): string {
-  return new URL(getPublicEnv().NEXT_PUBLIC_SITE_URL).host;
+  const url = resolveSiteUrl({
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    vercelProductionHost:
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL,
+    nodeEnv: process.env.NODE_ENV,
+  });
+  const parsed = z.url().safeParse(url);
+  if (!parsed.success) {
+    throw new Error(
+      "Missing or invalid setting: NEXT_PUBLIC_SITE_URL (your website address, e.g. https://your-domain.ma). See README.",
+    );
+  }
+  return new URL(parsed.data).host;
 }

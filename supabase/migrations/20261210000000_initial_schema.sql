@@ -582,6 +582,14 @@ $$;
 revoke execute on function public.is_slug_available(text) from public, anon;
 grant execute on function public.is_slug_available(text) to authenticated;
 
+-- Table access for logged-in users and the server's secret key.
+-- Supabase usually grants this by itself, but new projects can switch that off.
+-- Writing it here makes every project behave the same. It opens no data:
+-- the Row Level Security rules above still decide which rows anyone can see.
+grant usage on schema public to authenticated, service_role;
+grant all on all tables in schema public to authenticated, service_role;
+grant all on all sequences in schema public to authenticated, service_role;
+
 
 -- =============================================================================
 -- 6. LOGO STORAGE

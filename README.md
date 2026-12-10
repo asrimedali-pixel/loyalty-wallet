@@ -114,6 +114,27 @@ insert into public.platform_admins (user_id)
 select id from auth.users where email = 'your-email@example.com';
 ```
 
+## 4b. Put it online with Vercel (works from a phone)
+
+1. Do section 2 first (Supabase project, tables, email templates).
+2. On https://vercel.com, tap **Sign Up**, choose **Hobby**, then **Continue with GitHub**.
+3. Tap **Add New… → Project**. If `loyalty-wallet` isn't listed, tap **Adjust GitHub App Permissions**,
+   allow the `loyalty-wallet` repository, then come back.
+4. Tap **Import** next to `loyalty-wallet`. Leave every setting as it is, except **Environment Variables**,
+   where you add these two:
+   - `NEXT_PUBLIC_SUPABASE_URL` = your Project URL
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = your publishable key
+
+   You don't need `NEXT_PUBLIC_SITE_URL` yet: the app uses the Vercel address by itself.
+5. Tap **Deploy** and wait about 2 minutes. Your address appears under **Domains**, e.g. `https://loyalty-wallet.vercel.app`.
+6. Back in Supabase, open **Authentication → URL Configuration**:
+   - **Site URL** = your Vercel address
+   - add `https://your-vercel-address/**` to **Redirect URLs**
+7. Open the Vercel address on your phone and do the test in section 4.
+
+From now on, every change merged into `main` goes online by itself.
+Vercel's free **Hobby** plan is for personal and test use. Before real businesses pay you, switch to **Pro**.
+
 ## 5. Automatic checks
 
 ```bash

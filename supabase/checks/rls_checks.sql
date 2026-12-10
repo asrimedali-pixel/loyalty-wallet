@@ -184,11 +184,16 @@ end $$;
 reset role;
 set role anon;
 select set_config('request.jwt.claims', '', false) \gset
-do $$ begin
-  assert (select count(*) from public.merchants) = 0;
-  assert (select count(*) from public.customers) = 0;
-  assert (select count(*) from public.passes) = 0;
-  assert (select count(*) from public.payments) = 0;
+do $$ declare t text; n bigint; begin
+  -- "Sees nothing" = zero rows, or no access to the table at all
+  -- (projects that don't grant tables to anonymous visitors automatically).
+  foreach t in array array['merchants', 'customers', 'passes', 'payments'] loop
+    begin
+      execute format('select count(*) from public.%I', t) into n;
+      if n <> 0 then raise exception 'FAIL: anon sees % rows in %', n, t; end if;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
   begin
     perform public.create_merchant('Anon', 'anon-shop', 'other', '#000000', null, 'T', 10, 'R');
     raise exception 'FAIL: anon created business';
