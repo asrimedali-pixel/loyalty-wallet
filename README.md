@@ -36,9 +36,9 @@ Wallet passes come in Phase 2.
    Open `supabase/migrations/20261210000000_initial_schema.sql` from this project, copy **all** of it,
    paste it into the editor and click **Run**. You should see "Success. No rows returned".
 3. **Login emails.** In the left menu, go to **Authentication → Emails** (the templates):
-   - Open **Magic link**. Set the subject to `Code dyal dkhoul / Code de connexion`, replace the body with
+   - Open **Magic link**. Set the subject to `الكود ديالك / Votre code : {{ .Token }}` (the code then shows in the phone notification), replace the body with
      the whole content of `supabase/templates/login-code.html`, then click **Save**.
-   - Open **Confirm signup** and do exactly the same thing (same file). New users get this email.
+   - Open **Confirm signup** and do exactly the same thing (same subject, same file). New users get this email.
    - The email shows the code **and** a link. Both work.
 4. **Website address.** Go to **Authentication → URL Configuration**:
    - **Site URL**: `http://localhost:3000`
