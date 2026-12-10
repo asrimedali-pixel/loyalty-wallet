@@ -4,6 +4,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { LoginLinkForwarder } from "@/components/layout/login-link-forwarder";
 import { Toaster } from "@/components/ui/sonner";
 import { routing, textDirection } from "@/i18n/routing";
 
@@ -36,6 +37,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <NextIntlClientProvider>
           {children}
           <Toaster dir={dir} />
+          <LoginLinkForwarder />
         </NextIntlClientProvider>
       </body>
     </html>

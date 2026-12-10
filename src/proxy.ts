@@ -21,7 +21,7 @@ const handleI18n = createIntlMiddleware({
 
 /** Pages that need a login. */
 const PRIVATE_PATHS = ["/dashboard", "/onboarding"];
-/** Pages only for people who are NOT logged in. */
+/** Pages only for people who are NOT logged in. (Not /login/callback: the email link must always work.) */
 const GUEST_ONLY_PATHS = ["/login"];
 
 function startsWithAny(pathname: string, prefixes: string[]) {
@@ -61,7 +61,7 @@ export async function proxy(request: NextRequest) {
   if (!userId && startsWithAny(path, PRIVATE_PATHS)) {
     return redirectKeepingCookies(request, response, `${prefix}/login`);
   }
-  if (userId && startsWithAny(path, GUEST_ONLY_PATHS)) {
+  if (userId && GUEST_ONLY_PATHS.includes(path)) {
     return redirectKeepingCookies(request, response, `${prefix}/dashboard`);
   }
   return response;

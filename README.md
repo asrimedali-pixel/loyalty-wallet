@@ -1,7 +1,4 @@
-# Wafa — digital loyalty cards for Moroccan shops
-
-> "Wafa" (وفا) is a placeholder name. Change it in `messages/ar.json` and
-> `messages/fr.json` (`Common.appName`) whenever you pick the real name.
+# Yamouri — digital loyalty cards for Moroccan shops
 
 Businesses (salons, cafés, shops…) create a loyalty card. Customers add it to
 Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
@@ -10,7 +7,7 @@ default and **French** as second language.
 
 **Status: Phase 1 is done.** That covers:
 
-- email login with a 6-digit code
+- email login: tap the link in the email (a 6-digit code can be switched on later)
 - business onboarding in 3 steps
 - a card designer with a live preview
 - the dashboard
@@ -35,12 +32,10 @@ Wallet passes come in Phase 2.
 2. **Create the tables.** In the left menu, open **SQL Editor**, then **New query**.
    Open `supabase/migrations/20261210000000_initial_schema.sql` from this project, copy **all** of it,
    paste it into the editor and click **Run**. You should see "Success. No rows returned".
-3. **Login emails.** In the left menu, go to **Authentication → Emails** (the templates):
-   - Open **Magic link**. Set the subject to `الكود ديالك / Votre code : {{ .Token }}` (the code then shows in the phone notification), replace the body with
-     the whole content of `supabase/templates/login-code.html`, then click **Save**.
-   - Open **Confirm signup** and do exactly the same thing (same subject, same file). New users get this email.
-   - The email shows the code **and** a link. Both work.
-4. **Website address.** Go to **Authentication → URL Configuration**:
+3. **Login emails: nothing to do for now.** The app uses Supabase's standard emails. They're in English,
+   from "Supabase Auth": "Confirm your email address" the first time, then "Log In". Tapping the link logs
+   you in, in whatever browser opens it. See "Later: login code" below.
+4. **Website address.** This matters: without it the email link can't bring you back to the app. Go to **Authentication → URL Configuration**:
    - **Site URL**: `http://localhost:3000`
    - **Redirect URLs**: add `http://localhost:3000/**`
    - When the app goes online, change the Site URL to `https://your-domain.ma` and add `https://your-domain.ma/**`.
@@ -72,6 +67,21 @@ That's enough to test with your own email. **Before real businesses sign up**, c
 under **Project Settings → Authentication → SMTP Settings**. Resend and Brevo both have free plans.
 I'll remind you before launch.
 
+### Later: login code (after you connect your own email sender)
+
+Supabase only lets you change the email text once your own email sender (SMTP) is connected. Then:
+
+1. In **Authentication → Emails**, open **Magic link**:
+   - subject: `الكود ديالك / Votre code : {{ .Token }}`
+   - body: the whole content of `supabase/templates/login-code.html`
+   - click **Save**
+2. Do the same for **Confirm signup** (same subject, same body). The email is then bilingual and shows a 6-digit code **and** a link.
+3. To make the login page ask for the code, add `NEXT_PUBLIC_LOGIN_WITH_CODE=true`:
+   - on your computer: in `.env.local`
+   - online: in Vercel's **Environment Variables**, then **Redeploy**
+
+   The link keeps working too.
+
 ## 3. Run the app on your computer
 
 ```bash
@@ -92,8 +102,8 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 ## 4. Test Phase 1 by hand (5 minutes)
 
 1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
-2. Click **Start for free** (بدا فابور). Type your email and you get an email with a 6-digit code.
-   Type the code and you land on **"Create your card"**. The link in the email works too.
+2. Click **Start for free** (بدا فابور). Type your email: the page says "check your email".
+   Open the email from "Supabase Auth" and tap the link. You land on **"Create your card"**.
 3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
    fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
    in small Latin letters, e.g. `salon-yasmine`. Try `admin`: it's refused, because some words are reserved for the app.
@@ -116,7 +126,7 @@ select id from auth.users where email = 'your-email@example.com';
 
 ## 4b. Put it online with Vercel (works from a phone)
 
-1. Do section 2 first (Supabase project, tables, email templates).
+1. Do section 2 first (Supabase project, tables).
 2. On https://vercel.com, tap **Sign Up**, choose **Hobby**, then **Continue with GitHub**.
 3. Tap **Add New… → Project**. If `loyalty-wallet` isn't listed, tap **Adjust GitHub App Permissions**,
    allow the `loyalty-wallet` repository, then come back.

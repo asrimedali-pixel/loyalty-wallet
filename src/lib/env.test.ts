@@ -6,11 +6,11 @@ describe("resolveSiteUrl", () => {
   it("uses your own setting first", () => {
     expect(
       resolveSiteUrl({
-        siteUrl: "https://wafa.ma",
+        siteUrl: "https://yamouri.ma",
         vercelProductionHost: "loyalty-wallet.vercel.app",
         nodeEnv: "production",
       }),
-    ).toBe("https://wafa.ma");
+    ).toBe("https://yamouri.ma");
   });
 
   it("uses the Vercel address when no setting is given", () => {

@@ -1,6 +1,6 @@
 {
   "Common": {
-    "appName": "Wafa",
+    "appName": "Yamouri",
     "loading": "Chargement...",
     "soon": "Bientôt",
     "back": "Retour",
@@ -12,7 +12,7 @@
     }
   },
   "Metadata": {
-    "title": "Wafa : la carte de fidélité dans le téléphone",
+    "title": "Yamouri : la carte de fidélité dans le téléphone",
     "description": "La carte de fidélité de votre commerce dans Apple Wallet et Google Wallet, sans application."
   },
   "Landing": {
@@ -39,26 +39,34 @@
   },
   "Auth": {
     "title": "Bienvenue",
-    "subtitle": "Entrez votre e-mail, nous vous envoyons un code pour vous connecter.",
+    "subtitleLink": "Entrez votre e-mail, nous vous envoyons un lien pour vous connecter.",
+    "subtitleCode": "Entrez votre e-mail, nous vous envoyons un code pour vous connecter.",
     "newAccountNote": "Si c'est votre première fois, votre compte sera créé automatiquement.",
     "emailLabel": "E-mail",
     "emailPlaceholder": "nom@exemple.com",
+    "sendLink": "Recevoir mon lien",
     "sendCode": "Recevoir mon code",
     "sending": "Envoi...",
+    "linkSentTitle": "Consultez vos e-mails",
+    "linkSentSubtitle": "Nous avons envoyé un lien à {email}. Ouvrez l'e-mail et touchez le lien pour vous connecter. Pensez à vérifier vos spams.",
+    "linkSentNote": "L'e-mail arrive en anglais, envoyé par « Supabase Auth ». Touchez le lien qu'il contient : vous serez connecté sur l'appareil où vous l'ouvrez.",
+    "linkResent": "Nouveau lien envoyé",
+    "resendLink": "Renvoyer le lien",
+    "linkChecking": "Un instant, connexion en cours...",
     "codeTitle": "Entrez le code",
     "codeSubtitle": "Nous avons envoyé un code à {email}. Pensez à vérifier vos spams.",
     "codeLabel": "Code",
     "verify": "Se connecter",
     "verifying": "Vérification...",
     "changeEmail": "Changer d'e-mail",
-    "resend": "Renvoyer le code",
+    "resendCode": "Renvoyer le code",
     "resendIn": "Vous pourrez renvoyer le code dans {seconds} s",
     "codeResent": "Nouveau code envoyé",
     "errors": {
       "invalidEmail": "Cette adresse e-mail n'est pas valide",
       "invalidCode": "Code incorrect ou expiré",
       "tooManyRequests": "Trop de tentatives. Patientez un peu puis réessayez.",
-      "linkInvalid": "Ce lien n'est plus valide. Demandez un nouveau code.",
+      "linkInvalid": "Ce lien n'est plus valide ou a déjà servi. Demandez-en un nouveau.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
     }
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import type { AuthError } from "@supabase/supabase-js";
-import { ArrowLeft, Mail } from "lucide-react";
+import { Mail, MailCheck } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type FormEvent } from "react";
@@ -13,7 +13,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getPathname } from "@/i18n/navigation";
+import { LOGIN_MODE } from "@/lib/auth/login-mode";
 import { createClient } from "@/lib/supabase/client";
+import { sendLoginEmail } from "@/lib/supabase/login-email";
+import { ResendControls } from "./resend-controls";
 
 const RESEND_SECONDS = 60;
 const emailSchema = z.email();
@@ -30,16 +33,18 @@ function toErrorKey(error: AuthError, fallback: ErrorKey): ErrorKey {
 }
 
 /**
- * Two steps: (1) type your email -> Supabase emails a code,
- * (2) type the code -> you're logged in and sent to the dashboard.
- * A first-time email automatically gets a new account.
+ * Step 1: type your email -> Supabase emails a login link.
+ * Step 2: "check your email" -> tapping the link logs you in (see ./callback).
+ * In "code" mode (see src/lib/auth/login-mode.ts) step 2 also asks for the
+ * 6-digit code from the email. A first-time email automatically gets a new account.
  */
 export function LoginForm() {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const searchParams = useSearchParams();
+  const withCode = LOGIN_MODE === "code";
 
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [step, setStep] = useState<"email" | "sent">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
@@ -54,7 +59,7 @@ export function LoginForm() {
     return () => clearTimeout(timer);
   }, [secondsLeft]);
 
-  async function sendCode(isResend = false) {
+  async function sendEmail(isResend = false) {
     const cleanEmail = email.trim().toLowerCase();
     if (!emailSchema.safeParse(cleanEmail).success) {
       setError("invalidEmail");
@@ -62,19 +67,17 @@ export function LoginForm() {
     }
     setPending(true);
     setError(null);
-    const { error: sendError } = await createClient().auth.signInWithOtp({
-      email: cleanEmail,
-      options: { shouldCreateUser: true },
-    });
+    const callbackUrl = window.location.origin + getPathname({ href: "/login/callback", locale });
+    const { error: sendError } = await sendLoginEmail(cleanEmail, callbackUrl);
     setPending(false);
     if (sendError) {
       setError(toErrorKey(sendError, "generic"));
       return;
     }
     setEmail(cleanEmail);
-    setStep("code");
+    setStep("sent");
     setSecondsLeft(RESEND_SECONDS);
-    if (isResend) toast.success(t("codeResent"));
+    if (isResend) toast.success(withCode ? t("codeResent") : t("linkResent"));
   }
 
   async function verifyCode() {
@@ -102,24 +105,41 @@ export function LoginForm() {
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (step === "email") void sendCode();
-    else void verifyCode();
+    if (step === "email") void sendEmail();
+    else if (withCode) void verifyCode();
   }
+
+  function changeEmail() {
+    setStep("email");
+    setCode("");
+    setError(null);
+  }
+
+  const title = step === "email" ? t("title") : withCode ? t("codeTitle") : t("linkSentTitle");
+  const subtitle =
+    step === "email"
+      ? withCode
+        ? t("subtitleCode")
+        : t("subtitleLink")
+      : withCode
+        ? t("codeSubtitle", { email })
+        : t("linkSentSubtitle", { email });
+  const HeaderIcon = step === "sent" && !withCode ? MailCheck : Mail;
 
   return (
     <Card className="bg-card/90 backdrop-blur">
       <CardHeader>
         <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
-          <Mail className="size-6" aria-hidden />
+          <HeaderIcon className="size-6" aria-hidden />
         </span>
-        <CardTitle className="text-2xl">{step === "email" ? t("title") : t("codeTitle")}</CardTitle>
-        <CardDescription className="text-base">
-          {step === "email" ? t("subtitle") : t("codeSubtitle", { email })}
-        </CardDescription>
+        <CardTitle className="text-2xl" data-testid="login-title">
+          {title}
+        </CardTitle>
+        <CardDescription className="text-base">{subtitle}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
-          {step === "email" ? (
+          {step === "email" && (
             <div className="space-y-2">
               <Label htmlFor="email">{t("emailLabel")}</Label>
               <Input
@@ -136,7 +156,9 @@ export function LoginForm() {
                 required
               />
             </div>
-          ) : (
+          )}
+
+          {step === "sent" && withCode && (
             <div className="space-y-2">
               <Label htmlFor="code">{t("codeLabel")}</Label>
               <Input
@@ -156,52 +178,39 @@ export function LoginForm() {
             </div>
           )}
 
+          {step === "sent" && !withCode && (
+            <p className="rounded-xl bg-secondary px-4 py-3 text-sm text-secondary-foreground" data-testid="link-sent-note">
+              {t("linkSentNote")}
+            </p>
+          )}
+
           {error && (
             <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
               {t(`errors.${error}`)}
             </p>
           )}
 
-          <Button type="submit" size="lg" className="w-full" disabled={pending}>
-            {step === "email"
-              ? pending
-                ? t("sending")
-                : t("sendCode")
-              : pending
-                ? t("verifying")
-                : t("verify")}
-          </Button>
+          {step === "email" && (
+            <Button type="submit" size="lg" className="w-full" disabled={pending}>
+              {pending ? t("sending") : withCode ? t("sendCode") : t("sendLink")}
+            </Button>
+          )}
+          {step === "sent" && withCode && (
+            <Button type="submit" size="lg" className="w-full" disabled={pending}>
+              {pending ? t("verifying") : t("verify")}
+            </Button>
+          )}
 
           {step === "email" ? (
             <p className="text-center text-sm text-muted-foreground">{t("newAccountNote")}</p>
           ) : (
-            <div className="flex flex-col items-center gap-2 text-sm">
-              {secondsLeft > 0 ? (
-                <p className="text-muted-foreground">{t("resendIn", { seconds: secondsLeft })}</p>
-              ) : (
-                <Button
-                  type="button"
-                  variant="link"
-                  onClick={() => void sendCode(true)}
-                  disabled={pending}
-                >
-                  {t("resend")}
-                </Button>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setStep("email");
-                  setCode("");
-                  setError(null);
-                }}
-              >
-                <ArrowLeft className="rtl:-scale-x-100" aria-hidden />
-                {t("changeEmail")}
-              </Button>
-            </div>
+            <ResendControls
+              secondsLeft={secondsLeft}
+              resendLabel={withCode ? t("resendCode") : t("resendLink")}
+              pending={pending}
+              onResend={() => void sendEmail(true)}
+              onChangeEmail={changeEmail}
+            />
           )}
         </form>
       </CardContent>

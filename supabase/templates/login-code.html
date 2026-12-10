@@ -1,5 +1,6 @@
 <!--
-  Email template for the login code. Paste this into BOTH of these Supabase templates:
+  Email template for the login code. Only usable once your own email sender (SMTP) is connected
+  in Supabase (see README "Later: login code"). Paste this into BOTH of these Supabase templates:
     Authentication → Emails → "Magic link"     (used for people who already have an account)
     Authentication → Emails → "Confirm signup" (used the very first time)
   Suggested subject:  الكود ديالك / Votre code : {{ .Token }}
