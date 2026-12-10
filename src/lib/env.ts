@@ -51,8 +51,8 @@ export function resolveSiteUrl(values: {
   return undefined;
 }
 
-/** "yoursite.ma" (without https://), used to show a business's public address. Server only. */
-export function getSiteHost(): string {
+/** "https://yoursite.ma" (no slash at the end). Server only. */
+export function getSiteUrl(): string {
   const url = resolveSiteUrl({
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
     vercelProductionHost:
@@ -65,5 +65,18 @@ export function getSiteHost(): string {
       "Missing or invalid setting: NEXT_PUBLIC_SITE_URL (your website address, e.g. https://your-domain.ma). See README.",
     );
   }
-  return new URL(parsed.data).host;
+  return new URL(parsed.data).origin;
+}
+
+/** "yoursite.ma" (without https://), used to show a business's public address. Server only. */
+export function getSiteHost(): string {
+  return new URL(getSiteUrl()).host;
+}
+
+/**
+ * A business's public page: https://yoursite.ma/{slug} for Darija businesses,
+ * https://yoursite.ma/fr/{slug} when the business chose French.
+ */
+export function publicPageUrl(siteUrl: string, slug: string, language: string): string {
+  return `${siteUrl}${language === "fr" ? "/fr" : ""}/${slug}`;
 }

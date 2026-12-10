@@ -5,7 +5,8 @@
 #
 # It creates a fresh database called "loyalty_checks" on that server, installs
 # small stand-ins for Supabase's auth/storage pieces, applies every migration in
-# supabase/migrations (in order), then runs supabase/checks/rls_checks.sql.
+# supabase/migrations (in order), then runs the checks in supabase/checks
+# (rls_checks.sql first, then the later-phase *_checks.sql files).
 # NEVER point this at your real Supabase project.
 set -euo pipefail
 
@@ -24,5 +25,13 @@ for migration in "$ROOT"/supabase/migrations/*.sql; do
   echo "Applying $(basename "$migration")"
   psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$migration"
 done
-psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$ROOT/supabase/checks/rls_checks.sql" 2>&1 \
-  | grep -E "PASS|FAIL|ERROR|ALL TESTS|^---" | sed 's/^psql:[^ ]* //'
+run_checks() {
+  psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f "$1" 2>&1 \
+    | grep -E "PASS|FAIL|ERROR|ALL .*PASSED|^---" | sed 's/^psql:[^ ]* //'
+  return "${PIPESTATUS[0]}"
+}
+run_checks "$ROOT/supabase/checks/rls_checks.sql"
+for checks in "$ROOT"/supabase/checks/*_checks.sql; do
+  [ "$(basename "$checks")" = "rls_checks.sql" ] && continue
+  run_checks "$checks"
+done

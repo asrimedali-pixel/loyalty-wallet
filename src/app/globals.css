@@ -39,6 +39,20 @@
   --ring: color-mix(in oklab, var(--brand) 60%, white);
 }
 
+/*
+ * A page in a business's own color (the public customer page): set --brand
+ * and --brand-foreground on an element with this class; the colors that are
+ * made from --brand are recalculated for everything inside it.
+ */
+.brand-theme {
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: color-mix(in oklab, var(--brand) 10%, white);
+  --secondary-foreground: color-mix(in oklab, var(--brand) 80%, black);
+  --accent: color-mix(in oklab, var(--brand) 8%, white);
+  --ring: color-mix(in oklab, var(--brand) 60%, white);
+}
+
 @theme inline {
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
@@ -81,5 +95,17 @@
   .ltr-text {
     direction: ltr;
     unicode-bidi: isolate;
+  }
+}
+
+/* Printing the QR poster: one A4 page, white background, colors kept. */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
   }
 }

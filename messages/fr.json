@@ -147,7 +147,6 @@
     "yourCard": "Votre carte",
     "editCard": "Modifier la carte",
     "publicLink": "Lien pour vos clients",
-    "publicLinkSoon": "Cette page sera active à la prochaine étape",
     "comingNext": "Bientôt disponible",
     "tiles": {
       "qr": "QR code pour le comptoir",
@@ -155,7 +154,15 @@
       "campaigns": "Offres et messages",
       "customers": "Clients et statistiques"
     },
-    "staffNotice": "Ce compte est un compte employé. L'écran de scan arrive bientôt."
+    "staffNotice": "Ce compte est un compte employé. L'écran de scan arrive bientôt.",
+    "publicLinkHint": "Partagez ce lien ou imprimez le QR code pour que vos clients prennent leur carte.",
+    "openPage": "Voir la page",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "customersCount": "{count, plural, =0 {Aucun client inscrit pour l'instant} one {# client inscrit} other {# clients inscrits}}",
+    "printQr": "Imprimer le QR code",
+    "walletTestMode": "Les cartes Wallet sont en mode test : il faut ajouter les clés Apple et Google (voir README).",
+    "walletProblems": "Certains réglages Wallet manquent ou sont incorrects :"
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -189,5 +196,81 @@
   "NotFound": {
     "title": "Cette page n'existe pas",
     "back": "Retour à l'accueil"
+  },
+  "PublicCard": {
+    "metaTitle": "{business} : {card}",
+    "metaDescription": "Prenez la carte de fidélité {business} dans votre téléphone, gratuitement.",
+    "join": "Prenez votre carte gratuite",
+    "joinSubtitle": "Remplissez ces informations puis ajoutez la carte à Apple Wallet ou Google Wallet.",
+    "unavailableTitle": "Inscriptions fermées pour le moment",
+    "unavailableText": "Ce commerce n'accepte pas de nouveaux clients en ce moment. Renseignez-vous sur place.",
+    "poweredBy": "Propulsé par Yamouri"
+  },
+  "Join": {
+    "nameLabel": "Votre prénom",
+    "namePlaceholder": "Ex. : Khadija",
+    "phoneLabel": "Numéro de téléphone",
+    "phonePlaceholder": "06 12 34 56 78",
+    "birthdayLabel": "Votre anniversaire (facultatif)",
+    "birthdayHint": "Pour recevoir un cadeau le jour de votre anniversaire.",
+    "day": "Jour",
+    "month": "Mois",
+    "consent": "J'accepte que <bdi>{business}</bdi> garde mon prénom et mon numéro pour gérer ma carte et m'envoyer ses offres.",
+    "submit": "Prendre ma carte",
+    "submitting": "Création de la carte...",
+    "success": "Votre carte est prête 🎉",
+    "errors": {
+      "nameTooShort": "Écrivez votre prénom (au moins 2 lettres).",
+      "nameTooLong": "Le prénom est trop long.",
+      "invalidPhone": "Numéro invalide. Exemple : 06 12 34 56 78",
+      "invalidBirthday": "Choisissez le jour et le mois de votre anniversaire (ou laissez les deux vides).",
+      "consentRequired": "Vous devez accepter pour recevoir la carte.",
+      "phoneExists": "Ce numéro a déjà une carte ici. Ouvrez-la depuis Wallet sur votre téléphone, ou demandez sur place.",
+      "notAccepting": "Ce commerce n'accepte pas de nouveaux clients en ce moment.",
+      "busy": "Beaucoup d'inscriptions en ce moment. Réessayez dans une minute.",
+      "generic": "Un problème est survenu. Réessayez."
+    }
+  },
+  "MyCard": {
+    "title": "Votre carte",
+    "hello": "Bonjour <bdi>{name}</bdi> 👋",
+    "showAtCounter": "Présentez le QR code en caisse à chaque visite pour recevoir un tampon.",
+    "addToWallet": "Ajoutez la carte à votre téléphone",
+    "addToAppleWallet": "Ajouter à Apple Wallet",
+    "addToGoogleWallet": "Ajouter à Google Wallet",
+    "rewardReady": "Carte pleine ! Demandez votre cadeau 🎁",
+    "testModeTitle": "Mode test",
+    "testModeText": "Les boutons Wallet fonctionneront pour de vrai une fois les clés Apple et Google ajoutées. Pour l'instant ils donnent un fichier de test.",
+    "notYou": "Pas votre carte ? Inscrivez-vous avec un autre numéro"
+  },
+  "Pass": {
+    "description": "Carte de fidélité {business}",
+    "stamps": "Tampons",
+    "reward": "Cadeau",
+    "rewardRule": "{count} tampons = {reward}",
+    "customer": "Client",
+    "rewardsReceived": "Cadeaux reçus",
+    "howItWorksLabel": "Comment ça marche",
+    "howItWorks": "Présentez cette carte en caisse à chaque visite pour recevoir un tampon. Quand la carte est pleine, votre cadeau vous attend.",
+    "city": "Ville",
+    "phone": "Téléphone",
+    "page": "Notre page",
+    "news": "Nouveauté",
+    "cardNumber": "N° de carte",
+    "testCard": "Carte de TEST, non valable"
+  },
+  "QrPoster": {
+    "pageTitle": "QR code pour le comptoir",
+    "pageSubtitle": "Imprimez cette page et posez-la près de la caisse. Vos clients scannent le code et prennent leur carte.",
+    "print": "Imprimer",
+    "downloadPng": "Télécharger le code (PNG)",
+    "downloadSvg": "Télécharger le code (SVG)",
+    "scanTitle": "Prenez notre carte de fidélité",
+    "scanText": "Scannez le code avec l'appareil photo du téléphone",
+    "step1": "Scannez le code",
+    "step2": "Écrivez votre prénom et numéro",
+    "step3": "Ajoutez la carte à Wallet",
+    "rewardLine": "{count} tampons = <bdi>{reward}</bdi>",
+    "orVisit": "Ou allez sur :"
   }
 }

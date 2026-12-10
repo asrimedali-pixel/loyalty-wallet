@@ -147,7 +147,6 @@
     "yourCard": "البطاقة ديالك",
     "editCard": "بدل البطاقة",
     "publicLink": "الرابط ديال الكليان",
-    "publicLinkSoon": "هاد الصفحة غادي تخدم فالمرحلة الجاية",
     "comingNext": "جاي قريبا",
     "tiles": {
       "qr": "كود QR للكونطوار",
@@ -155,7 +154,15 @@
       "campaigns": "العروض والميساجات",
       "customers": "الكليان والإحصائيات"
     },
-    "staffNotice": "هاد الحساب ديال خدام. شاشة السكان غادي تكون واجدة قريبا."
+    "staffNotice": "هاد الحساب ديال خدام. شاشة السكان غادي تكون واجدة قريبا.",
+    "publicLinkHint": "پارطاجي هاد الرابط ولا طبع كود QR باش الكليان ياخدو البطاقة ديالهم.",
+    "openPage": "شوف الصفحة",
+    "copyLink": "نسخ الرابط",
+    "copied": "تنسخ الرابط",
+    "customersCount": "{count, plural, =0 {حتى كليان مازال ما تسجل} one {كليان واحد تسجل} two {جوج كليان تسجلو} few {# كليان تسجلو} other {# كليان تسجلو}}",
+    "printQr": "طبع كود QR",
+    "walletTestMode": "البطاقات فالووليت باقين فوضع التجربة: خاص تزيد المفاتيح ديال Apple و Google (شوف README).",
+    "walletProblems": "شي إعدادات ديال الووليت ناقصين ولا غالطين:"
   },
   "CardEditor": {
     "title": "صمم البطاقة",
@@ -189,5 +196,81 @@
   "NotFound": {
     "title": "هاد الصفحة ماكايناش",
     "back": "رجع للصفحة الرئيسية"
+  },
+  "PublicCard": {
+    "metaTitle": "{business}: {card}",
+    "metaDescription": "خود بطاقة الوفاء ديال {business} فالتيليفون ديالك، فابور.",
+    "join": "خود البطاقة ديالك فابور",
+    "joinSubtitle": "عمر هاد المعلومات وزيد البطاقة لـ Apple Wallet ولا Google Wallet.",
+    "unavailableTitle": "التسجيل موقوف دابا",
+    "unavailableText": "هاد المحل ما كيقبلش كليان جداد دابا. سول فالمحل.",
+    "poweredBy": "خدام بـ Yamouri"
+  },
+  "Join": {
+    "nameLabel": "سميتك",
+    "namePlaceholder": "مثلا: خديجة",
+    "phoneLabel": "رقم التيليفون",
+    "phonePlaceholder": "06 12 34 56 78",
+    "birthdayLabel": "عيد ميلادك (اختياري)",
+    "birthdayHint": "باش يوصلك كادو فعيد ميلادك.",
+    "day": "النهار",
+    "month": "الشهر",
+    "consent": "موافق(ة) باش <bdi>{business}</bdi> يحتافظ بسميتي ورقمي باش يسير البطاقة ديالي ويصيفط ليا العروض.",
+    "submit": "خود البطاقة",
+    "submitting": "كنصاوبو البطاقة...",
+    "success": "البطاقة ديالك واجدة 🎉",
+    "errors": {
+      "nameTooShort": "كتب سميتك (حرفين على الأقل).",
+      "nameTooLong": "السمية طويلة بزاف.",
+      "invalidPhone": "رقم التيليفون ماشي صحيح. مثلا: 06 12 34 56 78",
+      "invalidBirthday": "اختار النهار والشهر ديال عيد ميلادك (ولا خليهم بجوج خاويين).",
+      "consentRequired": "خاصك توافق باش تاخد البطاقة.",
+      "phoneExists": "هاد الرقم عندو بطاقة من قبل هنا. حلها من Wallet فالتيليفون ديالك، ولا سول فالمحل.",
+      "notAccepting": "هاد المحل ما كيقبلش كليان جداد دابا.",
+      "busy": "بزاف ديال الناس كيتسجلو دابا. عاود من بعد دقيقة.",
+      "generic": "وقع مشكل. عاود جرب."
+    }
+  },
+  "MyCard": {
+    "title": "البطاقة ديالك",
+    "hello": "مرحبا <bdi>{name}</bdi> 👋",
+    "showAtCounter": "وري الكود QR فالكاسة فكل زيارة باش ياخد ليك طابع.",
+    "addToWallet": "زيد البطاقة للتيليفون",
+    "addToAppleWallet": "زيد لـ Apple Wallet",
+    "addToGoogleWallet": "زيد لـ Google Wallet",
+    "rewardReady": "البطاقة عامرة! طلب الهدية ديالك 🎁",
+    "testModeTitle": "وضع التجربة",
+    "testModeText": "الأزرار ديال Wallet غادي يخدمو مزيان ملي تتزاد المفاتيح ديال Apple و Google. دابا كيعطيو غير ملف ديال التجربة.",
+    "notYou": "ماشي البطاقة ديالك؟ سجل برقم آخر"
+  },
+  "Pass": {
+    "description": "بطاقة الوفاء ديال {business}",
+    "stamps": "الطوابع",
+    "reward": "الهدية",
+    "rewardRule": "{count, plural, two {جوج طوابع} few {# طوابع} other {# طابع}} = {reward}",
+    "customer": "الكليان",
+    "rewardsReceived": "الهدايا لي خديتي",
+    "howItWorksLabel": "كيفاش كتخدم",
+    "howItWorks": "وري هاد البطاقة فالكاسة فكل زيارة باش ياخد ليك طابع. ملي تعمر البطاقة، كتاخد الهدية ديالك.",
+    "city": "المدينة",
+    "phone": "التيليفون",
+    "page": "الصفحة ديالنا",
+    "news": "جديد",
+    "cardNumber": "رقم البطاقة",
+    "testCard": "بطاقة تجربة، ماشي صالحة"
+  },
+  "QrPoster": {
+    "pageTitle": "كود QR للكونطوار",
+    "pageSubtitle": "طبع هاد الورقة وحطها قدام الكاسة. الكليان كيسكانيو الكود وكياخدو البطاقة ديالهم.",
+    "print": "طبع",
+    "downloadPng": "حمل الكود (PNG)",
+    "downloadSvg": "حمل الكود (SVG)",
+    "scanTitle": "خود بطاقة الوفاء ديالنا",
+    "scanText": "سكاني الكود بالكاميرا ديال التيليفون",
+    "step1": "سكاني الكود",
+    "step2": "كتب سميتك ورقمك",
+    "step3": "زيد البطاقة لـ Wallet",
+    "rewardLine": "{count, plural, two {جوج طوابع} few {# طوابع} other {# طابع}} = <bdi>{reward}</bdi>",
+    "orVisit": "ولا حل:"
   }
 }

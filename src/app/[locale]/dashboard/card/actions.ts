@@ -1,8 +1,9 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 
 import { getMyMerchantContext } from "@/lib/data/merchant";
+import { publicCardTag } from "@/lib/data/public-card";
 import { formDataLogo, formDataToDesign } from "@/lib/merchant/form-data";
 import { deleteLogo, normalizeLogo, uploadLogo } from "@/lib/merchant/logo";
 import { createClient } from "@/lib/supabase/server";
@@ -81,7 +82,8 @@ export async function updateCardDesign(formData: FormData): Promise<UpdateCardRe
     if (!error) await deleteLogo(supabase, merchant.logo_url);
   }
 
-  // Reload the page data so the dashboard shows the new design.
+  // Show the new design at once: on the public page (cached) and the dashboard.
+  updateTag(publicCardTag(merchant.slug));
   refresh();
   return { ok: true, logoFailed };
 }

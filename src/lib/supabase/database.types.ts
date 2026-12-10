@@ -334,6 +334,61 @@ export type Database = {
         Args: { p_slug: string };
         Returns: boolean;
       };
+      get_public_card: {
+        Args: { p_slug: string };
+        Returns: {
+          name: string;
+          slug: string;
+          category: string;
+          logo_url: string | null;
+          brand_color: string;
+          city: string | null;
+          default_locale: string;
+          card_title: string | null;
+          stamps_required: number | null;
+          reward_text: string | null;
+          accepting: boolean;
+        }[];
+      };
+      join_program: {
+        Args: {
+          p_slug: string;
+          p_name: string;
+          p_phone: string;
+          p_birth_day?: number | null;
+          p_birth_month?: number | null;
+          p_locale?: string;
+          p_consent?: boolean;
+        };
+        Returns: {
+          result: "created" | "exists" | "not_accepting" | "rate_limited" | "not_found";
+          card_serial: string | null;
+          card_token: string | null;
+        }[];
+      };
+      get_my_card: {
+        Args: { p_serial: string; p_token: string };
+        Returns: {
+          serial_number: string;
+          stamps: number;
+          rewards_redeemed: number;
+          last_message: string | null;
+          updated_at: string;
+          customer_name: string;
+          customer_locale: string;
+          merchant_id: string;
+          merchant_name: string;
+          slug: string;
+          category: string;
+          logo_url: string | null;
+          brand_color: string;
+          city: string | null;
+          merchant_phone: string | null;
+          card_title: string;
+          stamps_required: number;
+          reward_text: string;
+        }[];
+      };
     };
     Enums: {
       merchant_role: MerchantRole;
