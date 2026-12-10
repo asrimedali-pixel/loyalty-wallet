@@ -54,3 +54,20 @@ export function readableTextColor(background: string): typeof LIGHT_TEXT | typeo
     ? LIGHT_TEXT
     : DARK_TEXT;
 }
+
+/** The card's background and text colors (falls back to the default color). */
+export function cardColors(brandColor: string) {
+  const background = isHexColor(brandColor) ? brandColor.toUpperCase() : DEFAULT_CARD_COLOR;
+  return { background, foreground: readableTextColor(background) };
+}
+
+/** Mixes two #RRGGBB colors: amount 0 = only `a`, 1 = only `b`. */
+export function mixColors(a: string, b: string, amount: number): string {
+  const channel = (hex: string, index: number) => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const mixed = [0, 1, 2].map((index) =>
+    Math.round(channel(a, index) * (1 - amount) + channel(b, index) * amount)
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${mixed.join("")}`.toUpperCase();
+}

@@ -39,6 +39,10 @@ yarn-error.log*
 *.p12
 *.p8
 *.key
+*.cer
+*.csr
+*.b64.txt
+*.pkpass
 
 # vercel
 .vercel

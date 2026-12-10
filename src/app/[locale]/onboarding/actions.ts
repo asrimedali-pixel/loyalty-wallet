@@ -1,7 +1,10 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import { routing, toLanguageCode, type AppLocale } from "@/i18n/routing";
 import { getSessionUser } from "@/lib/data/merchant";
+import { publicCardTag } from "@/lib/data/public-card";
 import { formDataLogo, formDataToDesign } from "@/lib/merchant/form-data";
 import { normalizeLogo, uploadLogo } from "@/lib/merchant/logo";
 import { createClient } from "@/lib/supabase/server";
@@ -71,5 +74,7 @@ export async function createMerchant(formData: FormData): Promise<CreateMerchant
     logoFailed = Boolean(updateError);
   }
 
+  // Someone may have opened this address before it existed ("not found" is cached too).
+  updateTag(publicCardTag(data.slug));
   return { ok: true, logoFailed };
 }

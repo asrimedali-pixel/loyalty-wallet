@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveSiteUrl } from "./env";
+import { publicPageUrl, resolveSiteUrl } from "./env";
 
 describe("resolveSiteUrl", () => {
   it("uses your own setting first", () => {
@@ -25,5 +25,15 @@ describe("resolveSiteUrl", () => {
 
   it("gives nothing in production without any address, so the app shows a clear error", () => {
     expect(resolveSiteUrl({ nodeEnv: "production" })).toBeUndefined();
+  });
+});
+
+describe("publicPageUrl", () => {
+  it("has no language prefix for Darija businesses", () => {
+    expect(publicPageUrl("https://yamouri.ma", "salon-yasmine", "ar")).toBe("https://yamouri.ma/salon-yasmine");
+  });
+
+  it("adds /fr for French businesses", () => {
+    expect(publicPageUrl("https://yamouri.ma", "cafe-atlas", "fr")).toBe("https://yamouri.ma/fr/cafe-atlas");
   });
 });

@@ -28,8 +28,9 @@ describe("translation files", () => {
   });
 
   it("both languages use the same {placeholders}", () => {
+    // "{name}" or "{count, plural, ...}"; not the text inside plural branches.
     const placeholders = (text: string) =>
-      [...text.matchAll(/\{(\w+)/g)].map((match) => match[1]);
+      [...text.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1]);
     for (const path of keyPaths(ar)) {
       const arNames = new Set(placeholders(String(valueAt(ar, path))));
       const frNames = new Set(placeholders(String(valueAt(fr, path))));

@@ -6,11 +6,13 @@ import { SiteHeader } from "@/components/layout/site-header";
 export default function DashboardLayout({ children }: LayoutProps<"/[locale]/dashboard">) {
   return (
     <div className="relative">
-      <BackgroundShapes />
-      <SiteHeader logoHref="/dashboard">
-        <SignOutButton />
-      </SiteHeader>
-      <main className="mx-auto max-w-5xl px-4 pt-2 pb-16">{children}</main>
+      <div className="print:hidden">
+        <BackgroundShapes />
+        <SiteHeader logoHref="/dashboard">
+          <SignOutButton />
+        </SiteHeader>
+      </div>
+      <main className="mx-auto max-w-5xl px-4 pt-2 pb-16 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

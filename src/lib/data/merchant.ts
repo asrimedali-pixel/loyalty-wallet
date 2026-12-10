@@ -59,3 +59,14 @@ export const getMyMerchantContext = cache(async (): Promise<MerchantContext | nu
 
   return { role: membership.role, merchant: merchantResult.data, program: programResult.data };
 });
+
+/** How many customers signed up at this business (owners only; RLS checks it). */
+export async function getCustomerCount(merchantId: string): Promise<number> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("customers")
+    .select("id", { count: "exact", head: true })
+    .eq("merchant_id", merchantId);
+  if (error) throw new Error(`Could not count customers: ${error.message}`);
+  return count ?? 0;
+}

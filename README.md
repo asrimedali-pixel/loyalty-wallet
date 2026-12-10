@@ -5,14 +5,24 @@ Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
 gets a reward. The app speaks **Darija (Arabic script, right-to-left)** by
 default and **French** as second language.
 
-**Status: Phase 1 is done.** That covers:
+**Status: Phase 2 is done.**
+
+Phase 1 covers:
 
 - email login: tap the link in the email (a 6-digit code can be switched on later)
 - business onboarding in 3 steps
 - a card designer with a live preview
 - the dashboard
 
-Wallet passes come in Phase 2.
+Phase 2 adds:
+
+- each business's public page, `yoursite.ma/{slug}`: customers sign up with name + phone (+ birthday if they want)
+  and see their card with its QR code
+- **Add to Apple Wallet** (a `.pkpass` file) and **Add to Google Wallet** buttons
+- a printable QR poster for the counter (print, PNG or SVG)
+- a **test mode** that works without any Apple or Google account
+
+Staff scanning and stamps come in Phase 3.
 
 ---
 
@@ -32,6 +42,8 @@ Wallet passes come in Phase 2.
 2. **Create the tables.** In the left menu, open **SQL Editor**, then **New query**.
    Open `supabase/migrations/20261210000000_initial_schema.sql` from this project, copy **all** of it,
    paste it into the editor and click **Run**. You should see "Success. No rows returned".
+   Then do the same, in a new query, for each other file in `supabase/migrations/`, **in name order**
+   (the date at the start of the name). Each file only needs to run once.
 3. **Login emails: nothing to do for now.** The app uses Supabase's standard emails. They're in English,
    from "Supabase Auth": "Confirm your email address" the first time, then "Log In". Tapping the link logs
    you in, in whatever browser opens it. See "Later: login code" below.
@@ -53,7 +65,7 @@ your project's dashboard. Or:
 
 - If your project only shows "anon" and "service_role" keys (tab **Legacy API Keys**), use the **anon** key instead.
   It's a long text starting with `eyJ`. It works the same way.
-- The **secret key** (`sb_secret_...`, or the legacy **service_role** key) is **not needed yet**. It comes in Phase 2.
+- The **secret key** (`sb_secret_...`, or the legacy **service_role** key) is **not needed yet**. It comes in Phase 3.
   Never put it in a variable starting with `NEXT_PUBLIC_`, never paste it in chat, and never commit it.
 
 ### About the emails Supabase sends
@@ -124,6 +136,38 @@ insert into public.platform_admins (user_id)
 select id from auth.users where email = 'your-email@example.com';
 ```
 
+## 4a. Test Phase 2 by hand (10 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261211000000_phase2_public_join.sql`
+(open it, copy all, paste in a new query, **Run**). It adds the database functions the public page uses.
+It's safe for a site that's already online: it only adds things.
+
+1. Log in. On the **dashboard** you now see:
+   - your public link, with **شوف الصفحة** (open) and **نسخ الرابط** (copy) buttons
+   - the number of customers (0)
+   - a yellow box saying the Wallet buttons are in **test mode**
+2. **Be a customer.** Open your public link in a private window, another browser or another phone
+   (`localhost:3000/your-slug` on your computer). You see your card and a short form.
+3. Type a name, a phone number (`06 12 34 56 78`, `+212 6…` and Arabic digits all work), and a birthday if you like.
+   Tick the box and tap **خود البطاقة**. You now see **your card**: 0 stamps, the reward and a QR code.
+   Close the page and open it again: the card is still there (the browser remembers it for about a year).
+4. Tap **زيد لـ Apple Wallet**. A file called `your-slug-TEST.pkpass` downloads.
+   In test mode **an iPhone will refuse to add it**: that's expected. It works once your Apple certificate is set up (section 9).
+5. Tap **زيد لـ Google Wallet**. In test mode you see text describing the card Google would receive, instead of Google's page.
+6. In another private window, sign up again with **the same phone number**: you get "هاد الرقم عندو بطاقة من قبل هنا" (this number already has a card).
+7. Back on the dashboard (refresh): **1 customer**. Tap **طبع كود QR**: you get an A4 poster in Darija and French.
+   Try **طبع** (print) and the PNG / SVG downloads. Scan the QR code with your phone camera. On Vercel it opens your page.
+   On your computer it points to `localhost`, which your phone can't open: that's normal.
+8. Change the reward in **بدل البطاقة** (edit card). Reload the public page: the new reward shows right away.
+9. On the public page, tap **Français**: the page and the Wallet cards are in French.
+
+Good to know:
+
+- A business whose trial or subscription has ended can't take **new** customers. Existing customers still see their card.
+- Opening a `.pkpass` from inside Instagram, WhatsApp or Facebook may not work: those apps use their own browser.
+  Open the page in **Safari** on iPhone.
+- Customers' cards don't update by themselves yet. Stamps and live updates come in Phase 3.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -164,6 +208,7 @@ It creates a throwaway database called `loyalty_checks` and checks that:
 - one business can never see or change another business's data
 - staff can't do owner things
 - customers can't add stamps themselves
+- the public sign-up only accepts valid data, never shows someone else's card, and stops when a business's subscription has ended
 
 …and more. Every line should say `PASS`.
 
@@ -183,11 +228,18 @@ messages/                 Darija + French text
 src/proxy.ts              runs before every page: language + login check
 src/i18n/                 language settings
 src/app/[locale]/         the pages (home, login, onboarding, dashboard, card editor)
+src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
+src/app/[locale]/dashboard/qr/  the printable QR poster
+src/app/api/wallet/       Apple .pkpass download, Google Wallet link, card icon
+src/app/api/qr/           the QR code image (PNG or SVG)
 src/app/auth/confirm/     the link inside the login email
 src/components/ui/        basic building blocks (buttons, inputs, cards)
 src/components/card-preview/   the wallet card preview
 src/components/card-designer/  the form pieces (color picker, stamps, logo…)
-src/lib/validation/       rules for what users can type (names, slug, colors)
+src/components/wallet/    the Add to Apple / Google Wallet buttons
+src/lib/wallet/           builds the Apple and Google cards (test mode and live mode)
+src/lib/data/             reads data from Supabase
+src/lib/validation/       rules for what users can type (names, slug, colors, phone)
 src/lib/supabase/         connection to Supabase
 ```
 
@@ -195,9 +247,88 @@ src/lib/supabase/         connection to Supabase
 
 | Phase | What | What you'll need to give me |
 |---|---|---|
-| 2 | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Supabase **secret key**. Later: Apple Developer account ($99/year) + Pass Type ID certificate, Google Wallet issuer account + service account JSON |
-| 3 | Staff scanning, stamps, rewards, live pass updates | Same Apple/Google items |
+| 2 ✅ | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Nothing to test it. For real cards: the Apple and Google items in section 9 |
+| 3 | Staff scanning, stamps, rewards, live pass updates | Supabase **secret key** (in Vercel only, never in chat) + the Apple/Google items in section 9 |
 | 4 | Campaigns (manual, birthday, slow days) | A real email/SMTP service; maybe an SMS provider |
 | 5 | Dashboard stats | Nothing |
 | 6 | Admin panel + manual billing | Nothing (CMI online payment later) |
 | Launch | Online on Vercel | A domain name + a Vercel account |
+
+## 9. Real Apple and Google Wallet cards (when you're ready)
+
+Until you do this, the app stays in **test mode**: everything works, but phones won't add the cards.
+You can do it any time before launch. The values go in `.env.local` on your computer and in
+**Vercel → Project → Settings → Environment Variables** online (then **Redeploy**).
+They are **secrets**: never commit them, and never paste them in a chat (not even with me).
+
+> I couldn't open Apple's or Google's websites from my work environment. The steps are right as of late 2026,
+> but a menu name may be slightly different.
+
+Keep all the files below in a folder **outside** the project, e.g. `yamouri-keys` in your home folder,
+so they can never end up on GitHub. You need `openssl`. It's already on Mac and Linux.
+On Windows, use **Git Bash** (it comes with Git for Windows).
+
+### Apple Wallet
+
+1. Join the **Apple Developer Program** ($99/year) at https://developer.apple.com/programs/.
+   Approval can take a day or two.
+2. Your **Team ID**: https://developer.apple.com/account → **Membership details**. It's 10 letters/digits.
+   → `APPLE_TEAM_ID`
+3. **Pass Type ID**: **Certificates, IDs & Profiles → Identifiers → +** → **Pass Type IDs**.
+   Description: `Yamouri loyalty`. Identifier: `pass.ma.yamouri.loyalty`, or use your domain backwards.
+   → `APPLE_PASS_TYPE_ID`
+4. **Make a private key and a certificate request**, in your `yamouri-keys` folder:
+
+   ```bash
+   openssl req -new -newkey rsa:2048 -nodes -keyout pass.key -out pass.csr -subj "/CN=Yamouri Wallet"
+   ```
+
+   On Windows Git Bash, put `MSYS_NO_PATHCONV=1 ` in front of that command.
+   `pass.key` is your private key: **never share it**.
+5. Back on Apple's site, open your Pass Type ID → **Create Certificate** → upload `pass.csr` → **Download**.
+   You get `pass.cer`.
+6. Download Apple's **Worldwide Developer Relations - G4** certificate from
+   https://www.apple.com/certificateauthority/ (file `AppleWWDRCAG4.cer`) into the same folder.
+7. Convert both certificates, then turn all three files into one-line text you can paste:
+
+   ```bash
+   openssl x509 -inform DER -in pass.cer -out pass-cert.pem
+   openssl x509 -inform DER -in AppleWWDRCAG4.cer -out wwdr.pem
+   base64 < pass-cert.pem | tr -d '\n' > APPLE_PASS_CERT.b64.txt
+   base64 < pass.key      | tr -d '\n' > APPLE_PASS_KEY.b64.txt
+   base64 < wwdr.pem      | tr -d '\n' > APPLE_WWDR_CERT.b64.txt
+   ```
+
+   Open each `.b64.txt` file and paste its content as the value with the same name.
+   Leave `APPLE_PASS_KEY_PASSPHRASE` empty (this key has no password).
+
+   *Already made the certificate on a Mac with Keychain and exported a `.p12`?* Then use
+   `openssl pkcs12 -in cert.p12 -clcerts -nokeys -out pass-cert.pem` and
+   `openssl pkcs12 -in cert.p12 -nocerts -nodes -out pass.key` instead of steps 4–5
+   (if openssl says "unsupported", add `-legacy` right after `pkcs12`).
+8. Restart `npm run dev` (or Redeploy on Vercel). The yellow "test mode" box on the dashboard disappears for Apple.
+   If something is wrong, the box says which value. On an iPhone, in Safari, **زيد لـ Apple Wallet** now adds the card.
+
+The certificate is valid for one year. Apple emails you before it expires: make a new one (steps 4–7).
+
+### Google Wallet
+
+1. Open the **Google Pay & Wallet Console**: https://pay.google.com/business/console. Create your business profile,
+   then open **Google Wallet API**. Copy the **Issuer ID** (a long number). → `GOOGLE_WALLET_ISSUER_ID`
+2. Open **Google Cloud**: https://console.cloud.google.com. Create a project (e.g. `yamouri`).
+   **APIs & Services → Library**: search **Google Wallet API** → **Enable**.
+3. **IAM & Admin → Service Accounts → Create service account**. Name: `yamouri-wallet`. You don't need any role.
+   Open it → **Keys → Add key → Create new key → JSON**. A `.json` file downloads: it contains a private key,
+   so **never share it**. Move it to your `yamouri-keys` folder.
+4. Back in the **Pay & Wallet Console → Users**, invite the service account's email address
+   (it ends in `.iam.gserviceaccount.com`) as **Developer**.
+5. Turn the JSON file into one line, then paste it as `GOOGLE_WALLET_SERVICE_ACCOUNT`:
+
+   ```bash
+   base64 < your-file.json | tr -d '\n' > GOOGLE_WALLET_SERVICE_ACCOUNT.b64.txt
+   ```
+
+6. Restart / Redeploy. **زيد لـ Google Wallet** now opens Google.
+   Until Google approves your account, only you and the people added under **Users** can save the card, and it shows "TEST ONLY".
+   When you're ready for real customers, click **Request publishing access** in the console.
+

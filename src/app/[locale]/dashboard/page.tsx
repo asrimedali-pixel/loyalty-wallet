@@ -1,11 +1,25 @@
-import { CalendarCheck, Megaphone, Pencil, QrCode, ScanLine, Users, type LucideIcon } from "lucide-react";
+import {
+  CalendarCheck,
+  ExternalLink,
+  FlaskConical,
+  Megaphone,
+  Pencil,
+  QrCode,
+  ScanLine,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview";
+import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getSiteHost } from "@/lib/env";
+import { getCustomerCount } from "@/lib/data/merchant";
+import { getSiteUrl, publicPageUrl } from "@/lib/env";
+import { trustedLogoUrl } from "@/lib/merchant/logo-url";
+import { getWalletSettings } from "@/lib/wallet/settings";
 import { requireMerchant } from "./merchant-gate";
 
 export default function DashboardPage() {
@@ -35,8 +49,9 @@ async function DashboardContent() {
     month: "long",
     year: "numeric",
   });
-  const comingNext: { key: "qr" | "scan" | "campaigns" | "customers"; icon: LucideIcon }[] = [
-    { key: "qr", icon: QrCode },
+  const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
+  const customers = await getCustomerCount(merchant.id);
+  const comingNext: { key: "scan" | "campaigns" | "customers"; icon: LucideIcon }[] = [
     { key: "scan", icon: ScanLine },
     { key: "campaigns", icon: Megaphone },
     { key: "customers", icon: Users },
@@ -62,7 +77,7 @@ async function DashboardContent() {
           <h2 className="font-bold">{t("yourCard")}</h2>
           <WalletCardPreview
             businessName={merchant.name}
-            logoUrl={merchant.logo_url}
+            logoUrl={trustedLogoUrl(merchant.logo_url)}
             brandColor={merchant.brand_color}
             cardTitle={program?.card_title ?? ""}
             stampsRequired={program?.stamps_required ?? 10}
@@ -77,13 +92,35 @@ async function DashboardContent() {
         </section>
 
         <section className="space-y-6">
-          <div className="rounded-3xl border bg-card p-5 shadow-sm">
-            <h2 className="mb-1 font-bold">{t("publicLink")}</h2>
-            <p className="font-mono text-lg ltr-text" data-testid="public-link">
-              {getSiteHost()}/{merchant.slug}
+          <div className="space-y-3 rounded-3xl border bg-card p-5 shadow-sm">
+            <h2 className="font-bold">{t("publicLink")}</h2>
+            <a
+              href={publicUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-2 font-mono text-lg break-all text-brand hover:underline ltr-text"
+              data-testid="public-link"
+            >
+              {publicUrl.replace(/^https?:\/\//, "")}
+              <ExternalLink className="size-4 shrink-0" aria-hidden />
+            </a>
+            <p className="text-sm text-muted-foreground">{t("publicLinkHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              <CopyButton value={publicUrl} label={t("copyLink")} copiedLabel={t("copied")} />
+              <Button asChild variant="outline" size="sm">
+                <Link href="/dashboard/qr" data-testid="qr-poster-link">
+                  <QrCode aria-hidden />
+                  {t("printQr")}
+                </Link>
+              </Button>
+            </div>
+            <p className="flex items-center gap-2 border-t pt-3 text-sm font-medium" data-testid="customers-count">
+              <Users className="size-4 text-muted-foreground" aria-hidden />
+              {t("customersCount", { count: customers })}
             </p>
-            <p className="mt-1 text-sm text-muted-foreground">{t("publicLinkSoon")}</p>
           </div>
+
+          <WalletStatus />
 
           <div>
             <h2 className="mb-3 font-bold">{t("comingNext")}</h2>
@@ -100,6 +137,39 @@ async function DashboardContent() {
             </ul>
           </div>
         </section>
+      </div>
+    </div>
+  );
+}
+
+/** Tells the owner when wallet cards are still in test mode (keys not added yet). */
+async function WalletStatus() {
+  const t = await getTranslations("Dashboard");
+  const { apple, google } = getWalletSettings();
+  if (apple.mode === "live" && google.mode === "live") return null;
+  const problems = [
+    ...(apple.mode === "test" ? apple.problems : []),
+    ...(google.mode === "test" ? google.problems : []),
+  ];
+
+  return (
+    <div
+      className="flex gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+      data-testid="wallet-status"
+    >
+      <FlaskConical className="mt-0.5 size-5 shrink-0" aria-hidden />
+      <div className="space-y-2">
+        <p>{t("walletTestMode")}</p>
+        {problems.length > 0 && (
+          <>
+            <p className="font-semibold">{t("walletProblems")}</p>
+            <ul className="list-disc ps-5 font-mono text-xs ltr-text" dir="ltr">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </div>
   );
