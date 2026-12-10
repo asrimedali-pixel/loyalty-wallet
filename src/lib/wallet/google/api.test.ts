@@ -109,3 +109,43 @@ describe("Google Wallet API", () => {
     );
   });
 });
+
+describe("Google Wallet messages (campaigns)", () => {
+  beforeEach(() => clearGoogleTokenCache());
+
+  const message = {
+    id: "campaign-abc",
+    header: "Salon Yasmine",
+    body: "-20% today",
+    messageType: "TEXT_AND_NOTIFY" as const,
+  };
+
+  it("adds the message to the card", async () => {
+    const google = fakeGoogle(() => ({ status: 200, body: {} }));
+    const api = new GoogleWalletApi(account, google.fetchImpl);
+    await expect(api.addMessage(object.id, message)).resolves.toBe("added");
+
+    const call = google.calls.find((request) => request.url !== TOKEN_URL)!;
+    expect(call.method).toBe("POST");
+    expect(call.url).toBe(`${WALLET_API}/loyaltyObject/${encodeURIComponent(object.id)}/addMessage`);
+    expect(JSON.parse(call.body)).toEqual({ message });
+  });
+
+  it("a retry of the same message (409) counts as added", async () => {
+    const google = fakeGoogle(() => ({ status: 409, body: { error: { message: "exists" } } }));
+    const api = new GoogleWalletApi(account, google.fetchImpl);
+    await expect(api.addMessage(object.id, message)).resolves.toBe("added");
+  });
+
+  it("a card Google doesn't have (404) is 'missing'", async () => {
+    const google = fakeGoogle(() => ({ status: 404 }));
+    const api = new GoogleWalletApi(account, google.fetchImpl);
+    await expect(api.addMessage(object.id, message)).resolves.toBe("missing");
+  });
+
+  it("other problems throw", async () => {
+    const google = fakeGoogle(() => ({ status: 500, body: { error: { message: "boom" } } }));
+    const api = new GoogleWalletApi(account, google.fetchImpl);
+    await expect(api.addMessage(object.id, message)).rejects.toBeInstanceOf(GoogleApiError);
+  });
+});

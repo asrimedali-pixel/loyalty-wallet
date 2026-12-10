@@ -67,6 +67,14 @@ describe("Apple pass.json", () => {
       changeMessage: "%@",
     });
     expect(json.storeCard.backFields[0]).toEqual({ key: "test", label: "TEST", value: "بطاقة تجربة، ماشي صالحة" });
+    expect(json.storeCard.backFields[1]).toEqual({ key: "newsText", label: "جديد", value: "-20% had l'weekend" });
+  });
+
+  it("a message sent twice still changes the card (so the iPhone notifies), but reads the same", () => {
+    const again = "-20% had l'weekend\u200B";
+    const json = applePassJson(walletCardContent(sampleCard({ last_message: again }), { siteUrl, testMode: false }), ids);
+    expect(json.storeCard.auxiliaryFields[1].value).toBe(again);
+    expect(json.storeCard.backFields.find((field) => field.key === "newsText")?.value).toBe("-20% had l'weekend");
   });
 
   it("live cards tell the iPhone where to ask for updates, with the card's secret", () => {

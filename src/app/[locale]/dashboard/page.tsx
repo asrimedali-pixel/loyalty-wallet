@@ -46,10 +46,7 @@ async function DashboardContent() {
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
   const customers = await getCustomerCount(merchant.id);
-  const comingNext: { key: "campaigns" | "customers"; icon: LucideIcon }[] = [
-    { key: "campaigns", icon: Megaphone },
-    { key: "customers", icon: Users },
-  ];
+  const comingNext: { key: "customers"; icon: LucideIcon }[] = [{ key: "customers", icon: Users }];
 
   return (
     <div className="space-y-8">
@@ -88,6 +85,21 @@ async function DashboardContent() {
             <span className="text-sm text-muted-foreground">{t("tiles.teamHint")}</span>
           </Link>
         </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-bold">{t("talkToCustomers")}</h2>
+        <Link
+          href="/dashboard/campaigns"
+          className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+          data-testid="campaigns-link"
+        >
+          <Megaphone className="size-8 shrink-0 text-brand" aria-hidden />
+          <span className="flex flex-col gap-1">
+            <span className="text-lg font-bold">{t("tiles.campaigns")}</span>
+            <span className="text-sm text-muted-foreground">{t("tiles.campaignsHint")}</span>
+          </span>
+        </Link>
       </section>
 
       <div className="grid gap-8 md:grid-cols-[360px_minmax(0,1fr)]">

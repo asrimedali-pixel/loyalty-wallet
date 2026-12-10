@@ -35,6 +35,8 @@ export function applePassJson(
 
   const backFields: Field[] = [];
   if (content.testNotice) backFields.push({ key: "test", label: "TEST", value: content.testNotice });
+  // The whole latest message (the front of the card may cut a long one short).
+  if (values.newsText) backFields.push({ key: "newsText", label: labels.news, value: values.newsText });
   backFields.push({ key: "how", label: labels.howItWorks, value: values.howItWorks });
   backFields.push({ key: "rewards", label: labels.rewardsReceived, value: values.rewardsReceived });
   if (values.city) backFields.push({ key: "city", label: labels.city, value: values.city });
@@ -55,7 +57,8 @@ export function applePassJson(
   backFields.push({ key: "number", label: labels.cardNumber, value: content.cardNumber });
 
   // "%@" = the new value. When it changes, the iPhone shows it as a
-  // notification ("2 more stamps until your reward", "Your reward is ready!").
+  // notification ("2 more stamps until your reward", "Your reward is ready!",
+  // or a new offer from the business).
   const auxiliaryFields: Field[] = [
     { key: "progress", label: labels.progress, value: values.progress, changeMessage: "%@" },
   ];

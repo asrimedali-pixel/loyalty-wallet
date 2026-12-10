@@ -15,6 +15,8 @@ type PlanCode = "trial" | "starter" | "pro";
 type CampaignType = "manual" | "birthday" | "slow_day";
 type CampaignStatus = "draft" | "scheduled" | "active" | "paused" | "sent" | "cancelled";
 type SendStatus = "sending" | "sent" | "failed";
+/** Why a send did not (fully) go out (campaign_sends.error). */
+type SendError = "missed" | "not_active" | "daily_limit" | "wallet_push_incomplete";
 type PaymentMethod = "bank_transfer" | "cash" | "online";
 
 export type Database = {
@@ -152,6 +154,7 @@ export type Database = {
           last_message: string | null;
           last_message_at: string | null;
           google_object_id: string | null;
+          last_send_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -167,6 +170,7 @@ export type Database = {
           last_message?: string | null;
           last_message_at?: string | null;
           google_object_id?: string | null;
+          last_send_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -229,6 +233,7 @@ export type Database = {
           weekdays: number[] | null;
           send_hour: number | null;
           created_by: string | null;
+          request_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -243,6 +248,7 @@ export type Database = {
           weekdays?: number[] | null;
           send_hour?: number | null;
           created_by?: string | null;
+          request_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -252,23 +258,37 @@ export type Database = {
       campaign_sends: {
         Row: {
           id: string;
-          campaign_id: string;
+          campaign_id: string | null;
           merchant_id: string;
           run_date: string;
+          type: CampaignType;
+          message: string;
+          scheduled_for: string | null;
           status: SendStatus;
           recipients_count: number;
-          error: string | null;
+          wallet_count: number;
+          error: SendError | null;
+          push_attempts: number;
+          last_push_at: string | null;
+          push_failed: number;
           started_at: string;
           finished_at: string | null;
         };
         Insert: {
           id?: string;
-          campaign_id: string;
+          campaign_id?: string | null;
           merchant_id: string;
           run_date: string;
+          type: CampaignType;
+          message: string;
+          scheduled_for?: string | null;
           status?: SendStatus;
           recipients_count?: number;
-          error?: string | null;
+          wallet_count?: number;
+          error?: SendError | null;
+          push_attempts?: number;
+          last_push_at?: string | null;
+          push_failed?: number;
           started_at?: string;
           finished_at?: string | null;
         };
@@ -501,6 +521,47 @@ export type Database = {
       set_google_object_id: {
         Args: { p_serial: string; p_token: string; p_object_id: string };
         Returns: boolean;
+      };
+      campaign_audience: {
+        Args: Record<string, never>;
+        Returns: {
+          customers: number;
+          wallet_cards: number;
+          with_birthday: number;
+          offers_today: number;
+          offers_per_day: number;
+        }[];
+      };
+      send_offer_now: {
+        Args: { p_message: string; p_request_id: string };
+        Returns: {
+          result: "sent" | "duplicate" | "not_active" | "daily_limit" | "no_customers" | "not_owner";
+          send_id: string | null;
+          recipients: number | null;
+          wallet_cards: number | null;
+        }[];
+      };
+      schedule_offer: {
+        Args: { p_message: string; p_date: string; p_hour: number; p_request_id: string };
+        Returns: {
+          result: "scheduled" | "duplicate" | "in_past" | "too_far" | "too_many" | "not_active" | "not_owner";
+          campaign_id: string | null;
+          scheduled_at: string | null;
+        }[];
+      };
+      claim_campaign_push: {
+        Args: { p_send_id: string; p_secret?: string | null };
+        Returns: (Database["public"]["Functions"]["wallet_cards_to_update"]["Returns"][number] & {
+          send_message: string;
+        })[];
+      };
+      finish_campaign_push: {
+        Args: { p_send_id: string; p_failed?: number; p_dead_tokens?: string[]; p_secret?: string | null };
+        Returns: boolean;
+      };
+      campaign_pushes_due: {
+        Args: { p_secret: string };
+        Returns: string[];
       };
     };
     Enums: {

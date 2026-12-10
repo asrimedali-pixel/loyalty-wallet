@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { shortCardNumber, walletCardContent } from "./card-content";
+import { shortCardNumber, visibleMessage, walletCardContent } from "./card-content";
 import { sampleCard } from "./test-fixtures";
 
 const siteUrl = "https://yamouri.ma";
@@ -69,5 +69,18 @@ describe("walletCardContent", () => {
 
   it("shows a short card number", () => {
     expect(shortCardNumber("0a1b2c3d4e5f60718293a4b5c6d7e8f9")).toBe("0A1B-2C3D");
+  });
+});
+
+describe("visibleMessage", () => {
+  it("hides the invisible mark the database adds to a repeated message", () => {
+    expect(visibleMessage("Promo\u200B")).toBe("Promo");
+    expect(visibleMessage("  Promo  ")).toBe("Promo");
+  });
+
+  it("no message: null", () => {
+    expect(visibleMessage(null)).toBeNull();
+    expect(visibleMessage(undefined)).toBeNull();
+    expect(visibleMessage("\u200B ")).toBeNull();
   });
 });

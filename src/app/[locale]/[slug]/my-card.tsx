@@ -6,6 +6,7 @@ import { WalletButtons } from "@/components/wallet/wallet-buttons";
 import type { MyCard } from "@/lib/data/public-card";
 import { cardProgress } from "@/lib/loyalty/stamps";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
+import { visibleMessage } from "@/lib/wallet/card-content";
 import { getWalletSettings } from "@/lib/wallet/settings";
 import { forgetCard } from "./actions";
 
@@ -15,6 +16,8 @@ export async function MyCardSection({ card }: { card: MyCard }) {
   const tPass = await getTranslations("Pass");
   const settings = getWalletSettings();
   const progress = cardProgress(card.stamps, card.stamps_required);
+  // The business's latest offer or message (also shown on the wallet card).
+  const news = visibleMessage(card.last_message);
 
   return (
     <section className="space-y-6" data-testid="my-card">
@@ -36,6 +39,15 @@ export async function MyCardSection({ card }: { card: MyCard }) {
         <p className="text-center font-semibold" data-testid="card-progress">
           {tPass("progressRemaining", { count: progress.remaining })}
         </p>
+      )}
+
+      {news && (
+        <div className="space-y-1 rounded-2xl border bg-card p-4 shadow-sm" data-testid="card-news">
+          <p className="text-xs font-semibold text-muted-foreground">{tPass("news")}</p>
+          <p className="break-words whitespace-pre-line" dir="auto">
+            {news}
+          </p>
+        </div>
       )}
 
       <WalletCardPreview

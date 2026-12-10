@@ -4,6 +4,7 @@ import { sendPassUpdates } from "./apple/push";
 import type { WalletCardData } from "./card-content";
 import { GoogleWalletApi } from "./google/api";
 import { googleCard } from "./google/build-link";
+import { googleCampaignMessage } from "./google/objects";
 import type { WalletSettings } from "./settings";
 
 /**
@@ -112,4 +113,61 @@ async function updateGoogle(
     );
   }
   return report;
+}
+
+/** A campaign message that was just written on the cards (see the Phase 4 migration). */
+export type CampaignMessage = { sendId: string; text: string };
+
+/**
+ * After a campaign: makes the message appear on the lock screen.
+ *  - Apple: the same push as after a stamp. The iPhone downloads the card,
+ *    sees the new message in the "news" field and shows it as a notification.
+ *  - Google: the message is added to each card with "notify".
+ * Never throws; problems are counted in the report.
+ */
+export async function sendCampaignNotifications(
+  cards: CardToUpdate[],
+  message: CampaignMessage,
+  deps: UpdateDeps & { now?: Date },
+): Promise<UpdateReport> {
+  const [apple, google] = await Promise.all([updateApple(cards, deps), notifyGoogle(cards, message, deps)]);
+  return { apple, google };
+}
+
+async function notifyGoogle(
+  cards: CardToUpdate[],
+  message: CampaignMessage,
+  deps: UpdateDeps & { now?: Date },
+): Promise<UpdateReport["google"]> {
+  const { google } = deps.settings;
+  if (google.mode !== "live") return "off";
+  const inGoogle = cards.filter((card) => card.google_object_id);
+  const report = { updated: 0, missing: 0, failed: 0, designUpdated: false };
+  if (inGoogle.length === 0) return report;
+
+  const api = deps.googleApi ?? new GoogleWalletApi(google.serviceAccount);
+  const now = deps.now ?? new Date();
+  for (let start = 0; start < inGoogle.length; start += GOOGLE_PARALLEL) {
+    await Promise.all(
+      inGoogle.slice(start, start + GOOGLE_PARALLEL).map(async (card) => {
+        try {
+          const body = googleCampaignMessage(
+            { sendId: message.sendId, text: message.text, businessName: card.merchant_name },
+            now,
+          );
+          const outcome = await api.addMessage(card.google_object_id!, body);
+          report[outcome === "added" ? "updated" : "missing"] += 1;
+        } catch (error) {
+          console.error("Google Wallet message failed:", error);
+          report.failed += 1;
+        }
+      }),
+    );
+  }
+  return report;
+}
+
+/** How many wallet updates failed (to show in the campaign history). */
+export function failedUpdates(report: UpdateReport): number {
+  return (report.apple === "off" ? 0 : report.apple.failed) + (report.google === "off" ? 0 : report.google.failed);
 }
