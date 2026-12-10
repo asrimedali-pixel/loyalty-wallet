@@ -4,6 +4,7 @@ import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview
 import { Button } from "@/components/ui/button";
 import { WalletButtons } from "@/components/wallet/wallet-buttons";
 import type { MyCard } from "@/lib/data/public-card";
+import { cardProgress } from "@/lib/loyalty/stamps";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
 import { getWalletSettings } from "@/lib/wallet/settings";
 import { forgetCard } from "./actions";
@@ -11,8 +12,9 @@ import { forgetCard } from "./actions";
 /** The customer's own card: stamps, QR code to show at the counter, wallet buttons. */
 export async function MyCardSection({ card }: { card: MyCard }) {
   const t = await getTranslations("MyCard");
+  const tPass = await getTranslations("Pass");
   const settings = getWalletSettings();
-  const rewardReady = card.stamps >= card.stamps_required;
+  const progress = cardProgress(card.stamps, card.stamps_required);
 
   return (
     <section className="space-y-6" data-testid="my-card">
@@ -23,9 +25,16 @@ export async function MyCardSection({ card }: { card: MyCard }) {
         </p>
       </div>
 
-      {rewardReady && (
-        <p className="rounded-2xl bg-secondary p-4 text-center font-semibold text-secondary-foreground">
+      {progress.rewardReady ? (
+        <p
+          className="rounded-2xl bg-secondary p-4 text-center font-semibold text-secondary-foreground"
+          data-testid="reward-ready"
+        >
           {t("rewardReady")}
+        </p>
+      ) : (
+        <p className="text-center font-semibold" data-testid="card-progress">
+          {tPass("progressRemaining", { count: progress.remaining })}
         </p>
       )}
 
@@ -36,7 +45,7 @@ export async function MyCardSection({ card }: { card: MyCard }) {
         cardTitle={card.card_title}
         stampsRequired={card.stamps_required}
         rewardText={card.reward_text}
-        stampsFilled={card.stamps}
+        stampsFilled={progress.filled}
         customerName={card.customer_name}
         qrValue={card.serial_number}
       />

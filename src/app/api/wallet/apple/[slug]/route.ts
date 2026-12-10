@@ -9,12 +9,16 @@ import { getWalletSettings } from "@/lib/wallet/settings";
  */
 export async function GET(request: Request, context: RouteContext<"/api/wallet/apple/[slug]">) {
   const { slug } = await context.params;
-  const card = await cardFromRequest(slug);
-  if (!card) return backToPage(request, slug);
+  const found = await cardFromRequest(slug);
+  if (!found) return backToPage(request, slug);
 
   const settings = getWalletSettings().apple;
   try {
-    const pass = await buildApplePass(card, { siteUrl: getSiteUrl(), settings });
+    const pass = await buildApplePass(found.card, {
+      siteUrl: getSiteUrl(),
+      settings,
+      authenticationToken: found.key.token,
+    });
     return new Response(new Uint8Array(pass), {
       headers: {
         "Content-Type": "application/vnd.apple.pkpass",

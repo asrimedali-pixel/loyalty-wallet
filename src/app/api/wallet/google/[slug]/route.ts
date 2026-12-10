@@ -1,4 +1,5 @@
 import { getSiteUrl } from "@/lib/env";
+import { createPublicClient } from "@/lib/supabase/public";
 import { buildGoogleWallet } from "@/lib/wallet/google/build-link";
 import { backToPage, cardFromRequest } from "@/lib/wallet/request-card";
 import { getWalletSettings } from "@/lib/wallet/settings";
@@ -9,15 +10,24 @@ import { getWalletSettings } from "@/lib/wallet/settings";
  */
 export async function GET(request: Request, context: RouteContext<"/api/wallet/google/[slug]">) {
   const { slug } = await context.params;
-  const card = await cardFromRequest(slug);
-  if (!card) return backToPage(request, slug);
+  const found = await cardFromRequest(slug);
+  if (!found) return backToPage(request, slug);
 
   try {
-    const result = await buildGoogleWallet(card, {
+    const result = await buildGoogleWallet(found.card, {
       siteUrl: getSiteUrl(),
       settings: getWalletSettings().google,
     });
-    if (result.mode === "live") return Response.redirect(result.url, 303);
+    if (result.mode === "live") {
+      // Remember the Google card, so new stamps also update it there.
+      const { error } = await createPublicClient().rpc("set_google_object_id", {
+        p_serial: found.key.serial,
+        p_token: found.key.token,
+        p_object_id: result.objectId,
+      });
+      if (error) console.error("Could not remember the Google Wallet card:", error.message);
+      return Response.redirect(result.url, 303);
+    }
     return Response.json(
       {
         testMode: true,

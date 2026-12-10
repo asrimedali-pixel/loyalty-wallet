@@ -7,15 +7,16 @@ import {
   QrCode,
   ScanLine,
   Users,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview";
 import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { getCustomerCount } from "@/lib/data/merchant";
 import { getSiteUrl, publicPageUrl } from "@/lib/env";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
@@ -35,14 +36,8 @@ async function DashboardContent() {
   const t = await getTranslations("Dashboard");
   const format = await getFormatter();
 
-  if (role === "staff") {
-    return (
-      <div className="rounded-3xl border bg-card p-6 text-center shadow-sm">
-        <h1 className="mb-2 text-2xl font-bold">{merchant.name}</h1>
-        <p className="text-muted-foreground">{t("staffNotice")}</p>
-      </div>
-    );
-  }
+  // Staff only scan cards: their home is the scan screen.
+  if (role === "staff") redirect({ href: "/dashboard/scan", locale: await getLocale() });
 
   const until = format.dateTime(new Date(`${merchant.paid_until}T12:00:00`), {
     day: "numeric",
@@ -51,8 +46,7 @@ async function DashboardContent() {
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
   const customers = await getCustomerCount(merchant.id);
-  const comingNext: { key: "scan" | "campaigns" | "customers"; icon: LucideIcon }[] = [
-    { key: "scan", icon: ScanLine },
+  const comingNext: { key: "campaigns" | "customers"; icon: LucideIcon }[] = [
     { key: "campaigns", icon: Megaphone },
     { key: "customers", icon: Users },
   ];
@@ -70,6 +64,30 @@ async function DashboardContent() {
           <CalendarCheck className="size-4" aria-hidden />
           {merchant.plan === "trial" ? t("trialUntil", { date: until }) : t("paidUntil", { date: until })}
         </span>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-bold">{t("atCounter")}</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/dashboard/scan"
+            className="flex flex-col gap-2 rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm transition hover:bg-primary/90"
+            data-testid="scan-link"
+          >
+            <ScanLine className="size-7" aria-hidden />
+            <span className="text-lg font-bold">{t("tiles.scan")}</span>
+            <span className="text-sm opacity-90">{t("tiles.scanHint")}</span>
+          </Link>
+          <Link
+            href="/dashboard/team"
+            className="flex flex-col gap-2 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            data-testid="team-link"
+          >
+            <UsersRound className="size-7 text-brand" aria-hidden />
+            <span className="text-lg font-bold">{t("tiles.team")}</span>
+            <span className="text-sm text-muted-foreground">{t("tiles.teamHint")}</span>
+          </Link>
+        </div>
       </section>
 
       <div className="grid gap-8 md:grid-cols-[360px_minmax(0,1fr)]">

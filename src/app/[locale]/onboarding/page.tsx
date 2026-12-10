@@ -1,5 +1,6 @@
+import { UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { BackgroundShapes } from "@/components/brand/background-shapes";
@@ -9,6 +10,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { redirect } from "@/i18n/navigation";
 import { getMyMerchantContext, getSessionUser } from "@/lib/data/merchant";
 import { getSiteHost } from "@/lib/env";
+import { createClient } from "@/lib/supabase/server";
 import { OnboardingWizard } from "./onboarding-wizard";
 
 export default function OnboardingPage() {
@@ -30,10 +32,36 @@ export default function OnboardingPage() {
   );
 }
 
-/** Only logged-in people WITHOUT a business see the wizard. */
+/**
+ * Only logged-in people WITHOUT a business see the wizard. Someone the owner
+ * added to their team joins it here, on their first visit after logging in.
+ */
 async function OnboardingGate() {
   const locale = await getLocale();
-  if (!(await getSessionUser())) redirect({ href: "/login", locale });
+  const user = await getSessionUser();
+  if (!user) redirect({ href: "/login", locale });
   if (await getMyMerchantContext()) redirect({ href: "/dashboard", locale });
-  return <OnboardingWizard siteHost={getSiteHost()} />;
+  if ((await acceptStaffInvite()) === "joined") redirect({ href: "/dashboard", locale });
+
+  const t = await getTranslations("Onboarding");
+  return (
+    <>
+      <p
+        className="mb-6 flex items-start gap-2 rounded-2xl border bg-card/80 p-3 text-sm text-muted-foreground"
+        data-testid="staff-hint"
+      >
+        <UsersRound className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <span>{t("staffHint", { email: user!.email })}</span>
+      </p>
+      <OnboardingWizard siteHost={getSiteHost()} />
+    </>
+  );
+}
+
+/** "joined" when the owner of a business had added this person's email. */
+async function acceptStaffInvite(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("accept_staff_invite");
+  if (error) console.error("Could not check team invitations:", error.message);
+  return data;
 }

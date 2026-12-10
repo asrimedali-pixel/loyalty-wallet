@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { walletCardContent } from "../card-content";
 import { sampleCard } from "../test-fixtures";
+import type { GoogleWalletApi } from "./api";
 import { buildGoogleWallet } from "./build-link";
 import { googleIds, googleLoyaltyClass, googleLoyaltyObject } from "./objects";
 
@@ -50,7 +51,8 @@ describe("Google Wallet card", () => {
       loyaltyPoints: { label: "الطوابع", balance: { string: "3/10" } },
       barcode: { type: "QR_CODE", value: card.serial_number, alternateText: "0A1B-2C3D" },
     });
-    expect(object.textModulesData.map((module) => module.id)).toEqual(["reward", "how", "rewards"]);
+    expect(object.textModulesData.map((module) => module.id)).toEqual(["progress", "reward", "how", "rewards"]);
+    expect(object.textModulesData[0].body).toBe("باقي ليك 7 طوابع على الهدية");
     expect(object.linksModuleData.uris.map((link) => link.uri)).toEqual([
       "https://yamouri.ma/salon-yasmine",
       "tel:+212522123456",
@@ -67,26 +69,55 @@ describe("Google Wallet card", () => {
     });
   });
 
-  it("live mode: a save link signed with the service account key", async () => {
-    const result = await buildGoogleWallet(card, { siteUrl, settings: live });
-    expect(result.mode).toBe("live");
-    if (result.mode !== "live") return;
-    expect(result.url.startsWith("https://pay.google.com/gp/v/save/")).toBe(true);
+  /** A stand-in for the Google Wallet API: succeeds, or fails like an unreachable server. */
+  function fakeApi(fail = false) {
+    const calls: { action: string; kind: string; id: string }[] = [];
+    const record = (action: string) => async (kind: string, resource: { id: string }) => {
+      calls.push({ action, kind, id: resource.id });
+      if (fail) throw new Error("network down");
+      return action === "insertIfMissing" ? "created" : "updated";
+    };
+    const api = { insertIfMissing: record("insertIfMissing"), upsert: record("upsert"), patch: record("patch") };
+    return { calls, api: api as unknown as GoogleWalletApi };
+  }
 
-    const token = result.url.split("/").pop()!;
+  async function verifiedPayload(url: string) {
+    expect(url.startsWith("https://pay.google.com/gp/v/save/")).toBe(true);
+    const token = url.split("/").pop()!;
     const { payload, protectedHeader } = await jwtVerify(token, await importSPKI(publicKey, "RS256"), {
       issuer: "wallet@yamouri.iam.gserviceaccount.com",
       audience: "google",
     });
     expect(protectedHeader.alg).toBe("RS256");
-    expect(payload).toMatchObject({
-      typ: "savetowallet",
-      origins: [siteUrl],
-      payload: {
-        loyaltyClasses: [{ id: `${issuerId}.business-11111111-2222-3333-4444-555555555555` }],
-        loyaltyObjects: [{ id: `${issuerId}.card-0a1b2c3d4e5f60718293a4b5c6d7e8f9` }],
-      },
-    });
+    expect(payload).toMatchObject({ typ: "savetowallet", origins: [siteUrl] });
     expect(decodeJwt(token).iat).toBeTypeOf("number");
+    return { payload: payload.payload as Record<string, unknown>, length: url.length };
+  }
+
+  it("live mode: creates the card at Google first, then gives a short link with just its id", async () => {
+    const { calls, api } = fakeApi();
+    const result = await buildGoogleWallet(card, { siteUrl, settings: live, api });
+    expect(result.mode).toBe("live");
+    if (result.mode !== "live") return;
+    expect(result).toMatchObject({ objectId: ids.objectId, createdThroughApi: true });
+    expect(calls).toEqual([
+      { action: "insertIfMissing", kind: "loyaltyClass", id: ids.classId },
+      { action: "upsert", kind: "loyaltyObject", id: ids.objectId },
+    ]);
+    const { payload, length } = await verifiedPayload(result.url);
+    expect(payload).toEqual({ loyaltyObjects: [{ id: ids.objectId, classId: ids.classId }] });
+    expect(length).toBeLessThan(1000);
+  });
+
+  it("live mode: if Google's API is unreachable, the link carries the whole card instead", async () => {
+    const { api } = fakeApi(true);
+    const result = await buildGoogleWallet(card, { siteUrl, settings: live, api });
+    if (result.mode !== "live") throw new Error("expected live mode");
+    expect(result.createdThroughApi).toBe(false);
+    const { payload } = await verifiedPayload(result.url);
+    expect(payload).toMatchObject({
+      loyaltyClasses: [{ id: ids.classId }],
+      loyaltyObjects: [{ id: ids.objectId }],
+    });
   });
 });

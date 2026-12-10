@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import { walletCardContent } from "../card-content";
 import { sampleCard } from "../test-fixtures";
-import { applePassImages, buildApplePass } from "./build-pass";
+import { appleWebServiceFor, applePassImages, buildApplePass } from "./build-pass";
 import { appleColor, applePassJson } from "./pass-json";
 import { getTestCertificates, TEST_PASS_TYPE_ID } from "./test-certificates";
 
 const siteUrl = "https://yamouri.ma";
 const ids = { passTypeId: "pass.ma.yamouri.loyalty", teamId: "AB12CD34EF" };
+const authenticationToken = "f".repeat(48);
 
 describe("Apple pass.json", () => {
   it("describes a store card with stamps, reward, customer and QR code", () => {
@@ -33,14 +34,16 @@ describe("Apple pass.json", () => {
         },
       ],
     });
-    expect(json.storeCard.headerFields).toEqual([
-      { key: "stamps", label: "الطوابع", value: "3/10", changeMessage: "الطوابع: %@" },
+    expect(json.storeCard.headerFields).toEqual([{ key: "stamps", label: "الطوابع", value: "3/10" }]);
+    expect(json.storeCard.auxiliaryFields).toEqual([
+      { key: "progress", label: "فين وصلتي", value: "باقي ليك 7 طوابع على الهدية", changeMessage: "%@" },
     ]);
+    expect(json).not.toHaveProperty("webServiceURL");
+    expect(json).not.toHaveProperty("authenticationToken");
     expect(json.storeCard.secondaryFields.map((field) => field.value)).toEqual([
       "10 طوابع = Brushing بالمجان",
       "خديجة",
     ]);
-    expect(json.storeCard.auxiliaryFields).toEqual([]);
     expect(json.storeCard.backFields.map((field) => field.key)).toEqual([
       "how",
       "rewards",
@@ -57,10 +60,22 @@ describe("Apple pass.json", () => {
       testMode: true,
     });
     const json = applePassJson(content, ids);
-    expect(json.storeCard.auxiliaryFields).toEqual([
-      { key: "news", label: "جديد", value: "-20% had l'weekend", changeMessage: "%@" },
-    ]);
+    expect(json.storeCard.auxiliaryFields[1]).toEqual({
+      key: "news",
+      label: "جديد",
+      value: "-20% had l'weekend",
+      changeMessage: "%@",
+    });
     expect(json.storeCard.backFields[0]).toEqual({ key: "test", label: "TEST", value: "بطاقة تجربة، ماشي صالحة" });
+  });
+
+  it("live cards tell the iPhone where to ask for updates, with the card's secret", () => {
+    const content = walletCardContent(sampleCard(), { siteUrl, testMode: false });
+    const json = applePassJson(content, ids, {
+      url: "https://yamouri.ma/api/passkit",
+      authenticationToken: "a".repeat(48),
+    });
+    expect(json).toMatchObject({ webServiceURL: "https://yamouri.ma/api/passkit", authenticationToken: "a".repeat(48) });
   });
 
   it("writes colors the way Apple wants", () => {
@@ -95,21 +110,38 @@ describe("buildApplePass", () => {
   const contains = (zip: Buffer, text: string) => zip.includes(Buffer.from(text));
 
   it("test mode: complete signed file, with the test ids", async () => {
-    const zip = await buildApplePass(sampleCard(), { siteUrl, settings: { mode: "test", problems: [] } });
+    const zip = await buildApplePass(sampleCard(), {
+      siteUrl,
+      settings: { mode: "test", problems: [] },
+      authenticationToken,
+    });
     expect(zip.subarray(0, 2).toString()).toBe("PK");
     for (const name of ["pass.json", "manifest.json", "signature", "icon.png", "strip@3x.png"]) {
       expect(contains(zip, name), name).toBe(true);
     }
     expect(contains(zip, `"passTypeIdentifier":"${TEST_PASS_TYPE_ID}"`)).toBe(true);
+    expect(contains(zip, "webServiceURL")).toBe(false);
+  });
+
+  it("no update address on http (Apple requires https)", () => {
+    expect(appleWebServiceFor("http://localhost:3000", authenticationToken)).toBeUndefined();
+    expect(appleWebServiceFor("https://yamouri.ma", "short")).toBeUndefined();
+    expect(appleWebServiceFor("https://yamouri.ma", authenticationToken)).toEqual({
+      url: "https://yamouri.ma/api/passkit",
+      authenticationToken,
+    });
   });
 
   it("live mode: uses your Pass Type ID and Team ID", async () => {
     const zip = await buildApplePass(sampleCard(), {
       siteUrl,
       settings: { mode: "live", ...ids, certificates: getTestCertificates() },
+      authenticationToken,
     });
     expect(contains(zip, '"passTypeIdentifier":"pass.ma.yamouri.loyalty"')).toBe(true);
     expect(contains(zip, '"teamIdentifier":"AB12CD34EF"')).toBe(true);
+    expect(contains(zip, '"webServiceURL":"https://yamouri.ma/api/passkit"')).toBe(true);
+    expect(contains(zip, `"authenticationToken":"${authenticationToken}"`)).toBe(true);
   });
 
   it("live mode: accepts a key in the 'BEGIN PRIVATE KEY' format that the README's openssl command makes", async () => {
@@ -119,6 +151,7 @@ describe("buildApplePass", () => {
     const zip = await buildApplePass(sampleCard(), {
       siteUrl,
       settings: { mode: "live", ...ids, certificates: { ...certificates, signerKey: pkcs8Key } },
+      authenticationToken,
     });
     expect(contains(zip, "signature")).toBe(true);
   });

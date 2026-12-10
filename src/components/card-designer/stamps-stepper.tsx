@@ -11,10 +11,14 @@ export function StampsStepper({
   id,
   value,
   onChange,
+  min = MIN_STAMPS,
+  max = MAX_STAMPS,
 }: {
   id: string;
   value: number;
   onChange: (value: number) => void;
+  min?: number;
+  max?: number;
 }) {
   const t = useTranslations("CardForm");
 
@@ -25,8 +29,8 @@ export function StampsStepper({
         variant="secondary"
         size="icon"
         aria-label={t("fewerStamps")}
-        onClick={() => onChange(Math.max(MIN_STAMPS, value - 1))}
-        disabled={value <= MIN_STAMPS}
+        onClick={() => onChange(Math.max(min, value - 1))}
+        disabled={value <= min}
       >
         <Minus aria-hidden />
       </Button>
@@ -38,8 +42,8 @@ export function StampsStepper({
         variant="secondary"
         size="icon"
         aria-label={t("moreStamps")}
-        onClick={() => onChange(Math.min(MAX_STAMPS, value + 1))}
-        disabled={value >= MAX_STAMPS}
+        onClick={() => onChange(Math.min(max, value + 1))}
+        disabled={value >= max}
       >
         <Plus aria-hidden />
       </Button>

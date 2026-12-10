@@ -5,7 +5,7 @@ import { PKPass } from "passkit-generator";
 import { brandIconSvg, fetchLogo, fitLogoPng, squareLogoPng, stampStripSvg, svgToPng } from "../images";
 import { walletCardContent, type WalletCardData } from "../card-content";
 import type { AppleSettings } from "../settings";
-import { applePassJson } from "./pass-json";
+import { applePassJson, type AppleWebService } from "./pass-json";
 import { getTestCertificates, TEST_PASS_TYPE_ID, TEST_TEAM_ID } from "./test-certificates";
 
 /**
@@ -51,12 +51,23 @@ export async function applePassImages(options: {
   return files;
 }
 
+/**
+ * Where live cards ask for updates: our /api/passkit routes. Apple only
+ * accepts https, so cards made on http://localhost don't get it (they can't
+ * be added to an iPhone anyway).
+ */
+export function appleWebServiceFor(siteUrl: string, authenticationToken: string): AppleWebService | undefined {
+  if (!siteUrl.startsWith("https://") || authenticationToken.length < 16) return undefined;
+  return { url: `${siteUrl}/api/passkit`, authenticationToken };
+}
+
 export async function buildApplePass(
   card: WalletCardData,
-  options: { siteUrl: string; settings: AppleSettings },
+  options: { siteUrl: string; settings: AppleSettings; authenticationToken: string },
 ): Promise<Buffer> {
   const { settings } = options;
   const live = settings.mode === "live";
+  const webService = live ? appleWebServiceFor(options.siteUrl, options.authenticationToken) : undefined;
   const content = walletCardContent(card, { siteUrl: options.siteUrl, testMode: !live });
   const ids = live
     ? { passTypeId: settings.passTypeId, teamId: settings.teamId }
@@ -70,7 +81,7 @@ export async function buildApplePass(
   });
 
   const pass = new PKPass(
-    { "pass.json": Buffer.from(JSON.stringify(applePassJson(content, ids))), ...images },
+    { "pass.json": Buffer.from(JSON.stringify(applePassJson(content, ids, webService))), ...images },
     live ? settings.certificates : getTestCertificates(),
   );
   return pass.getAsBuffer();

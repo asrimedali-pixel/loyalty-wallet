@@ -44,6 +44,7 @@ export function googleLoyaltyObject(content: WalletCardContent, options: { class
 
   const textModulesData = [
     ...(content.testNotice ? [{ id: "test", header: "TEST", body: content.testNotice }] : []),
+    { id: "progress", header: labels.progress, body: values.progress },
     { id: "reward", header: labels.reward, body: values.reward },
     ...(values.news ? [{ id: "news", header: labels.news, body: values.news }] : []),
     { id: "how", header: labels.howItWorks, body: values.howItWorks },

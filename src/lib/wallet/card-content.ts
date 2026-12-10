@@ -2,6 +2,7 @@ import { createTranslator } from "next-intl";
 
 import { cardColors, mixColors } from "@/lib/colors";
 import { publicPageUrl } from "@/lib/env";
+import { cardProgress, stampsLabel, type CardProgress } from "@/lib/loyalty/stamps";
 import type { Database } from "@/lib/supabase/database.types";
 import arMessages from "../../../messages/ar.json";
 import frMessages from "../../../messages/fr.json";
@@ -31,8 +32,7 @@ export function walletCardContent(card: WalletCardData, options: { siteUrl: stri
     namespace: "Pass",
   });
   const { background, foreground } = cardColors(card.brand_color);
-  const required = card.stamps_required;
-  const stamps = Math.min(Math.max(card.stamps, 0), required);
+  const progress = cardProgress(card.stamps, card.stamps_required);
 
   return {
     language,
@@ -42,12 +42,13 @@ export function walletCardContent(card: WalletCardData, options: { siteUrl: stri
     businessName: card.merchant_name,
     cardTitle: card.card_title,
     description: `${options.testMode ? "TEST · " : ""}${t("description", { business: card.merchant_name })}`,
-    stamps,
-    stampsRequired: required,
-    rewardReady: card.stamps >= required,
+    stamps: progress.filled,
+    stampsRequired: progress.required,
+    rewardReady: progress.rewardReady,
     colors: { background, foreground, label: mixColors(foreground, background, 0.25) },
     labels: {
       stamps: t("stamps"),
+      progress: t("progressLabel"),
       reward: t("reward"),
       customer: t("customer"),
       rewardsReceived: t("rewardsReceived"),
@@ -59,8 +60,9 @@ export function walletCardContent(card: WalletCardData, options: { siteUrl: stri
       cardNumber: t("cardNumber"),
     },
     values: {
-      stamps: `${stamps}/${required}`,
-      reward: t("rewardRule", { count: required, reward: card.reward_text }),
+      stamps: stampsLabel(progress),
+      progress: progressText(t, progress),
+      reward: t("rewardRule", { count: progress.required, reward: card.reward_text }),
       customer: card.customer_name,
       rewardsReceived: String(card.rewards_redeemed),
       howItWorks: t("howItWorks"),
@@ -71,4 +73,14 @@ export function walletCardContent(card: WalletCardData, options: { siteUrl: stri
     },
     testNotice: options.testMode ? t("testCard") : null,
   };
+}
+
+/** "3 more stamps until your reward" / "Your reward is ready!" */
+function progressText(
+  t: ReturnType<typeof createTranslator<typeof arMessages, "Pass">>,
+  progress: CardProgress,
+): string {
+  if (progress.rewardsAvailable > 1) return t("progressReadyMany", { count: progress.rewardsAvailable });
+  if (progress.rewardReady) return t("progressReady");
+  return t("progressRemaining", { count: progress.remaining });
 }
