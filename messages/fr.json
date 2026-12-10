@@ -138,7 +138,8 @@
       "logoFailed": "Commerce créé, mais le logo n'a pas pu être envoyé. Ajoutez-le depuis la page Carte.",
       "notLoggedIn": "Vous avez été déconnecté. Reconnectez-vous.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
-    }
+    },
+    "staffHint": "Vous travaillez dans un commerce ? Demandez au propriétaire d'ajouter {email} dans « Équipe », puis rouvrez cette page."
   },
   "Dashboard": {
     "hello": "Bonjour",
@@ -152,9 +153,12 @@
       "qr": "QR code pour le comptoir",
       "scan": "Scanner et tamponner",
       "campaigns": "Offres et messages",
-      "customers": "Clients et statistiques"
+      "customers": "Clients et statistiques",
+      "team": "Équipe",
+      "scanHint": "Scannez la carte du client, ajoutez des tampons, offrez le cadeau.",
+      "teamHint": "Ajoutez les employés qui peuvent scanner."
     },
-    "staffNotice": "Ce compte est un compte employé. L'écran de scan arrive bientôt.",
+    "staffNotice": "Cette page est réservée au propriétaire.",
     "publicLinkHint": "Partagez ce lien ou imprimez le QR code pour que vos clients prennent leur carte.",
     "openPage": "Voir la page",
     "copyLink": "Copier le lien",
@@ -162,7 +166,8 @@
     "customersCount": "{count, plural, =0 {Aucun client inscrit pour l'instant} one {# client inscrit} other {# clients inscrits}}",
     "printQr": "Imprimer le QR code",
     "walletTestMode": "Les cartes Wallet sont en mode test : il faut ajouter les clés Apple et Google (voir README).",
-    "walletProblems": "Certains réglages Wallet manquent ou sont incorrects :"
+    "walletProblems": "Certains réglages Wallet manquent ou sont incorrects :",
+    "atCounter": "Au comptoir"
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -191,7 +196,9 @@
     "reservedSlug": "Cette adresse est réservée, choisissez-en une autre",
     "slugTaken": "Cette adresse est déjà prise, essayez-en une autre",
     "logoTooBig": "L'image est trop lourde",
-    "logoType": "PNG, JPG ou WebP uniquement"
+    "logoType": "PNG, JPG ou WebP uniquement",
+    "invalidEmail": "Cet e-mail n'est pas valide",
+    "staffNameTooLong": "Le nom est trop long"
   },
   "NotFound": {
     "title": "Cette page n'existe pas",
@@ -257,7 +264,11 @@
     "page": "Notre page",
     "news": "Nouveauté",
     "cardNumber": "N° de carte",
-    "testCard": "Carte de TEST, non valable"
+    "testCard": "Carte de TEST, non valable",
+    "progressLabel": "Votre progression",
+    "progressRemaining": "{count, plural, one {Plus qu'un tampon avant votre cadeau} other {Plus que # tampons avant votre cadeau}}",
+    "progressReady": "Votre cadeau est prêt ! Montrez la carte en caisse 🎁",
+    "progressReadyMany": "{count, plural, one {# cadeau vous attend 🎁} other {# cadeaux vous attendent 🎁}}"
   },
   "QrPoster": {
     "pageTitle": "QR code pour le comptoir",
@@ -272,5 +283,81 @@
     "step3": "Ajoutez la carte à Wallet",
     "rewardLine": "{count} tampons = <bdi>{reward}</bdi>",
     "orVisit": "Ou allez sur :"
+  },
+  "Team": {
+    "title": "Équipe",
+    "subtitle": "Ajoutez vos employés pour qu'ils puissent scanner les cartes et ajouter des tampons. Ils ne peuvent ni modifier la carte ni voir les statistiques.",
+    "ownerOnly": "Seul le propriétaire peut modifier l'équipe.",
+    "inviteTitle": "Ajouter un employé",
+    "emailLabel": "E-mail de l'employé",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Ex. : Youssef",
+    "invite": "Ajouter à l'équipe",
+    "inviting": "Ajout...",
+    "invited": "{email} a été ajouté. Il doit maintenant se connecter avec cet e-mail.",
+    "howToJoin": "Ensuite, demandez à l'employé d'ouvrir ce lien sur son téléphone et de se connecter avec le même e-mail. Il arrivera directement sur l'écran de scan.",
+    "copyLoginLink": "Copier le lien",
+    "copied": "Lien copié",
+    "oneBusinessNote": "Un e-mail ne peut appartenir qu'à un seul commerce. S'il a déjà un compte dans un autre commerce avec cet e-mail, il doit utiliser un autre e-mail.",
+    "pendingTitle": "En attente de connexion",
+    "cancelInvite": "Annuler",
+    "inviteCancelled": "Invitation annulée",
+    "membersTitle": "Membres de l'équipe",
+    "roleOwner": "Propriétaire",
+    "roleStaff": "Employé",
+    "you": "(vous)",
+    "joinedOn": "Depuis le {date}",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer {name} de l'équipe ? Cette personne ne pourra plus scanner les cartes.",
+    "removed": "Retiré de l'équipe",
+    "errors": {
+      "yourself": "C'est votre propre e-mail.",
+      "alreadyMember": "Cette personne fait déjà partie de l'équipe.",
+      "alreadyInvited": "Cet e-mail est déjà ajouté et attend sa connexion.",
+      "tooMany": "Trop d'invitations en attente. Annulez-en quelques-unes d'abord.",
+      "notOwner": "Seul le propriétaire peut modifier l'équipe.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Scan": {
+    "title": "Scanner une carte",
+    "subtitle": "Pointez la caméra vers le QR code de la carte du client.",
+    "staffBadge": "Employé",
+    "cameraLabel": "Caméra",
+    "openCamera": "Ouvrir la caméra",
+    "cameraStarting": "Ouverture de la caméra...",
+    "stopCamera": "Fermer la caméra",
+    "cameraDenied": "L'accès à la caméra est refusé. Autorisez-le dans les réglages du navigateur, ou tapez le numéro ci-dessous.",
+    "cameraUnavailable": "La caméra n'est pas disponible ici (le site doit être en https). Tapez le numéro ci-dessous.",
+    "wrongQr": "Ce QR code n'est pas une de nos cartes.",
+    "orType": "Ou tapez le téléphone ou le numéro de carte",
+    "search": "Rechercher",
+    "searching": "Recherche...",
+    "phoneEnd": "Tél. finissant par {digits}",
+    "cardNumber": "Carte {number}",
+    "memberSince": "Client depuis le {date}",
+    "rewardsTaken": "{count, plural, =0 {Aucun cadeau reçu} one {1 cadeau reçu} other {# cadeaux reçus}}",
+    "notActive": "L'abonnement du commerce a expiré : impossible d'ajouter des tampons ou d'offrir un cadeau pour le moment. Contactez Yamouri.",
+    "rewardReady": "{count, plural, one {Cadeau prêt} other {# cadeaux prêts}} : {reward}",
+    "giveReward": "Offrir le cadeau",
+    "giveRewardConfirm": "Offrir « {reward} » à {name} ? {count} tampons seront retirés de la carte.",
+    "howMany": "Combien de tampons ?",
+    "addStamps": "{count, plural, one {Ajouter 1 tampon} other {Ajouter # tampons}}",
+    "stampsAdded": "{count, plural, one {1 tampon ajouté ✅} other {# tampons ajoutés ✅}}",
+    "rewardGiven": "Cadeau offert 🎉",
+    "undo": "{count, plural, one {Annuler le tampon (erreur)} other {Annuler les # tampons (erreur)}}",
+    "undone": "Tampons annulés",
+    "nextCustomer": "Client suivant",
+    "errors": {
+      "invalid": "Tapez un numéro de téléphone, un numéro de carte (ex. 0A1B-2C3D) ou scannez le QR code.",
+      "notFound": "Aucune carte trouvée. Vérifiez le numéro.",
+      "ambiguous": "Plusieurs cartes correspondent. Cherchez avec le téléphone.",
+      "notActive": "L'abonnement du commerce a expiré : impossible d'ajouter des tampons ou d'offrir un cadeau pour le moment. Contactez Yamouri.",
+      "notEnough": "La carte n'est pas encore complète.",
+      "tooLate": "Impossible d'annuler : plus de 10 minutes sont passées, ou un cadeau a été offert depuis.",
+      "notLoggedIn": "Vous êtes déconnecté. Reconnectez-vous.",
+      "network": "Problème de connexion. Appuyez à nouveau sur le même bouton.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
   }
 }

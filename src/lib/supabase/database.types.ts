@@ -179,6 +179,8 @@ export type Database = {
           merchant_id: string;
           pass_id: string;
           staff_user_id: string | null;
+          stamps: number;
+          request_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -186,6 +188,8 @@ export type Database = {
           merchant_id: string;
           pass_id: string;
           staff_user_id?: string | null;
+          stamps?: number;
+          request_id?: string | null;
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["visits"]["Insert"]>;
@@ -197,6 +201,8 @@ export type Database = {
           merchant_id: string;
           pass_id: string;
           staff_user_id: string | null;
+          stamps_used: number | null;
+          request_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -204,6 +210,8 @@ export type Database = {
           merchant_id: string;
           pass_id: string;
           staff_user_id?: string | null;
+          stamps_used?: number | null;
+          request_id?: string | null;
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["reward_redemptions"]["Insert"]>;
@@ -281,6 +289,26 @@ export type Database = {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["apple_device_registrations"]["Insert"]>;
+        Relationships: [];
+      };
+      staff_invites: {
+        Row: {
+          id: string;
+          merchant_id: string;
+          email: string;
+          display_name: string | null;
+          invited_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          merchant_id: string;
+          email: string;
+          display_name?: string | null;
+          invited_by?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["staff_invites"]["Insert"]>;
         Relationships: [];
       };
       payments: {
@@ -388,6 +416,91 @@ export type Database = {
           stamps_required: number;
           reward_text: string;
         }[];
+      };
+      team_members: {
+        Args: Record<string, never>;
+        Returns: {
+          user_id: string;
+          role: MerchantRole;
+          display_name: string | null;
+          email: string;
+          joined_at: string;
+          is_me: boolean;
+        }[];
+      };
+      accept_staff_invite: {
+        Args: Record<string, never>;
+        Returns: "joined" | "member" | "none";
+      };
+      find_card: {
+        Args: { p_serial?: string; p_card_number?: string; p_phone?: string };
+        Returns: {
+          pass_id: string;
+          serial_number: string;
+          customer_name: string;
+          phone_end: string;
+          stamps: number;
+          stamps_required: number;
+          reward_text: string;
+          rewards_redeemed: number;
+          member_since: string;
+          last_visit_at: string | null;
+          business_active: boolean;
+        }[];
+      };
+      add_stamps: {
+        Args: { p_pass_id: string; p_count: number; p_request_id: string };
+        Returns: {
+          result: "added" | "duplicate" | "not_active" | "not_found";
+          visit_id: string | null;
+          stamps: number | null;
+          stamps_required: number | null;
+        }[];
+      };
+      redeem_reward: {
+        Args: { p_pass_id: string; p_request_id: string };
+        Returns: {
+          result: "redeemed" | "duplicate" | "not_enough" | "not_active" | "not_found";
+          redemption_id: string | null;
+          stamps: number | null;
+          stamps_required: number | null;
+        }[];
+      };
+      undo_visit: {
+        Args: { p_visit_id: string };
+        Returns: {
+          result: "undone" | "too_late" | "not_found";
+          stamps: number | null;
+          stamps_required: number | null;
+        }[];
+      };
+      apple_register_device: {
+        Args: { p_serial: string; p_token: string; p_device_id: string; p_push_token: string };
+        Returns: "created" | "exists" | "unauthorized" | "invalid";
+      };
+      apple_unregister_device: {
+        Args: { p_serial: string; p_token: string; p_device_id: string };
+        Returns: boolean;
+      };
+      apple_updated_serials: {
+        Args: { p_device_id: string; p_since?: number | null };
+        Returns: { serial_number: string; version: number }[];
+      };
+      wallet_cards_to_update: {
+        Args: { p_pass_id?: string | null };
+        Returns: (Database["public"]["Functions"]["get_my_card"]["Returns"][number] & {
+          pass_id: string;
+          push_tokens: string[];
+          google_object_id: string | null;
+        })[];
+      };
+      forget_apple_push_tokens: {
+        Args: { p_tokens: string[] };
+        Returns: number;
+      };
+      set_google_object_id: {
+        Args: { p_serial: string; p_token: string; p_object_id: string };
+        Returns: boolean;
       };
     };
     Enums: {

@@ -20,7 +20,17 @@ type Field = {
   dataDetectorTypes?: string[];
 };
 
-export function applePassJson(content: WalletCardContent, ids: { passTypeId: string; teamId: string }) {
+/**
+ * Where iPhones ask for updates (Apple's "web service"), and the card's secret
+ * that proves who they are. Only on live cards: Apple requires https.
+ */
+export type AppleWebService = { url: string; authenticationToken: string };
+
+export function applePassJson(
+  content: WalletCardContent,
+  ids: { passTypeId: string; teamId: string },
+  webService?: AppleWebService,
+) {
   const { labels, values, colors } = content;
 
   const backFields: Field[] = [];
@@ -44,9 +54,12 @@ export function applePassJson(content: WalletCardContent, ids: { passTypeId: str
   });
   backFields.push({ key: "number", label: labels.cardNumber, value: content.cardNumber });
 
-  const auxiliaryFields: Field[] = values.news
-    ? [{ key: "news", label: labels.news, value: values.news, changeMessage: "%@" }]
-    : [];
+  // "%@" = the new value. When it changes, the iPhone shows it as a
+  // notification ("2 more stamps until your reward", "Your reward is ready!").
+  const auxiliaryFields: Field[] = [
+    { key: "progress", label: labels.progress, value: values.progress, changeMessage: "%@" },
+  ];
+  if (values.news) auxiliaryFields.push({ key: "news", label: labels.news, value: values.news, changeMessage: "%@" });
 
   return {
     formatVersion: 1,
@@ -60,15 +73,12 @@ export function applePassJson(content: WalletCardContent, ids: { passTypeId: str
     foregroundColor: appleColor(colors.foreground),
     labelColor: appleColor(colors.label),
     sharingProhibited: true,
+    ...(webService && {
+      webServiceURL: webService.url,
+      authenticationToken: webService.authenticationToken,
+    }),
     storeCard: {
-      headerFields: [
-        {
-          key: "stamps",
-          label: labels.stamps,
-          value: values.stamps,
-          changeMessage: `${labels.stamps}: %@`,
-        },
-      ],
+      headerFields: [{ key: "stamps", label: labels.stamps, value: values.stamps }],
       secondaryFields: [
         { key: "reward", label: labels.reward, value: values.reward },
         { key: "customer", label: labels.customer, value: values.customer },

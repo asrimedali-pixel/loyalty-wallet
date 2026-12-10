@@ -5,7 +5,7 @@ Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
 gets a reward. The app speaks **Darija (Arabic script, right-to-left)** by
 default and **French** as second language.
 
-**Status: Phase 2 is done.**
+**Status: Phase 3 is done.**
 
 Phase 1 covers:
 
@@ -22,7 +22,14 @@ Phase 2 adds:
 - a printable QR poster for the counter (print, PNG or SVG)
 - a **test mode** that works without any Apple or Google account
 
-Staff scanning and stamps come in Phase 3.
+Phase 3 adds:
+
+- a **scan screen** for the counter: read the customer's QR code with the phone or computer camera,
+  or type their phone number or card number
+- add 1 to 10 stamps per visit, **give the reward** when the card is full, and **undo** a mistake (within 10 minutes)
+- a **team** page: the owner adds staff by email; staff log in and only see the scan screen
+- **live card updates**: after each stamp or reward (or a change of the card design), the card in Apple Wallet
+  and Google Wallet updates by itself (needs the real Apple/Google keys, section 9, and an https address)
 
 ---
 
@@ -65,8 +72,8 @@ your project's dashboard. Or:
 
 - If your project only shows "anon" and "service_role" keys (tab **Legacy API Keys**), use the **anon** key instead.
   It's a long text starting with `eyJ`. It works the same way.
-- The **secret key** (`sb_secret_...`, or the legacy **service_role** key) is **not needed yet**. It comes in Phase 3.
-  Never put it in a variable starting with `NEXT_PUBLIC_`, never paste it in chat, and never commit it.
+- The **secret key** (`sb_secret_...`, or the legacy **service_role** key) is **not needed**: the app never uses it.
+  Don't add it anywhere. Never paste it in chat, and never commit it.
 
 ### About the emails Supabase sends
 
@@ -166,7 +173,56 @@ Good to know:
 - A business whose trial or subscription has ended can't take **new** customers. Existing customers still see their card.
 - Opening a `.pkpass` from inside Instagram, WhatsApp or Facebook may not work: those apps use their own browser.
   Open the page in **Safari** on iPhone.
-- Customers' cards don't update by themselves yet. Stamps and live updates come in Phase 3.
+- Stamps and card updates: see section 4c.
+
+## 4c. Test Phase 3 by hand (15 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261212000000_phase3_scan_stamps.sql`
+(open it, copy all, paste in a new query, **Run**). It adds the team, stamps and rewards. It only adds things,
+so it's safe for a site that's already online. Run it **after** the Phase 2 one.
+
+**A. Scan as the owner** (the owner can use the scan screen too)
+
+1. Have a customer card ready: do steps 2–3 of section 4a on your phone or in a private window, and keep the card open.
+2. Log in on your computer. At the top of the dashboard there are two new buttons: **سكاني وزيد طابع** (scan) and **الفريق** (team).
+3. Tap **سكاني وزيد طابع**, then **حل الكاميرا** (open camera) and allow the camera.
+   Hold the customer's QR code in front of your webcam. The customer's card opens: name, last 4 digits of the phone, stamps.
+   - No webcam? Type the customer's phone number (`06…`) or the card number under the QR code (`0A1B-2C3D`) and tap **قلب**.
+4. Tap **زيد طابع واحد**. A green message says the stamp was added, and the card shows `1/10` (or your number).
+5. Tap **رجع الطابع (غلطة)**: the stamp is taken back. Undo works for 10 minutes, and not after a reward.
+6. Use **+** to choose several stamps at once (up to 10 per visit) and add them until the card is full.
+   A yellow box appears: **الهدية واجدة**. Extra stamps are kept for the next card (`10/10 +2`).
+7. Tap **عطي الهدية** and confirm. The card goes back to the extra stamps (or 0).
+8. On the customer's page, reload: it shows how many stamps are left, or that the reward is ready.
+9. Tap **الكليان اللي من بعد** (next customer) to scan the next card. The camera opens again by itself.
+
+**B. Add a staff member** (needs a second email address you can open)
+
+1. **الفريق** → type the second email (and a name if you like) → **زيد للفريق**. It shows under **كيتسناو يدخلو** (waiting).
+2. In another browser (or a private window), log in with that second email. After tapping the link in the email,
+   this person lands directly on the scan screen of your business. They can't open the dashboard, the card editor,
+   the QR poster or the team page.
+3. Back on **الفريق**, tap **حيد** (remove) next to them: they can no longer scan (they land on "create a business").
+
+Good to know:
+
+- **The camera needs a secure address.** It works on `localhost` on your computer and on your `https://` Vercel address.
+  It does **not** work when you open `http://192.168…:3000` from your phone: type the phone number instead, or test on Vercel.
+- Supabase's built-in email sender only sends a few emails per hour, and (on new projects) only to email addresses
+  that are members of your Supabase organization. If the staff login email doesn't arrive: in Supabase, open
+  **Organization settings → Team** and invite that address, or wait a bit and try again. Connecting your own email
+  sender (Phase 4) removes these limits.
+- One email = one business. An email that already owns a business can't join another one as staff.
+- When the trial or subscription has ended, the scan screen still finds cards but can't add stamps or give rewards.
+- Pressing a button twice, or pressing it again after a network problem, never adds stamps twice.
+
+**C. Cards updating in the wallet** (only with real Apple/Google keys)
+
+In test mode nothing is sent to Apple or Google: that's expected. With the keys from section 9, **on your Vercel
+(https) address**: add your card to Apple Wallet or Google Wallet, then add a stamp. Within a few seconds the card in
+the wallet changes, and the phone shows a small notification (for example "باقي ليك 7 طوابع على الهدية").
+Changing the card design (colors, reward…) also updates the cards already in wallets.
+This can't work on `localhost`: Apple and Google need an `https://` address they can reach.
 
 ## 4b. Put it online with Vercel (works from a phone)
 
@@ -208,6 +264,9 @@ It creates a throwaway database called `loyalty_checks` and checks that:
 - one business can never see or change another business's data
 - staff can't do owner things
 - customers can't add stamps themselves
+- staff can only find and stamp cards of their own business, a repeated request never adds stamps twice,
+  a reward needs a full card, and undo only works for 10 minutes
+- an iPhone needs the card's secret to register for updates or download the new card
 - the public sign-up only accepts valid data, never shows someone else's card, and stops when a business's subscription has ended
 
 …and more. Every line should say `PASS`.
@@ -230,6 +289,9 @@ src/i18n/                 language settings
 src/app/[locale]/         the pages (home, login, onboarding, dashboard, card editor)
 src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
 src/app/[locale]/dashboard/qr/  the printable QR poster
+src/app/[locale]/dashboard/scan/  the counter: camera, card lookup, stamps, reward, undo
+src/app/[locale]/dashboard/team/  the owner adds and removes staff
+src/app/api/passkit/      the addresses iPhones call to get card updates (Apple's "web service")
 src/app/api/wallet/       Apple .pkpass download, Google Wallet link, card icon
 src/app/api/qr/           the QR code image (PNG or SVG)
 src/app/auth/confirm/     the link inside the login email
@@ -237,7 +299,8 @@ src/components/ui/        basic building blocks (buttons, inputs, cards)
 src/components/card-preview/   the wallet card preview
 src/components/card-designer/  the form pieces (color picker, stamps, logo…)
 src/components/wallet/    the Add to Apple / Google Wallet buttons
-src/lib/wallet/           builds the Apple and Google cards (test mode and live mode)
+src/lib/wallet/           builds the Apple and Google cards (test and live mode) and sends updates to them
+src/lib/loyalty/          the stamp/reward rule and the card lookup (QR code, card number, phone)
 src/lib/data/             reads data from Supabase
 src/lib/validation/       rules for what users can type (names, slug, colors, phone)
 src/lib/supabase/         connection to Supabase
@@ -248,7 +311,7 @@ src/lib/supabase/         connection to Supabase
 | Phase | What | What you'll need to give me |
 |---|---|---|
 | 2 ✅ | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Nothing to test it. For real cards: the Apple and Google items in section 9 |
-| 3 | Staff scanning, stamps, rewards, live pass updates | Supabase **secret key** (in Vercel only, never in chat) + the Apple/Google items in section 9 |
+| 3 ✅ | Staff scanning, stamps, rewards, team, live pass updates | Nothing to test it. For live updates: the same Apple/Google items (section 9) + your https address. No Supabase secret key |
 | 4 | Campaigns (manual, birthday, slow days) | A real email/SMTP service; maybe an SMS provider |
 | 5 | Dashboard stats | Nothing |
 | 6 | Admin panel + manual billing | Nothing (CMI online payment later) |
@@ -311,6 +374,15 @@ On Windows, use **Git Bash** (it comes with Git for Windows).
 
 The certificate is valid for one year. Apple emails you before it expires: make a new one (steps 4–7).
 
+**Live updates (Phase 3):** nothing more to set up. The same certificate also sends the "your card changed" signal
+to iPhones. It only works when the site runs on an `https://` address (Vercel), not on `localhost`.
+
+> **Choose your final address before real customers add cards.** Each Apple card remembers the website address
+> it was made on, and asks *that* address for updates. If you later move from `…vercel.app` to your own domain
+> (e.g. `yamouri.ma`), keep the old address working (Vercel does by default) or cards made before won't update.
+> This is a good moment to buy the domain name and add it in **Vercel → Settings → Domains**, then set
+> `NEXT_PUBLIC_SITE_URL=https://yourdomain` in Vercel and Redeploy.
+
 ### Google Wallet
 
 1. Open the **Google Pay & Wallet Console**: https://pay.google.com/business/console. Create your business profile,
@@ -331,4 +403,8 @@ The certificate is valid for one year. Apple emails you before it expires: make 
 6. Restart / Redeploy. **زيد لـ Google Wallet** now opens Google.
    Until Google approves your account, only you and the people added under **Users** can save the card, and it shows "TEST ONLY".
    When you're ready for real customers, click **Request publishing access** in the console.
+
+**Live updates (Phase 3):** nothing more to set up, as long as the service account was added as **Developer** in
+step 4. The app now creates each customer's card through the Google Wallet API, and changes it after every stamp.
+If Google can't be reached at that moment, the button still works: Google creates the card when the customer saves it.
 

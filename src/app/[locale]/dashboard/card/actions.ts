@@ -7,6 +7,7 @@ import { publicCardTag } from "@/lib/data/public-card";
 import { formDataLogo, formDataToDesign } from "@/lib/merchant/form-data";
 import { deleteLogo, normalizeLogo, uploadLogo } from "@/lib/merchant/logo";
 import { createClient } from "@/lib/supabase/server";
+import { scheduleCardUpdates } from "@/lib/wallet/notify";
 import { cardDesignSchema, toFieldErrors, type FieldErrors } from "@/lib/validation/merchant";
 
 export type UpdateCardResult =
@@ -85,5 +86,7 @@ export async function updateCardDesign(formData: FormData): Promise<UpdateCardRe
   // Show the new design at once: on the public page (cached) and the dashboard.
   updateTag(publicCardTag(merchant.slug));
   refresh();
+  // And on the customers' phones (Apple/Google Wallet), right after this answer.
+  await scheduleCardUpdates(supabase, null, { designChanged: true });
   return { ok: true, logoFailed };
 }
