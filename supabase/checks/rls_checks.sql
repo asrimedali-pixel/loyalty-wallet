@@ -120,11 +120,11 @@ exception when raise_exception then raise notice 'PASS  one login = one business
 end $$;
 
 do $$ begin
-  insert into public.campaigns (merchant_id, type, title, message, status)
-  values (current_setting('test.m1')::uuid, 'manual', 'Promo', 'عرض خاص هاد الويكاند', 'draft');
+  insert into public.campaigns (merchant_id, type, title, message, status, scheduled_at)
+  values (current_setting('test.m1')::uuid, 'manual', 'Promo', 'عرض خاص هاد الويكاند', 'scheduled', now() + interval '1 day');
   begin
-    insert into public.campaigns (merchant_id, type, title, message)
-    values (current_setting('test.m2')::uuid, 'manual', 'Spam', 'spam');
+    insert into public.campaigns (merchant_id, type, title, message, status, scheduled_at)
+    values (current_setting('test.m2')::uuid, 'manual', 'Spam', 'spam', 'scheduled', now() + interval '1 day');
     raise exception 'FAIL: campaign for other business';
   exception when insufficient_privilege then null;
   end;
@@ -297,14 +297,14 @@ end $$;
 
 do $$ declare c uuid; begin
   begin
-    insert into public.campaigns (merchant_id, type, title, message, send_hour)
-    values (current_setting('test.m1')::uuid, 'slow_day', 'Slow', 'msg', 15);
+    insert into public.campaigns (merchant_id, type, title, message, send_hour, status)
+    values (current_setting('test.m1')::uuid, 'slow_day', 'Slow', 'msg', 15, 'active');
     raise exception 'FAIL: slow_day without weekdays';
   exception when check_violation then null;
   end;
   begin
-    insert into public.campaigns (merchant_id, type, title, message, send_hour, weekdays)
-    values (current_setting('test.m1')::uuid, 'slow_day', 'Slow', 'msg', 15, '{2,9}');
+    insert into public.campaigns (merchant_id, type, title, message, send_hour, weekdays, status)
+    values (current_setting('test.m1')::uuid, 'slow_day', 'Slow', 'msg', 15, '{2,9}', 'active');
     raise exception 'FAIL: weekday 9 accepted';
   exception when check_violation then null;
   end;
@@ -313,14 +313,16 @@ do $$ declare c uuid; begin
   insert into public.campaigns (merchant_id, type, title, message, send_hour, status)
   values (current_setting('test.m1')::uuid, 'birthday', 'Bday', 'عيد ميلاد سعيد', 10, 'active');
   begin
-    insert into public.campaigns (merchant_id, type, title, message, send_hour)
-    values (current_setting('test.m1')::uuid, 'birthday', 'Bday 2', 'x', 11);
+    insert into public.campaigns (merchant_id, type, title, message, send_hour, status)
+    values (current_setting('test.m1')::uuid, 'birthday', 'Bday 2', 'x', 11, 'active');
     raise exception 'FAIL: second birthday campaign';
   exception when unique_violation then null;
   end;
-  insert into public.campaign_sends (campaign_id, merchant_id, run_date) values (c, current_setting('test.m1')::uuid, current_date);
+  insert into public.campaign_sends (campaign_id, merchant_id, run_date, type, message)
+  values (c, current_setting('test.m1')::uuid, current_date, 'slow_day', 'msg');
   begin
-    insert into public.campaign_sends (campaign_id, merchant_id, run_date) values (c, current_setting('test.m1')::uuid, current_date);
+    insert into public.campaign_sends (campaign_id, merchant_id, run_date, type, message)
+    values (c, current_setting('test.m1')::uuid, current_date, 'slow_day', 'msg');
     raise exception 'FAIL: double send on same day';
   exception when unique_violation then null;
   end;

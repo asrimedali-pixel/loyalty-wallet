@@ -156,7 +156,8 @@
       "customers": "Clients et statistiques",
       "team": "Équipe",
       "scanHint": "Scannez la carte du client, ajoutez des tampons, offrez le cadeau.",
-      "teamHint": "Ajoutez les employés qui peuvent scanner."
+      "teamHint": "Ajoutez les employés qui peuvent scanner.",
+      "campaignsHint": "Offres, message d'anniversaire et jours calmes."
     },
     "staffNotice": "Cette page est réservée au propriétaire.",
     "publicLinkHint": "Partagez ce lien ou imprimez le QR code pour que vos clients prennent leur carte.",
@@ -167,7 +168,8 @@
     "printQr": "Imprimer le QR code",
     "walletTestMode": "Les cartes Wallet sont en mode test : il faut ajouter les clés Apple et Google (voir README).",
     "walletProblems": "Certains réglages Wallet manquent ou sont incorrects :",
-    "atCounter": "Au comptoir"
+    "atCounter": "Au comptoir",
+    "talkToCustomers": "Parlez à vos clients"
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -198,7 +200,14 @@
     "logoTooBig": "L'image est trop lourde",
     "logoType": "PNG, JPG ou WebP uniquement",
     "invalidEmail": "Cet e-mail n'est pas valide",
-    "staffNameTooLong": "Le nom est trop long"
+    "staffNameTooLong": "Le nom est trop long",
+    "messageRequired": "Écrivez le message",
+    "messageTooLong": "Message trop long (150 caractères max)",
+    "hourRange": "Choisissez une heure entre 08:00 et 22:00",
+    "dateRequired": "Choisissez le jour",
+    "dateInPast": "Ce moment est déjà passé, choisissez plus tard",
+    "dateTooFar": "Trop loin : 60 jours maximum",
+    "weekdaysRequired": "Choisissez au moins un jour"
   },
   "NotFound": {
     "title": "Cette page n'existe pas",
@@ -357,6 +366,125 @@
       "tooLate": "Impossible d'annuler : plus de 10 minutes sont passées, ou un cadeau a été offert depuis.",
       "notLoggedIn": "Vous êtes déconnecté. Reconnectez-vous.",
       "network": "Problème de connexion. Appuyez à nouveau sur le même bouton.",
+      "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Campaigns": {
+    "title": "Offres et messages",
+    "subtitle": "Envoyez un message qui s'affiche sur l'écran du téléphone des clients qui ont la carte dans leur Wallet.",
+    "ownerOnly": "Seul le propriétaire peut envoyer des offres.",
+    "audience": {
+      "customers": "{count, plural, one {client inscrit} other {clients inscrits}}",
+      "walletCards": "{count, plural, one {carte dans un Wallet} other {cartes dans un Wallet}}",
+      "birthdays": "{count, plural, one {date d'anniversaire} other {dates d'anniversaire}}"
+    },
+    "inactive": "Votre abonnement n'est pas actif : aucun message ne part tant qu'il n'est pas renouvelé.",
+    "walletTestMode": "Le Wallet est en mode test : les messages sont écrits sur les cartes et visibles sur la page du client, mais la notification sur le téléphone ne marchera qu'une fois les clés Apple et Google ajoutées.",
+    "walletPartlyLive": "L'un des deux Wallet (Apple ou Google) est encore en mode test : ses clients ne reçoivent pas la notification tant que ses clés ne sont pas ajoutées.",
+    "ideas": "Idées :",
+    "idea": "Idée {number}",
+    "save": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancelEdit": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "on": "Actif",
+    "paused": "En pause",
+    "pause": "Mettre en pause",
+    "resume": "Réactiver",
+    "pausedDone": "Mis en pause",
+    "resumedDone": "Réactivé",
+    "preview": {
+      "label": "Voici à peu près ce que verra le client :",
+      "now": "maintenant",
+      "empty": "Votre message s'affichera ici"
+    },
+    "offer": {
+      "title": "Envoyer une offre",
+      "hint": "Elle part à tous vos clients. 3 offres par jour maximum, pour ne pas les déranger.",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Ex. : Aujourd'hui -20 % sur tout !",
+      "ideas": {
+        "sale": "Offre spéciale aujourd'hui : -20 % sur tout ! Montrez votre carte en caisse 🎉",
+        "news": "Du nouveau chez nous ! Passez découvrir 😍",
+        "missYou": "Vous nous manquez ! Passez cette semaine, un tampon bonus vous attend 🎁"
+      },
+      "when": "Quand ?",
+      "now": "Maintenant",
+      "later": "Plus tard",
+      "dateLabel": "Jour",
+      "hourLabel": "Heure",
+      "sendNow": "{count, plural, =0 {Envoyer l'offre} one {Envoyer à # client} other {Envoyer à # clients}}",
+      "sending": "Envoi...",
+      "schedule": "Programmer l'offre",
+      "scheduling": "Programmation...",
+      "confirmSend": "{count, plural, one {Cette offre va être envoyée à # client. Continuer ?} other {Cette offre va être envoyée à # clients. Continuer ?}}",
+      "sent": "{count, plural, one {Offre envoyée à # client ✅} other {Offre envoyée à # clients ✅}}",
+      "scheduled": "Offre programmée : {date} ✅",
+      "offersLeft": "{count, plural, =0 {Plus d'offre possible aujourd'hui} one {Encore # offre possible aujourd'hui (max {max})} other {Encore # offres possibles aujourd'hui (max {max})}}",
+      "limitReached": "Vous avez envoyé {max} offres aujourd'hui. Vous pouvez en programmer une pour demain."
+    },
+    "planned": {
+      "title": "Offres programmées",
+      "cancel": "Annuler",
+      "cancelConfirm": "Annuler cette offre ?",
+      "cancelled": "Offre annulée"
+    },
+    "birthday": {
+      "title": "Message d'anniversaire",
+      "hint": "Envoyé automatiquement le jour de l'anniversaire de chaque client qui a donné sa date.",
+      "active": "Actif",
+      "messageLabel": "Message",
+      "default": "Joyeux anniversaire ! 🎂 Passez nous voir cette semaine, un petit cadeau vous attend.",
+      "hourLabel": "Heure d'envoi",
+      "create": "Activer le message d'anniversaire",
+      "saved": "Message d'anniversaire enregistré ✅",
+      "savedPaused": "Enregistré (en pause)",
+      "noBirthdays": "Aucun client n'a encore donné sa date d'anniversaire. Ils peuvent l'ajouter en s'inscrivant."
+    },
+    "slowDay": {
+      "title": "Jours calmes",
+      "hint": "Des jours où il y a peu de monde ? Envoyez automatiquement une offre ces jours-là, à cette heure, chaque semaine.",
+      "messageLabel": "Message",
+      "default": "Aujourd'hui, offre spéciale : -15 % de 15 h à 18 h ☕",
+      "daysLabel": "Jours",
+      "hourLabel": "Heure d'envoi",
+      "add": "Ajouter un message pour les jours calmes",
+      "saved": "Enregistré ✅",
+      "deleteConfirm": "Supprimer ce message ? Les envois passés restent dans l'historique.",
+      "deleted": "Supprimé",
+      "summary": "{days} · {hour}",
+      "empty": "Aucun message pour l'instant.",
+      "max": "{max} messages maximum."
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucun message envoyé pour l'instant.",
+      "types": {
+        "manual": "Offre",
+        "birthday": "Anniversaire",
+        "slow_day": "Jour calme"
+      },
+      "recipients": "{count, plural, =0 {Aucun client} one {# client} other {# clients}}",
+      "inWallet": "{count, plural, =0 {aucun dans un Wallet} one {# dans un Wallet} other {# dans un Wallet}}",
+      "sending": "envoi aux téléphones...",
+      "someNotNotified": "certains téléphones n'ont pas reçu la notification",
+      "notSent": {
+        "missed": "Non envoyé : l'heure était passée (site ou planificateur arrêté)",
+        "not_active": "Non envoyé : l'abonnement n'était pas actif",
+        "daily_limit": "Non envoyé : 3 offres déjà envoyées ce jour-là",
+        "other": "Non envoyé"
+      }
+    },
+    "errors": {
+      "notOwner": "Seul le propriétaire peut envoyer des offres.",
+      "notActive": "Votre abonnement n'est pas actif : renouvelez-le pour envoyer des offres.",
+      "dailyLimit": "Vous avez déjà envoyé 3 offres aujourd'hui. Programmez celle-ci pour demain.",
+      "noCustomers": "Aucun client inscrit pour l'instant. Partagez d'abord votre lien ou votre QR code.",
+      "inPast": "Ce moment est déjà passé, choisissez plus tard.",
+      "tooFar": "Trop loin : 60 jours maximum.",
+      "tooManyScheduled": "Vous avez déjà 10 offres programmées. Annulez-en une d'abord.",
+      "tooManySlowDays": "5 messages maximum pour les jours calmes.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
     }
   }

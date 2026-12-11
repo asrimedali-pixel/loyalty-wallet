@@ -18,6 +18,16 @@ export type WalletCardData = Database["public"]["Functions"]["get_my_card"]["Ret
 
 export type WalletCardContent = ReturnType<typeof walletCardContent>;
 
+/**
+ * The latest campaign message as people should read it. The database may add
+ * one invisible character (U+200B) at the end so that the same text sent
+ * twice still counts as a change for iPhones (see the Phase 4 migration).
+ */
+export function visibleMessage(message: string | null | undefined): string | null {
+  const text = message?.replace(/\u200B/g, "").trim();
+  return text ? text : null;
+}
+
 /** First 8 characters of the serial, e.g. "0A1B-2C3D": short enough to read out or type. */
 export function shortCardNumber(serial: string): string {
   const head = serial.slice(0, 8).toUpperCase();
@@ -69,7 +79,10 @@ export function walletCardContent(card: WalletCardData, options: { siteUrl: stri
       city: card.city,
       phone: card.merchant_phone,
       page: publicPageUrl(options.siteUrl, card.slug, language),
-      news: card.last_message,
+      // Exactly as stored: the iPhone compares it with the previous card to
+      // decide whether to show a notification.
+      news: card.last_message || null,
+      newsText: visibleMessage(card.last_message),
     },
     testNotice: options.testMode ? t("testCard") : null,
   };

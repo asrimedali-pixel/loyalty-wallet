@@ -7,7 +7,7 @@ import { getTestCertificates } from "./apple/test-certificates";
 import type { GoogleWalletApi } from "./google/api";
 import type { WalletSettings } from "./settings";
 import { sampleCard } from "./test-fixtures";
-import { sendCardUpdates, type CardToUpdate } from "./updates";
+import { failedUpdates, sendCampaignNotifications, sendCardUpdates, type CardToUpdate } from "./updates";
 
 const { privateKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
@@ -150,5 +150,84 @@ describe("sendCardUpdates", () => {
     );
     expect(report.apple).toEqual({ sent: 0, removed: 0, failed: 1 });
     expect(report.google).toMatchObject({ updated: 0, missing: 1, failed: 1 });
+  });
+});
+
+describe("sendCampaignNotifications", () => {
+  const message = { sendId: "5f1e0c4a-0000-4000-8000-000000000001", text: "-20% l'youm" };
+  const now = new Date("2026-12-14T14:00:00Z");
+
+  function fakeGoogleMessages(answer: (id: string) => "added" | "missing" | Error) {
+    const calls: { id: string; message: Record<string, unknown> }[] = [];
+    const api = {
+      addMessage: async (id: string, body: Record<string, unknown>) => {
+        calls.push({ id, message: body });
+        const outcome = answer(id);
+        if (outcome instanceof Error) throw outcome;
+        return outcome;
+      },
+    } as unknown as GoogleWalletApi;
+    return { calls, api };
+  }
+
+  it("test mode: tells nobody", async () => {
+    const apple = fakeApple(allSent);
+    const report = await sendCampaignNotifications([cardToUpdate({ push_tokens: ["aa11"] })], message, {
+      settings: testSettings,
+      siteUrl,
+      forgetPushTokens: async () => {},
+      pushApple: apple.pushApple,
+    });
+    expect(report).toEqual({ apple: "off", google: "off" });
+    expect(apple.calls).toHaveLength(0);
+  });
+
+  it("Apple: pushes the iPhones; Google: adds the message with a notification", async () => {
+    const apple = fakeApple(allSent);
+    const google = fakeGoogleMessages(() => "added");
+    const report = await sendCampaignNotifications(
+      [
+        cardToUpdate({ push_tokens: ["aa11"] }),
+        cardToUpdate({ pass_id: "p2", merchant_name: "Café Atlas", google_object_id: "3388000000012345678.card-b" }),
+      ],
+      message,
+      {
+        settings: liveSettings,
+        siteUrl,
+        forgetPushTokens: async () => {},
+        pushApple: apple.pushApple,
+        googleApi: google.api,
+        now,
+      },
+    );
+    expect(apple.calls.map((call) => call.tokens)).toEqual([["aa11"]]);
+    expect(google.calls).toHaveLength(1);
+    expect(google.calls[0].id).toBe("3388000000012345678.card-b");
+    expect(google.calls[0].message).toMatchObject({
+      id: `campaign-${message.sendId}`,
+      header: "Café Atlas",
+      body: "-20% l'youm",
+      messageType: "TEXT_AND_NOTIFY",
+    });
+    expect(report).toEqual({
+      apple: { sent: 1, removed: 0, failed: 0 },
+      google: { updated: 1, missing: 0, failed: 0, designUpdated: false },
+    });
+    expect(failedUpdates(report)).toBe(0);
+  });
+
+  it("never throws, and counts what failed", async () => {
+    const apple = fakeApple(() => ({ sent: 0, invalidTokens: [], failed: 2 }));
+    const google = fakeGoogleMessages((id) => (id.endsWith("a") ? "missing" : new Error("Google down")));
+    const report = await sendCampaignNotifications(
+      [
+        cardToUpdate({ push_tokens: ["aa11", "bb22"], google_object_id: "3388000000012345678.card-a" }),
+        cardToUpdate({ pass_id: "p2", google_object_id: "3388000000012345678.card-b" }),
+      ],
+      message,
+      { settings: liveSettings, siteUrl, forgetPushTokens: async () => {}, pushApple: apple.pushApple, googleApi: google.api },
+    );
+    expect(report.google).toMatchObject({ updated: 0, missing: 1, failed: 1 });
+    expect(failedUpdates(report)).toBe(3);
   });
 });

@@ -46,7 +46,8 @@ export function googleLoyaltyObject(content: WalletCardContent, options: { class
     ...(content.testNotice ? [{ id: "test", header: "TEST", body: content.testNotice }] : []),
     { id: "progress", header: labels.progress, body: values.progress },
     { id: "reward", header: labels.reward, body: values.reward },
-    ...(values.news ? [{ id: "news", header: labels.news, body: values.news }] : []),
+    // (Campaign messages are not a text module: they are added as Google
+    //  "messages", which can notify the phone. See googleCampaignMessage.)
     { id: "how", header: labels.howItWorks, body: values.howItWorks },
     { id: "rewards", header: labels.rewardsReceived, body: values.rewardsReceived },
   ];
@@ -67,5 +68,36 @@ export function googleLoyaltyObject(content: WalletCardContent, options: { class
     hexBackgroundColor: content.colors.background,
     textModulesData,
     linksModuleData: { uris },
+  };
+}
+
+/** A message on a customer's card (Google Wallet "Message"). */
+export type GoogleMessage = {
+  id: string;
+  header: string;
+  body: string;
+  messageType: "TEXT" | "TEXT_AND_NOTIFY";
+  displayInterval?: { start: { date: string }; end: { date: string } };
+};
+
+/** How long a campaign message stays listed on the Google card. */
+export const GOOGLE_MESSAGE_DAYS = 30;
+
+/**
+ * A campaign message for a Google Wallet card. "TEXT_AND_NOTIFY" asks Google
+ * to show it as a notification too. The id comes from the send, so a retry
+ * doesn't add the same message twice.
+ */
+export function googleCampaignMessage(
+  send: { sendId: string; text: string; businessName: string },
+  now: Date = new Date(),
+): GoogleMessage {
+  const end = new Date(now.getTime() + GOOGLE_MESSAGE_DAYS * 24 * 60 * 60 * 1000);
+  return {
+    id: `campaign-${send.sendId}`.replace(ALLOWED_ID, "_"),
+    header: send.businessName,
+    body: send.text,
+    messageType: "TEXT_AND_NOTIFY",
+    displayInterval: { start: { date: now.toISOString() }, end: { date: end.toISOString() } },
   };
 }

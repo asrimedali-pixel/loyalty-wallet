@@ -7,7 +7,7 @@ import { walletCardContent } from "../card-content";
 import { sampleCard } from "../test-fixtures";
 import type { GoogleWalletApi } from "./api";
 import { buildGoogleWallet } from "./build-link";
-import { googleIds, googleLoyaltyClass, googleLoyaltyObject } from "./objects";
+import { googleCampaignMessage, googleIds, googleLoyaltyClass, googleLoyaltyObject } from "./objects";
 
 const siteUrl = "https://yamouri.ma";
 const issuerId = "3388000000012345678";
@@ -119,5 +119,29 @@ describe("Google Wallet card", () => {
       loyaltyClasses: [{ id: ids.classId }],
       loyaltyObjects: [{ id: ids.objectId }],
     });
+  });
+});
+
+describe("Google Wallet campaign message", () => {
+  it("notifies, shows the business name, and keeps a stable id for retries", () => {
+    const now = new Date("2026-12-14T14:00:00Z");
+    const message = googleCampaignMessage(
+      { sendId: "5f1e0c4a-0000-4000-8000-000000000001", text: "-15% l'youm ☕", businessName: "Café Atlas" },
+      now,
+    );
+    expect(message).toEqual({
+      id: "campaign-5f1e0c4a-0000-4000-8000-000000000001",
+      header: "Café Atlas",
+      body: "-15% l'youm ☕",
+      messageType: "TEXT_AND_NOTIFY",
+      displayInterval: { start: { date: "2026-12-14T14:00:00.000Z" }, end: { date: "2027-01-13T14:00:00.000Z" } },
+    });
+  });
+
+  it("the latest message is no longer copied into the card's text (it is sent as a message)", () => {
+    const content = walletCardContent(sampleCard({ last_message: "Promo" }), { siteUrl, testMode: false });
+    const card = sampleCard();
+    const object = googleLoyaltyObject(content, googleIds(issuerId, card.merchant_id, card.serial_number));
+    expect(JSON.stringify(object)).not.toContain("Promo");
   });
 });

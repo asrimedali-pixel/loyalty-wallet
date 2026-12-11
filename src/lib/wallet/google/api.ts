@@ -3,6 +3,7 @@ import "server-only";
 import { importPKCS8, SignJWT } from "jose";
 
 import type { GoogleServiceAccount } from "../settings";
+import type { GoogleMessage } from "./objects";
 
 /**
  * Talks to the Google Wallet API with your service account:
@@ -67,6 +68,19 @@ export class GoogleWalletApi {
     if (response.status < 300) return "updated";
     if (response.status === 404) return "missing";
     throw this.error(kind, "update", response);
+  }
+
+  /**
+   * Adds a message to a customer's card. With messageType "TEXT_AND_NOTIFY"
+   * Google also shows it as a notification on the phone.
+   * "missing" if Google doesn't have the card (never saved). A message with
+   * the same id that is already there (a retry) counts as added.
+   */
+  async addMessage(objectId: string, message: GoogleMessage): Promise<"added" | "missing"> {
+    const response = await this.call("POST", `/loyaltyObject/${encodeURIComponent(objectId)}/addMessage`, { message });
+    if (response.status < 300 || response.status === 409) return "added";
+    if (response.status === 404) return "missing";
+    throw this.error("loyaltyObject", "addMessage", response);
   }
 
   private async call(method: string, path: string, body: unknown) {

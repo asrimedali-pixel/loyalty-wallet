@@ -5,7 +5,7 @@ Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
 gets a reward. The app speaks **Darija (Arabic script, right-to-left)** by
 default and **French** as second language.
 
-**Status: Phase 3 is done.**
+**Status: Phase 4 is done.**
 
 Phase 1 covers:
 
@@ -30,6 +30,16 @@ Phase 3 adds:
 - a **team** page: the owner adds staff by email; staff log in and only see the scan screen
 - **live card updates**: after each stamp or reward (or a change of the card design), the card in Apple Wallet
   and Google Wallet updates by itself (needs the real Apple/Google keys, section 9, and an https address)
+
+Phase 4 adds:
+
+- an **offers and messages** page for the owner: write an offer, see how it looks on a phone's lock screen,
+  and **send it now** to every customer or **plan it** for a day and hour
+- an automatic **birthday message**, sent on each customer's birthday (for customers who gave their birthday)
+- automatic **slow-day messages**: for example "every Tuesday and Wednesday at 15:00"
+- a **history** of everything that was sent, with the number of customers reached
+- the message shows on the customer's card page, on the card in the wallet, and as a **lock-screen notification**
+  (the notification needs the real Apple/Google keys, section 9)
 
 ---
 
@@ -211,7 +221,7 @@ Good to know:
 - Supabase's built-in email sender only sends a few emails per hour, and (on new projects) only to email addresses
   that are members of your Supabase organization. If the staff login email doesn't arrive: in Supabase, open
   **Organization settings → Team** and invite that address, or wait a bit and try again. Connecting your own email
-  sender (Phase 4) removes these limits.
+  sender (later, section 2) removes these limits.
 - One email = one business. An email that already owns a business can't join another one as staff.
 - When the trial or subscription has ended, the scan screen still finds cards but can't add stamps or give rewards.
 - Pressing a button twice, or pressing it again after a network problem, never adds stamps twice.
@@ -223,6 +233,101 @@ In test mode nothing is sent to Apple or Google: that's expected. With the keys 
 the wallet changes, and the phone shows a small notification (for example "باقي ليك 7 طوابع على الهدية").
 Changing the card design (colors, reward…) also updates the cards already in wallets.
 This can't work on `localhost`: Apple and Google need an `https://` address they can reach.
+
+## 4d. Test Phase 4 by hand (20 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261213000000_phase4_campaigns.sql`
+(open it, copy all, paste in a new query, **Run**). It adds offers, birthday and slow-day messages and their history.
+It only adds things, so it's safe for a site that's already online. Run it **after** the Phase 3 one.
+
+**A. Send an offer now** (works in test mode, on your computer)
+
+1. Have a customer card ready: do steps 2–3 of section 4a in a private window, and keep the card open.
+2. Log in on your computer. The dashboard has a new button: **العروض والميساجات** (offers and messages).
+3. At the top you see how many customers you have, how many have the card in a wallet, and how many gave their birthday.
+4. Under **صيفط عرض**, type a message (or tap **فكرة 1**). Next to it (below it on a phone) you see how it will
+   look on a locked phone.
+5. Tap **صيفط ل 1 كليان** and confirm. A green message says it was sent.
+6. Scroll down to **التاريخ** (history): the offer is there, with the number of customers.
+7. Reload the customer's card page: the message shows under **جديد**.
+8. You can send 3 offers per day. The 4th is refused, and the button says so.
+
+**B. Plan an offer**
+
+1. Tap **من بعد** (later), choose a day and an hour, tap **برمج العرض**. It shows under **عروض مبرمجين**.
+2. Tap **لغي** (cancel) next to it to cancel it.
+3. A planned offer only goes out at its time once the automatic sending is on (part D). Until then you can try it
+   by hand, see part C, step 4.
+
+**C. Birthday and slow-day messages**
+
+1. Under **ميساج عيد الميلاد**, keep or change the message, choose an hour, tap **شعل ميساج عيد الميلاد**.
+2. Under **الأيام الخاوية**, tap **زيد ميساج للأيام الخاوية**, choose one or more days and an hour, tap **سجل**.
+   You can change it (**بدل**), stop it for a while (**وقف**) or delete it (**مسح**). Up to 5.
+3. To test now without waiting: sign up a new test customer (another phone number) and give **today** as birthday.
+   Set the birthday message hour to the **current** hour (if it's 15:20, choose 15:00).
+   Or make a slow-day message for **today** at the current hour.
+4. In the Supabase **SQL Editor**, run:
+
+   ```sql
+   select private.campaign_tick();
+   ```
+
+   This is what the automatic sending does every 10 minutes. Reload the campaigns page: the message is in the history.
+   Run it again: nothing is sent twice. A planned offer whose time has come also goes out this way.
+
+**D. Turn on the automatic sending** (one time, for your online site)
+
+The sending runs inside Supabase every 10 minutes, with two Supabase extensions:
+
+1. In Supabase, open **Database → Extensions**. Search **pg_cron** and switch it on (keep the suggested schema).
+   Do the same for **pg_net**.
+2. In the **SQL Editor**, run this, with **your** Vercel address (no `/` at the end):
+
+   ```sql
+   select private.start_campaign_scheduler('https://your-vercel-address.vercel.app');
+   ```
+
+   It answers `OK: ...`. If it says to switch on pg_cron or pg_net first, do step 1 again.
+   If you change your address later (your own domain), run it again with the new address.
+3. 20 minutes later, check that it runs:
+
+   ```sql
+   select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
+   ```
+
+   Each line should say `succeeded`.
+4. To stop it one day: `select private.stop_campaign_scheduler();`
+
+Every 10 minutes it sends the birthday, slow-day and planned messages that are due. If some customers have the card
+in a wallet, it then calls your website (`/api/cron/campaigns`) with a secret that only the database knows, so the
+website tells Apple and Google. There's nothing to add in `.env.local` or Vercel for this.
+
+> I couldn't open Supabase's website from my work environment. The menu names are right as of late 2026, but
+> they may be slightly different (pg_cron may also show up under **Integrations → Cron**).
+
+**E. Notifications on the lock screen** (only with real Apple/Google keys, section 9)
+
+On your Vercel (https) address: add your card to Apple Wallet or Google Wallet, then send an offer. Within a few
+seconds the phone shows the message as a notification, and the card shows it under **جديد**.
+On iPhone, notifications must be allowed for that card (open the card in Wallet → **…** → notifications on).
+
+> I couldn't open Apple's or Google's websites to double-check. As far as I know, Google may show only a few
+> message notifications per card per day, and both may group or delay them. That's why we keep 3 offers per day max.
+
+Good to know:
+
+- Messages are 150 characters max. You can only choose sending hours between 08:00 and 22:00 (Morocco time),
+  so customers are never woken up at night.
+- If the website or the automatic sending was off when a message was due, it is **not** sent more than 2 hours late:
+  the history shows it as not sent, with the reason. A birthday message is sent once per customer per year
+  (29 February birthdays get it on 28 February in other years).
+- When the trial or subscription has ended, nothing is sent (the page says so).
+- Customers who didn't add the card to a wallet still see the latest message on their card page.
+- Sending the exact same message twice still makes the phone ring: the database adds an invisible mark so the
+  card counts as changed.
+- Only the owner can open this page. Staff only scan.
+- No Supabase secret key is needed, and no new setting.
 
 ## 4b. Put it online with Vercel (works from a phone)
 
@@ -268,6 +373,9 @@ It creates a throwaway database called `loyalty_checks` and checks that:
   a reward needs a full card, and undo only works for 10 minutes
 - an iPhone needs the card's secret to register for updates or download the new card
 - the public sign-up only accepts valid data, never shows someone else's card, and stops when a business's subscription has ended
+- campaigns: only the owner sends, at most 3 offers per day, only between 08:00 and 22:00, birthday and slow-day
+  messages go out once, at the right day and hour, never to another business's customers, and nothing goes out
+  when the subscription has ended; the website can only push a send with the database's secret
 
 …and more. Every line should say `PASS`.
 
@@ -291,6 +399,9 @@ src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
 src/app/[locale]/dashboard/qr/  the printable QR poster
 src/app/[locale]/dashboard/scan/  the counter: camera, card lookup, stamps, reward, undo
 src/app/[locale]/dashboard/team/  the owner adds and removes staff
+src/app/[locale]/dashboard/campaigns/  offers (now or planned), birthday and slow-day messages, history
+src/app/api/cron/campaigns/  called by the database every 10 minutes to tell Apple/Google about new messages
+src/lib/campaigns/        tells the wallets about a campaign (claimed from the database, one send at a time)
 src/app/api/passkit/      the addresses iPhones call to get card updates (Apple's "web service")
 src/app/api/wallet/       Apple .pkpass download, Google Wallet link, card icon
 src/app/api/qr/           the QR code image (PNG or SVG)
@@ -302,7 +413,7 @@ src/components/wallet/    the Add to Apple / Google Wallet buttons
 src/lib/wallet/           builds the Apple and Google cards (test and live mode) and sends updates to them
 src/lib/loyalty/          the stamp/reward rule and the card lookup (QR code, card number, phone)
 src/lib/data/             reads data from Supabase
-src/lib/validation/       rules for what users can type (names, slug, colors, phone)
+src/lib/validation/       rules for what users can type (names, slug, colors, phone, messages)
 src/lib/supabase/         connection to Supabase
 ```
 
@@ -312,7 +423,7 @@ src/lib/supabase/         connection to Supabase
 |---|---|---|
 | 2 ✅ | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Nothing to test it. For real cards: the Apple and Google items in section 9 |
 | 3 ✅ | Staff scanning, stamps, rewards, team, live pass updates | Nothing to test it. For live updates: the same Apple/Google items (section 9) + your https address. No Supabase secret key |
-| 4 | Campaigns (manual, birthday, slow days) | A real email/SMTP service; maybe an SMS provider |
+| 4 ✅ | Campaigns: offers now or planned, birthday and slow-day messages, history, lock-screen notifications | Nothing to test it. For automatic sending: switch on pg_cron + pg_net in Supabase (section 4d). For notifications: the Apple/Google items (section 9) |
 | 5 | Dashboard stats | Nothing |
 | 6 | Admin panel + manual billing | Nothing (CMI online payment later) |
 | Launch | Online on Vercel | A domain name + a Vercel account |
