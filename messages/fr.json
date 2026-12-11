@@ -148,16 +148,16 @@
     "yourCard": "Votre carte",
     "editCard": "Modifier la carte",
     "publicLink": "Lien pour vos clients",
-    "comingNext": "Bientôt disponible",
     "tiles": {
       "qr": "QR code pour le comptoir",
       "scan": "Scanner et tamponner",
       "campaigns": "Offres et messages",
-      "customers": "Clients et statistiques",
+      "customers": "Liste des clients",
       "team": "Équipe",
       "scanHint": "Scannez la carte du client, ajoutez des tampons, offrez le cadeau.",
       "teamHint": "Ajoutez les employés qui peuvent scanner.",
-      "campaignsHint": "Offres, message d'anniversaire et jours calmes."
+      "campaignsHint": "Offres, message d'anniversaire et jours calmes.",
+      "customersHint": "Cherchez un client, voyez ses visites et sa dernière venue."
     },
     "staffNotice": "Cette page est réservée au propriétaire.",
     "publicLinkHint": "Partagez ce lien ou imprimez le QR code pour que vos clients prennent leur carte.",
@@ -169,7 +169,9 @@
     "walletTestMode": "Les cartes Wallet sont en mode test : il faut ajouter les clés Apple et Google (voir README).",
     "walletProblems": "Certains réglages Wallet manquent ou sont incorrects :",
     "atCounter": "Au comptoir",
-    "talkToCustomers": "Parlez à vos clients"
+    "talkToCustomers": "Parlez à vos clients",
+    "adminPanel": "Panneau admin",
+    "endingSoon": "Votre abonnement se termine le {date} ({days, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}). Contactez-nous pour le renouveler sans interruption."
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -207,7 +209,11 @@
     "dateRequired": "Choisissez le jour",
     "dateInPast": "Ce moment est déjà passé, choisissez plus tard",
     "dateTooFar": "Trop loin : 60 jours maximum",
-    "weekdaysRequired": "Choisissez au moins un jour"
+    "weekdaysRequired": "Choisissez au moins un jour",
+    "amountInvalid": "Montant invalide (ex. 199 ou 45,50)",
+    "textTooLong": "Trop long",
+    "paidUntilBeforePaidOn": "La date de fin doit être après la date du paiement",
+    "paymentRefused": "Dates refusées : le paiement ne peut pas être dans le futur, et la fin au maximum dans 3 ans."
   },
   "NotFound": {
     "title": "Cette page n'existe pas",
@@ -486,6 +492,141 @@
       "tooManyScheduled": "Vous avez déjà 10 offres programmées. Annulez-en une d'abord.",
       "tooManySlowDays": "5 messages maximum pour les jours calmes.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
+    }
+  },
+  "Stats": {
+    "title": "Vos chiffres",
+    "tiles": {
+      "customers": "Clients",
+      "newThisMonth": "Nouveaux ce mois-ci",
+      "returning": "Taux de retour",
+      "rewards": "Cadeaux offerts"
+    },
+    "customersHint": "Tous ceux qui ont pris la carte",
+    "newThisMonthHint": "Inscrits depuis le 1er du mois",
+    "returningHint": "{returning} sur {visitors} sont venus 2 fois ou plus",
+    "rewardsHint": "{count, plural, =0 {aucun ce mois-ci} one {# ce mois-ci} other {# ce mois-ci}}",
+    "chartTitle": "Visites par jour (30 derniers jours)",
+    "chartTotal": "{count, plural, =0 {aucune visite} one {# visite} other {# visites}} en 30 jours",
+    "visitsCount": "{count, plural, =0 {aucune visite} one {# visite} other {# visites}}",
+    "day": "Jour",
+    "visits": "Visites",
+    "revenueTitle": "Revenu en plus (estimation)",
+    "revenueNeedsTicket": "Indiquez le ticket moyen (ce qu'un client dépense par visite) : nous calculons visites × ticket moyen.",
+    "revenueFormula": "{visits} visites en 30 jours × {ticket} DH",
+    "revenueTotal": "Depuis le début : {amount}",
+    "amount": "{amount} DH",
+    "editTicket": "Modifier le ticket moyen",
+    "ticketLabel": "Ticket moyen par visite",
+    "dh": "DH",
+    "saveTicket": "Enregistrer",
+    "saving": "Enregistrement...",
+    "ticketSaved": "Ticket moyen enregistré",
+    "ticketError": "Impossible d'enregistrer. Réessayez dans un instant."
+  },
+  "Customers": {
+    "ownerOnly": "Seul le propriétaire peut voir la liste des clients.",
+    "title": "Vos clients",
+    "subtitle": "Cherchez par nom ou par téléphone. Les plus récents en premier.",
+    "searchLabel": "Rechercher un client",
+    "searchPlaceholder": "Nom ou téléphone (06...)",
+    "search": "Rechercher",
+    "found": "{count, plural, =0 {Aucun client} one {# client} other {# clients}} pour « {query} »",
+    "total": "{count, plural, =0 {Aucun client pour l'instant} one {# client} other {# clients}}",
+    "noMatch": "Aucun client ne correspond à cette recherche.",
+    "empty": "Pas encore de client. Partagez votre lien ou votre QR code.",
+    "visitsCount": "{count, plural, =0 {aucune visite} one {# visite} other {# visites}}",
+    "lastVisitOn": "Dernière visite le {date}",
+    "neverCame": "Pas encore venu",
+    "columns": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "visits": "Visites",
+      "lastVisit": "Dernière visite",
+      "rewards": "Cadeaux",
+      "joined": "Inscrit le"
+    },
+    "pages": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {pages}"
+  },
+  "Blocked": {
+    "expiredTitle": "Votre abonnement est terminé",
+    "expiredBody": "Votre abonnement a pris fin le {date}. Vous ne pouvez plus ajouter de tampons, offrir de cadeaux ni envoyer d'offres jusqu'au renouvellement.",
+    "suspendedTitle": "Votre compte est suspendu",
+    "suspendedBody": "Le compte de ce commerce est suspendu pour le moment. Vous ne pouvez plus ajouter de tampons, offrir de cadeaux ni envoyer d'offres.",
+    "cardsWork": "Pas d'inquiétude : les cartes de vos clients fonctionnent toujours et leurs tampons sont conservés.",
+    "ownerNext": "Contactez-nous pour renouveler : dès que le paiement est enregistré, tout refonctionne immédiatement.",
+    "staffNext": "Demandez au propriétaire de nous contacter pour renouveler.",
+    "whatsapp": "Nous écrire sur WhatsApp",
+    "tryAgain": "Vérifier à nouveau"
+  },
+  "Admin": {
+    "title": "Panneau admin",
+    "subtitle": "Tous les commerces, abonnements et paiements. Les comptes bloqués en premier.",
+    "myBusiness": "Mon commerce",
+    "counts": {
+      "total": "Commerces",
+      "active": "Actifs",
+      "trial": "En essai",
+      "expired": "Expirés",
+      "suspended": "Suspendus"
+    },
+    "searchLabel": "Rechercher un commerce",
+    "searchPlaceholder": "Nom, adresse, ville ou e-mail",
+    "search": "Rechercher",
+    "noMatch": "Aucun commerce trouvé.",
+    "empty": "Aucun commerce inscrit pour l'instant.",
+    "badges": {
+      "trial": "Essai",
+      "starter": "Starter",
+      "pro": "Pro",
+      "active": "Actif",
+      "expired": "Expiré",
+      "suspended": "Suspendu"
+    },
+    "paidUntil": "Payé jusqu'au",
+    "daysLeft": "{count, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}",
+    "daysAgo": "{count, plural, one {expiré depuis # jour} other {expiré depuis # jours}}",
+    "customers": "Clients",
+    "visits30d": "{count, plural, =0 {aucune visite en 30 jours} one {# visite en 30 jours} other {# visites en 30 jours}}",
+    "lastPayment": "Dernier paiement",
+    "paymentLine": "{amount} DH le {date}",
+    "noPayment": "Aucun",
+    "since": "Inscrit le",
+    "recordPayment": "Enregistrer un paiement",
+    "suspend": "Suspendre",
+    "activate": "Activer",
+    "suspendConfirm": "Suspendre {name} ? Le commerce ne pourra plus utiliser son tableau de bord, mais les cartes de ses clients continueront de fonctionner.",
+    "activateConfirm": "Réactiver le compte de {name} ?",
+    "suspended": "Compte suspendu",
+    "activated": "Compte activé",
+    "amount": "Montant (DH)",
+    "paidOn": "Date du paiement",
+    "newPaidUntil": "Nouvelle date de fin",
+    "plusMonths": "{months, plural, one {+ # mois} other {+ # mois}}",
+    "method": "Moyen de paiement",
+    "methods": {
+      "cash": "Espèces",
+      "bank_transfer": "Virement"
+    },
+    "plan": "Formule",
+    "plans": {
+      "starter": "Starter",
+      "pro": "Pro"
+    },
+    "reference": "Référence",
+    "referencePlaceholder": "N° de virement ou de reçu",
+    "note": "Note",
+    "savePayment": "Enregistrer le paiement",
+    "saving": "Enregistrement...",
+    "cancel": "Annuler",
+    "paymentRecorded": "Paiement enregistré, nouvelle date appliquée",
+    "errors": {
+      "notAdmin": "Réservé à l'administrateur.",
+      "notFound": "Ce commerce n'existe pas.",
+      "generic": "Un problème est survenu. Réessayez dans un instant."
     }
   }
 }

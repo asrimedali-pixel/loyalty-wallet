@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { merchantAccess, type MerchantAccess } from "@/lib/billing/access";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,6 +26,8 @@ export type MerchantContext = {
   role: "owner" | "staff";
   merchant: Tables<"merchants">;
   program: Tables<"loyalty_programs"> | null;
+  /** Can the business use its dashboard now (paid and not suspended)? */
+  access: MerchantAccess;
 };
 
 /** The logged-in user's business, their role in it, and its active loyalty program. */
@@ -57,7 +60,23 @@ export const getMyMerchantContext = cache(async (): Promise<MerchantContext | nu
     throw new Error(`Could not load loyalty program: ${programResult.error.message}`);
   }
 
-  return { role: membership.role, merchant: merchantResult.data, program: programResult.data };
+  return {
+    role: membership.role,
+    merchant: merchantResult.data,
+    program: programResult.data,
+    access: merchantAccess(merchantResult.data),
+  };
+});
+
+/** Is the logged-in user a super admin (listed in platform_admins)? */
+export const isPlatformAdmin = cache(async (): Promise<boolean> => {
+  const user = await getSessionUser();
+  if (!user) return false;
+  const supabase = await createClient();
+  // The database only shows each admin their own row, and nothing to others.
+  const { data, error } = await supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (error) throw new Error(`Could not check admin access: ${error.message}`);
+  return data !== null;
 });
 
 /** How many customers signed up at this business (owners only; RLS checks it). */

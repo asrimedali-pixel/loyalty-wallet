@@ -14,10 +14,10 @@ export type TeamResult = { ok: true } | { ok: false; fieldErrors?: FieldErrors; 
 
 const uuid = z.uuid();
 
-/** Only the owner manages the team (the database checks it too). */
+/** Only the owner manages the team (the database checks it too), and only while the business is active. */
 async function ownerContext() {
   const context = await getMyMerchantContext();
-  return context?.role === "owner" ? context : null;
+  return context?.role === "owner" && context.access.active ? context : null;
 }
 
 /** Adds an invitation: the person joins when they log in with this email. */

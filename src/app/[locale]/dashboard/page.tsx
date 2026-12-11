@@ -6,9 +6,10 @@ import {
   Pencil,
   QrCode,
   ScanLine,
+  ShieldCheck,
+  TriangleAlert,
   Users,
   UsersRound,
-  type LucideIcon,
 } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -17,11 +18,12 @@ import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview
 import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
-import { getCustomerCount } from "@/lib/data/merchant";
+import { getCustomerCount, isPlatformAdmin } from "@/lib/data/merchant";
 import { getSiteUrl, publicPageUrl } from "@/lib/env";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
 import { getWalletSettings } from "@/lib/wallet/settings";
 import { requireMerchant } from "./merchant-gate";
+import { StatsSection } from "./stats/stats-section";
 
 export default function DashboardPage() {
   return (
@@ -32,7 +34,7 @@ export default function DashboardPage() {
 }
 
 async function DashboardContent() {
-  const { role, merchant, program } = await requireMerchant();
+  const { role, merchant, program, access } = await requireMerchant();
   const t = await getTranslations("Dashboard");
   const format = await getFormatter();
 
@@ -45,8 +47,7 @@ async function DashboardContent() {
     year: "numeric",
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
-  const customers = await getCustomerCount(merchant.id);
-  const comingNext: { key: "customers"; icon: LucideIcon }[] = [{ key: "customers", icon: Users }];
+  const [customers, admin] = await Promise.all([getCustomerCount(merchant.id), isPlatformAdmin()]);
 
   return (
     <div className="space-y-8">
@@ -57,11 +58,32 @@ async function DashboardContent() {
             {merchant.name}
           </h1>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
-          <CalendarCheck className="size-4" aria-hidden />
-          {merchant.plan === "trial" ? t("trialUntil", { date: until }) : t("paidUntil", { date: until })}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {admin && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin" data-testid="admin-link">
+                <ShieldCheck aria-hidden />
+                {t("adminPanel")}
+              </Link>
+            </Button>
+          )}
+          <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+            <CalendarCheck className="size-4" aria-hidden />
+            {merchant.plan === "trial" ? t("trialUntil", { date: until }) : t("paidUntil", { date: until })}
+          </span>
+        </div>
       </section>
+
+      {access.endingSoon && (
+        <p
+          className="flex items-start gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          role="status"
+          data-testid="ending-soon"
+        >
+          <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+          {t("endingSoon", { days: access.daysLeft, date: until })}
+        </p>
+      )}
 
       <section>
         <h2 className="mb-3 font-bold">{t("atCounter")}</h2>
@@ -87,19 +109,36 @@ async function DashboardContent() {
         </div>
       </section>
 
+      <Suspense fallback={<StatsSkeleton />}>
+        <StatsSection />
+      </Suspense>
+
       <section>
         <h2 className="mb-3 font-bold">{t("talkToCustomers")}</h2>
-        <Link
-          href="/dashboard/campaigns"
-          className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
-          data-testid="campaigns-link"
-        >
-          <Megaphone className="size-8 shrink-0 text-brand" aria-hidden />
-          <span className="flex flex-col gap-1">
-            <span className="text-lg font-bold">{t("tiles.campaigns")}</span>
-            <span className="text-sm text-muted-foreground">{t("tiles.campaignsHint")}</span>
-          </span>
-        </Link>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link
+            href="/dashboard/customers"
+            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            data-testid="customers-link"
+          >
+            <Users className="size-8 shrink-0 text-brand" aria-hidden />
+            <span className="flex flex-col gap-1">
+              <span className="text-lg font-bold">{t("tiles.customers")}</span>
+              <span className="text-sm text-muted-foreground">{t("tiles.customersHint")}</span>
+            </span>
+          </Link>
+          <Link
+            href="/dashboard/campaigns"
+            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            data-testid="campaigns-link"
+          >
+            <Megaphone className="size-8 shrink-0 text-brand" aria-hidden />
+            <span className="flex flex-col gap-1">
+              <span className="text-lg font-bold">{t("tiles.campaigns")}</span>
+              <span className="text-sm text-muted-foreground">{t("tiles.campaignsHint")}</span>
+            </span>
+          </Link>
+        </div>
       </section>
 
       <div className="grid gap-8 md:grid-cols-[360px_minmax(0,1fr)]">
@@ -151,21 +190,6 @@ async function DashboardContent() {
           </div>
 
           <WalletStatus />
-
-          <div>
-            <h2 className="mb-3 font-bold">{t("comingNext")}</h2>
-            <ul className="grid grid-cols-2 gap-3">
-              {comingNext.map(({ key, icon: Icon }) => (
-                <li
-                  key={key}
-                  className="flex flex-col gap-3 rounded-3xl border border-dashed bg-card/60 p-4 text-muted-foreground"
-                >
-                  <Icon className="size-6" aria-hidden />
-                  <span className="text-sm font-medium">{t(`tiles.${key}`)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </section>
       </div>
     </div>
@@ -201,6 +225,19 @@ async function WalletStatus() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+function StatsSkeleton() {
+  return (
+    <div className="space-y-4" aria-busy>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((index) => (
+          <div key={index} className="h-28 animate-pulse rounded-3xl bg-muted" />
+        ))}
+      </div>
+      <div className="h-64 animate-pulse rounded-3xl bg-card/80" />
     </div>
   );
 }

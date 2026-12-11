@@ -344,6 +344,9 @@ export type Database = {
           note: string | null;
           recorded_by: string | null;
           created_at: string;
+          paid_on: string | null;
+          plan: PlanCode | null;
+          request_id: string | null;
         };
         Insert: {
           id?: string;
@@ -357,6 +360,9 @@ export type Database = {
           note?: string | null;
           recorded_by?: string | null;
           created_at?: string;
+          paid_on?: string | null;
+          plan?: PlanCode | null;
+          request_id?: string | null;
         };
         Update: Partial<Database["public"]["Tables"]["payments"]["Insert"]>;
         Relationships: [];
@@ -562,6 +568,81 @@ export type Database = {
       campaign_pushes_due: {
         Args: { p_secret: string };
         Returns: string[];
+      };
+      dashboard_stats: {
+        Args: Record<string, never>;
+        Returns: {
+          customers: number;
+          new_this_month: number;
+          visits_total: number;
+          visits_30d: number;
+          visitors: number;
+          returning_customers: number;
+          rewards_total: number;
+          rewards_this_month: number;
+          average_ticket_mad: number | null;
+        }[];
+      };
+      visits_per_day: {
+        Args: { p_days?: number };
+        Returns: { day: string; visits: number }[];
+      };
+      customer_list: {
+        Args: { p_search?: string | null; p_limit?: number; p_offset?: number };
+        Returns: {
+          customer_id: string;
+          name: string;
+          phone: string;
+          joined_at: string;
+          visits: number;
+          last_visit_at: string | null;
+          stamps: number;
+          rewards: number;
+          total: number;
+        }[];
+      };
+      admin_merchants: {
+        Args: { p_search?: string | null };
+        Returns: {
+          id: string;
+          name: string;
+          slug: string;
+          city: string | null;
+          plan: PlanCode;
+          status: MerchantStatus;
+          paid_until: string;
+          today: string;
+          is_active: boolean;
+          created_at: string;
+          owner_email: string | null;
+          customers: number;
+          visits_30d: number;
+          last_payment_on: string | null;
+          last_payment_amount: number | null;
+        }[];
+      };
+      admin_set_status: {
+        Args: { p_merchant_id: string; p_status: MerchantStatus };
+        Returns: string | null;
+      };
+      admin_record_payment: {
+        Args: {
+          p_merchant_id: string;
+          p_amount: number;
+          p_paid_on: string;
+          p_paid_until: string;
+          p_method: PaymentMethod;
+          p_plan: PlanCode | null;
+          p_request_id: string;
+          p_reference?: string | null;
+          p_note?: string | null;
+        };
+        Returns: {
+          result: "recorded" | "duplicate" | "not_found";
+          payment_id: string | null;
+          paid_until: string | null;
+          slug: string | null;
+        }[];
       };
     };
     Enums: {
