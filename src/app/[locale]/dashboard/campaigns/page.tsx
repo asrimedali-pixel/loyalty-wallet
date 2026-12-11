@@ -19,20 +19,15 @@ export default function CampaignsPage() {
   );
 }
 
-/** "2026-12-24" for a moment, in a timezone. */
-function localDay(timeZone: string, moment: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(moment);
-}
-
 async function CampaignsContent() {
-  const { role, merchant } = await requireMerchant();
+  const { role, merchant, access } = await requireMerchant();
   if (role !== "owner") {
     const t = await getTranslations("Campaigns");
     return <p className="rounded-3xl border bg-card p-6 text-center">{t("ownerOnly")}</p>;
   }
 
   const overview = await getCampaignsOverview(merchant.id);
-  const today = localDay(merchant.timezone, new Date());
+  const today = access.today;
   const settings = getWalletSettings();
   const wallets =
     settings.apple.mode === "live" && settings.google.mode === "live"
@@ -46,7 +41,7 @@ async function CampaignsContent() {
       merchant={merchant}
       overview={overview}
       today={today}
-      active={merchant.status === "active" && merchant.paid_until >= today}
+      active={access.active}
       wallets={wallets}
     />
   );

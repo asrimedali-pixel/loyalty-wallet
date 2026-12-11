@@ -29,7 +29,7 @@ function moroccan(national: string): string | null {
 }
 
 /** Arabic keyboards type ٠١٢٣٤٥٦٧٨٩ (or ۰۱۲۳۴۵۶۷۸۹); turn them into 0-9. */
-function toLatinDigits(value: string): string {
+export function toLatinDigits(value: string): string {
   return value.replace(/[٠-٩۰-۹]/g, (char) =>
     String((char.charCodeAt(0) & 0xf) % 10),
   );

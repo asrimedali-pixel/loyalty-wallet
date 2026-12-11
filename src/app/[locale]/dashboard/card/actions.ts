@@ -36,6 +36,8 @@ export async function updateCardDesign(formData: FormData): Promise<UpdateCardRe
   const context = await getMyMerchantContext();
   if (!context) return { ok: false, error: "notLoggedIn" };
   if (context.role !== "owner") return { ok: false, error: "notOwner" };
+  // Subscription ended or business suspended: the dashboard is blocked.
+  if (!context.access.active) return { ok: false, error: "generic" };
   const { merchant, program } = context;
 
   const supabase = await createClient();

@@ -5,7 +5,7 @@ Apple Wallet or Google Wallet, staff scan it to add stamps, and the customer
 gets a reward. The app speaks **Darija (Arabic script, right-to-left)** by
 default and **French** as second language.
 
-**Status: Phase 4 is done.**
+**Status: Phases 1 to 6 are done.** What's left before launch: section 8.
 
 Phase 1 covers:
 
@@ -40,6 +40,22 @@ Phase 4 adds:
 - a **history** of everything that was sent, with the number of customers reached
 - the message shows on the customer's card page, on the card in the wallet, and as a **lock-screen notification**
   (the notification needs the real Apple/Google keys, section 9)
+
+Phase 5 adds (the owner's dashboard):
+
+- **numbers**: total customers, new customers this month, returning-customer rate (customers who came 2 times or more),
+  rewards given
+- a **bar chart** of visits per day over the last 30 days
+- an **"extra revenue" card**: visits × average ticket. The owner types the average ticket in DH
+- a **customer list** with search by name or phone number (`06…`, `+212…` or Arabic digits), number of visits and last visit
+
+Phase 6 adds (your side, and billing):
+
+- a **super admin panel** at `/admin`, only for your account: every business with its plan, status, paid-until date,
+  number of customers and last payment; **suspend / activate**; **record a payment** by hand (amount, date, new paid-until)
+- when a business's paid-until date has passed (or you suspended it), its **dashboard is blocked** with a message in
+  Darija and French. Its customers' cards keep working; only new stamps, offers and sign-ups stop
+- a ready place to add **online payment** (for example CMI) later: `src/lib/billing/online-payment.ts`. Not built yet
 
 ---
 
@@ -117,6 +133,8 @@ Supabase only lets you change the email text once your own email sender (SMTP) i
 npm install                 # first time only: downloads the libraries
 cp .env.example .env.local  # creates your private settings file
 ```
+
+On **Windows (PowerShell)**, the second line is `Copy-Item .env.example .env.local`. All the other `npm` commands are the same.
 
 Open `.env.local` and fill in the two Supabase values from the table above. Keep
 `NEXT_PUBLIC_SITE_URL=http://localhost:3000`. Then run:
@@ -329,6 +347,46 @@ Good to know:
 - Only the owner can open this page. Staff only scan.
 - No Supabase secret key is needed, and no new setting.
 
+## 4e. Test Phases 5 and 6 by hand (15 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261214000000_phase5_6_dashboard_admin.sql`
+(open it, copy all, paste in a new query, **Run**). Run it **after** the Phase 4 one. It only adds things, so it's safe
+for a site that's already online. If you haven't yet, make yourself super admin (the SQL at the end of section 4).
+
+**A. Dashboard (Phase 5)**
+
+1. Have 2 or 3 test customers with a few stamps (sections 4a and 4c). Log in as the owner.
+2. The dashboard now shows **الأرقام ديالك** (your numbers): customers, new this month, returning rate, rewards given,
+   and the **visits per day** chart. Move the mouse over a bar (or tap it) to see the day and the number of visits.
+3. In **المدخول الزايد**, type an average ticket (e.g. `50`) and tap **سجل**. The card shows visits × 50 DH.
+4. Tap **لائحة الكليان** (customer list). Search a name, then part of a phone number (`0612`). Tap a number to call it.
+
+**B. Admin panel (Phase 6)**
+
+1. Open `localhost:3000/admin` (or log in with your admin email: if you have no business, you land there directly).
+   If you own a business too, the dashboard shows a **لوحة الأدمين** button. Anyone else gets "page not found".
+2. You see every business, the blocked ones first, with plan, status, paid-until, customers and last payment.
+3. **Block a business by date:** in the Supabase SQL Editor, end a test business's subscription:
+
+   ```sql
+   update public.merchants set paid_until = current_date - 1 where slug = 'your-slug';
+   ```
+
+   Log in as that business (another browser): every dashboard page now shows the bilingual "subscription ended"
+   message. Open a customer's card page: it still works.
+4. Back in `/admin`, on that business tap **سجل خلاص** (record payment): amount, payment date, new paid-until
+   (the **+1 / +3 / +6 / +12** buttons fill it in), cash or bank transfer, plan. Tap **سجل الخلاص**.
+   Reload the business's dashboard: it works again, and shows the new date.
+5. Tap **وقف الحساب** (suspend) and confirm: that business sees "account suspended". **شعل الحساب** (activate) undoes it.
+
+Good to know:
+
+- Recording a payment never changes "suspended": activate the business yourself if needed.
+- So blocked businesses know how to reach you, add `SUPPORT_WHATSAPP` (and/or `SUPPORT_EMAIL`) in `.env.local`
+  and in Vercel: the blocked screen then shows a WhatsApp (and email) button.
+- Staff of a blocked business see the same message, asking them to tell the owner.
+- No Supabase secret key is needed, and nothing else to set up.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -357,8 +415,8 @@ npm run check   # lint (code style) + typecheck + unit tests
 npm run build   # makes sure the production build works
 ```
 
-There is also a database security test. It needs PostgreSQL 15+ installed locally (`psql` command).
-**Never** run it against your real Supabase project:
+There is also a database security test. It needs PostgreSQL 15+ installed locally (`psql` command) and a bash
+terminal (on Windows: **Git Bash**). **Never** run it against your real Supabase project:
 
 ```bash
 scripts/check-db.sh postgres://postgres@localhost:5432/postgres
@@ -376,6 +434,10 @@ It creates a throwaway database called `loyalty_checks` and checks that:
 - campaigns: only the owner sends, at most 3 offers per day, only between 08:00 and 22:00, birthday and slow-day
   messages go out once, at the right day and hour, never to another business's customers, and nothing goes out
   when the subscription has ended; the website can only push a send with the database's secret
+- dashboard: the numbers and the visits chart are right, the customer search works (name, `06…`, `+212…`, Arabic
+  digits), and staff and other businesses see nothing
+- admin and billing: only the super admin lists businesses, suspends them and records payments; a double click
+  records a payment once; bad dates are refused; an expired or suspended business can't stamp but its cards still open
 
 …and more. Every line should say `PASS`.
 
@@ -400,6 +462,12 @@ src/app/[locale]/dashboard/qr/  the printable QR poster
 src/app/[locale]/dashboard/scan/  the counter: camera, card lookup, stamps, reward, undo
 src/app/[locale]/dashboard/team/  the owner adds and removes staff
 src/app/[locale]/dashboard/campaigns/  offers (now or planned), birthday and slow-day messages, history
+src/app/[locale]/dashboard/stats/  the dashboard numbers, the visits chart, the "extra revenue" card
+src/app/[locale]/dashboard/customers/  the customer list with search
+src/app/[locale]/dashboard/blocked/  the "subscription ended / suspended" screen (Darija + French)
+src/app/[locale]/admin/   the super admin panel: businesses, suspend/activate, record a payment
+src/lib/billing/          who may use the dashboard (paid-until), support contact, where online payment (CMI) will plug in
+src/lib/stats/            small calculations for the dashboard (returning rate, extra revenue, chart)
 src/app/api/cron/campaigns/  called by the database every 10 minutes to tell Apple/Google about new messages
 src/lib/campaigns/        tells the wallets about a campaign (claimed from the database, one send at a time)
 src/app/api/passkit/      the addresses iPhones call to get card updates (Apple's "web service")
@@ -417,16 +485,39 @@ src/lib/validation/       rules for what users can type (names, slug, colors, ph
 src/lib/supabase/         connection to Supabase
 ```
 
-## 8. Coming next, and what you'll need to provide
+## 8. What's built, and what you must set up before launch
 
-| Phase | What | What you'll need to give me |
+| Phase | What | Status |
 |---|---|---|
-| 2 ✅ | Public customer page, Apple/Google Wallet passes, printable QR, test mode without certificates | Nothing to test it. For real cards: the Apple and Google items in section 9 |
-| 3 ✅ | Staff scanning, stamps, rewards, team, live pass updates | Nothing to test it. For live updates: the same Apple/Google items (section 9) + your https address. No Supabase secret key |
-| 4 ✅ | Campaigns: offers now or planned, birthday and slow-day messages, history, lock-screen notifications | Nothing to test it. For automatic sending: switch on pg_cron + pg_net in Supabase (section 4d). For notifications: the Apple/Google items (section 9) |
-| 5 | Dashboard stats | Nothing |
-| 6 | Admin panel + manual billing | Nothing (CMI online payment later) |
-| Launch | Online on Vercel | A domain name + a Vercel account |
+| 1 | Login, onboarding, card designer, dashboard | ✅ |
+| 2 | Public customer page, Apple/Google Wallet cards, printable QR, test mode | ✅ |
+| 3 | Staff scanning, stamps, rewards, team, live card updates | ✅ |
+| 4 | Offers (now or planned), birthday and slow-day messages, history, notifications | ✅ |
+| 5 | Dashboard numbers, visits chart, extra revenue, customer list | ✅ |
+| 6 | Super admin panel, manual payments, blocked dashboard when unpaid | ✅ (online payment: later) |
+
+**Before real businesses use it**, in this order:
+
+1. **Supabase:** run every file in `supabase/migrations/` in name order (section 2), make yourself super admin
+   (end of section 4), and switch on the automatic sending (section 4d, part D).
+2. **Domain name:** buy it (e.g. `yamouri.ma`, from a `.ma` registrar, or any domain from Vercel).
+3. **Vercel:** deploy (section 4b), then **switch to the Pro plan** before you take money (Hobby is for personal use).
+   In **Settings → Domains** add your domain and follow the DNS steps Vercel shows. In **Settings → Environment
+   Variables** set `NEXT_PUBLIC_SITE_URL=https://your-domain`, `SUPPORT_WHATSAPP` and `SUPPORT_EMAIL`, then **Redeploy**.
+   In Supabase, **Authentication → URL Configuration**: Site URL = `https://your-domain`, add `https://your-domain/**`.
+   Run `select private.start_campaign_scheduler('https://your-domain');` again with the final address.
+4. **Apple Developer** ($99/year): Pass Type ID + certificate (section 9). Do this **after** choosing the final domain:
+   Apple cards remember the address they were made on.
+5. **Google Wallet:** issuer account + service account (section 9), then **Request publishing access** so every
+   customer (not only testers) can save the card.
+6. **SMTP (emails):** create a free Resend or Brevo account, verify your domain there, and paste its SMTP settings in
+   Supabase (**Project Settings → Authentication → SMTP Settings**). Without it Supabase sends only a few login emails
+   per hour. Then you can switch on the bilingual login code (section 2, "Later: login code").
+7. Have a native Darija speaker read `messages/ar.json` (section 6).
+
+Online payment (CMI) is not built: record payments by hand in `/admin`. When you're ready, the place to add it is
+`src/lib/billing/online-payment.ts` (the steps are written at the top of that file). You'll need a CMI merchant
+account from your bank (store id + store key).
 
 ## 9. Real Apple and Google Wallet cards (when you're ready)
 

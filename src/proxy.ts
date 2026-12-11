@@ -20,7 +20,7 @@ const handleI18n = createIntlMiddleware({
 });
 
 /** Pages that need a login. */
-const PRIVATE_PATHS = ["/dashboard", "/onboarding"];
+const PRIVATE_PATHS = ["/dashboard", "/onboarding", "/admin"];
 /** Pages only for people who are NOT logged in. (Not /login/callback: the email link must always work.) */
 const GUEST_ONLY_PATHS = ["/login"];
 
