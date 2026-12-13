@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getPathname } from "@/i18n/navigation";
+import { pricing } from "@/config/pricing";
 import { LOGIN_MODE } from "@/lib/auth/login-mode";
 import { createClient } from "@/lib/supabase/client";
 import { sendLoginEmail } from "@/lib/supabase/login-email";
@@ -37,8 +38,9 @@ function toErrorKey(error: AuthError, fallback: ErrorKey): ErrorKey {
  * Step 2: "check your email" -> tapping the link logs you in (see ./callback).
  * In "code" mode (see src/lib/auth/login-mode.ts) step 2 also asks for the
  * 6-digit code from the email. A first-time email automatically gets a new account.
+ * The sign-up page shows the same form with a "free trial" title (variant="signup").
  */
-export function LoginForm() {
+export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" }) {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -115,21 +117,25 @@ export function LoginForm() {
     setError(null);
   }
 
-  const title = step === "email" ? t("title") : withCode ? t("codeTitle") : t("linkSentTitle");
+  const signup = variant === "signup";
+  const emailStepTitle = signup ? t("signupTitle", { days: pricing.trialDays }) : t("title");
+  const title = step === "email" ? emailStepTitle : withCode ? t("codeTitle") : t("linkSentTitle");
   const subtitle =
     step === "email"
-      ? withCode
-        ? t("subtitleCode")
-        : t("subtitleLink")
+      ? signup
+        ? t("signupSubtitle")
+        : withCode
+          ? t("subtitleCode")
+          : t("subtitleLink")
       : withCode
         ? t("codeSubtitle", { email })
         : t("linkSentSubtitle", { email });
   const HeaderIcon = step === "sent" && !withCode ? MailCheck : Mail;
 
   return (
-    <Card className="bg-card/90 backdrop-blur">
+    <Card className="glass border-white/10">
       <CardHeader>
-        <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-secondary text-secondary-foreground">
+        <span className="mb-2 grid size-12 place-items-center rounded-2xl border border-gold/25 bg-gold/10 text-gold-light">
           <HeaderIcon className="size-6" aria-hidden />
         </span>
         <CardTitle className="text-2xl" data-testid="login-title">
@@ -179,13 +185,13 @@ export function LoginForm() {
           )}
 
           {step === "sent" && !withCode && (
-            <p className="rounded-xl bg-secondary px-4 py-3 text-sm text-secondary-foreground" data-testid="link-sent-note">
+            <p className="rounded-xl border border-gold/20 bg-gold/[0.07] px-4 py-3 text-sm text-gold-light" data-testid="link-sent-note">
               {t("linkSentNote")}
             </p>
           )}
 
           {error && (
-            <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <p role="alert" className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
               {t(`errors.${error}`)}
             </p>
           )}

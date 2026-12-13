@@ -21,7 +21,7 @@ function useHydrated() {
 }
 
 const selectClass =
-  "h-12 w-full rounded-xl border border-input bg-card px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "h-12 w-full rounded-xl border border-input bg-background/60 px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
 /** The customer sign-up form: name, phone, optional birthday, consent. */
 export function JoinForm({ slug, businessName }: { slug: string; businessName: string }) {
@@ -147,7 +147,7 @@ export function JoinForm({ slug, businessName }: { slug: string; businessName: s
           <input
             type="checkbox"
             name="consent"
-            className="mt-0.5 size-5 shrink-0 accent-brand"
+            className="mt-0.5 size-5 shrink-0 accent-gold"
             aria-invalid={Boolean(errors.consent)}
             data-testid="join-consent"
           />
@@ -169,7 +169,7 @@ export function JoinForm({ slug, businessName }: { slug: string; businessName: s
       </div>
 
       {formError && (
-        <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+        <p role="alert" className="rounded-xl border border-danger/25 bg-danger-soft p-3 text-sm font-medium text-danger">
           {errorText(formError)}
         </p>
       )}

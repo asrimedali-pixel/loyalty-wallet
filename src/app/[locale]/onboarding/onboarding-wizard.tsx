@@ -120,7 +120,12 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
         <ol className="flex gap-2" aria-label={t("stepOf", { current: step + 1, total: STEP_KEYS.length })}>
           {STEP_KEYS.map((key, index) => (
             <li key={key} className="flex-1">
-              <div className={cn("h-1.5 rounded-full", index <= step ? "bg-brand" : "bg-border")} />
+              <div
+                className={cn(
+                  "h-1.5 rounded-full transition-colors duration-500",
+                  index <= step ? "bg-gold-gradient" : "bg-white/10",
+                )}
+              />
               <span
                 className={cn(
                   "mt-2 block text-xs font-medium",
@@ -134,7 +139,7 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
           ))}
         </ol>
 
-        <div className="space-y-6 rounded-3xl border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+        <div className="space-y-6 rounded-3xl border bg-card/80 p-5 shadow-soft backdrop-blur sm:p-7">
           {step === 0 && (
             <>
               <BusinessSection values={values} errors={errors} onChange={update} />
@@ -168,7 +173,7 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
         </div>
 
         {formError && (
-          <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
             {formError}
           </p>
         )}

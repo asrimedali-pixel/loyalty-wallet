@@ -32,16 +32,16 @@ async function TeamContent() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-gold-light">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {tCommon("back")}
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <section className="space-y-4 rounded-3xl border bg-card p-5 shadow-sm">
+      <section className="space-y-4 rounded-3xl border bg-card p-5 shadow-soft">
         <h2 className="font-bold">{t("inviteTitle")}</h2>
         <InviteForm />
         <div className="space-y-2 rounded-2xl bg-secondary/60 p-4 text-sm">
@@ -65,10 +65,10 @@ async function PendingInvites({ invites }: { invites: PendingInvite[] }) {
   return (
     <section className="space-y-3">
       <h2 className="font-bold">{t("pendingTitle")}</h2>
-      <ul className="divide-y rounded-3xl border bg-card shadow-sm" data-testid="pending-invites">
+      <ul className="divide-y rounded-3xl border bg-card shadow-soft" data-testid="pending-invites">
         {invites.map((invite) => (
           <li key={invite.id} className="flex items-center gap-3 p-4">
-            <Clock className="size-5 shrink-0 text-amber-600" aria-hidden />
+            <Clock className="size-5 shrink-0 text-warning" aria-hidden />
             <div className="min-w-0 flex-1">
               {invite.displayName && <p className="font-semibold">{invite.displayName}</p>}
               <p className="truncate text-sm text-muted-foreground ltr-text" dir="ltr">
@@ -89,7 +89,7 @@ async function Members({ members }: { members: TeamMember[] }) {
   return (
     <section className="space-y-3">
       <h2 className="font-bold">{t("membersTitle")}</h2>
-      <ul className="divide-y rounded-3xl border bg-card shadow-sm" data-testid="team-members">
+      <ul className="divide-y rounded-3xl border bg-card shadow-soft" data-testid="team-members">
         {members.map((member) => (
           <li key={member.userId} className="flex items-center gap-3 p-4">
             <UserRound className="size-5 shrink-0 text-muted-foreground" aria-hidden />

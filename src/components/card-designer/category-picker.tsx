@@ -52,7 +52,7 @@ export function CategoryPicker({
             aria-checked={selected}
             onClick={() => onChange(category)}
             className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-xl border bg-card px-3 py-3 text-start text-sm font-medium transition-all",
+              "flex cursor-pointer items-center gap-2 rounded-xl border bg-background/40 px-3 py-3 text-start text-sm font-medium transition-all",
               selected
                 ? "border-brand bg-secondary text-secondary-foreground ring-2 ring-brand/30"
                 : "hover:border-brand/40",

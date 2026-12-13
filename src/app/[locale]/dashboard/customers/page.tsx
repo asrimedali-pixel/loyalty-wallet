@@ -40,12 +40,12 @@ async function CustomersContent({ searchParams }: { searchParams: PageProps<"/[l
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-gold-light">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {tCommon("back")}
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -81,7 +81,7 @@ async function CustomersContent({ searchParams }: { searchParams: PageProps<"/[l
       ) : (
         <>
           {/* Phones: one card per customer */}
-          <ul className="divide-y rounded-3xl border bg-card shadow-sm md:hidden" data-testid="customer-cards">
+          <ul className="divide-y rounded-3xl border bg-card shadow-soft md:hidden" data-testid="customer-cards">
             {customers.map((customer) => (
               <li key={customer.id} className="flex items-start gap-3 p-4">
                 <UserRound className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -100,7 +100,7 @@ async function CustomersContent({ searchParams }: { searchParams: PageProps<"/[l
           </ul>
 
           {/* Computers: a table */}
-          <div className="hidden overflow-hidden rounded-3xl border bg-card shadow-sm md:block">
+          <div className="hidden overflow-hidden rounded-3xl border bg-card shadow-soft md:block">
             <table className="w-full text-sm" data-testid="customer-table">
               <thead className="bg-secondary/60 text-start text-xs text-muted-foreground">
                 <tr>

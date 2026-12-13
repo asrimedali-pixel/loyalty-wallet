@@ -29,12 +29,12 @@ export default function AdminPage(props: PageProps<"/[locale]/admin">) {
 type Badge = "trial" | "starter" | "pro" | "active" | "expired" | "suspended";
 
 const BADGE_STYLES: Record<Badge, string> = {
-  trial: "bg-sky-100 text-sky-900",
+  trial: "bg-gold/15 text-gold-light",
   starter: "bg-secondary text-secondary-foreground",
   pro: "bg-violet-100 text-violet-900",
-  active: "bg-emerald-100 text-emerald-900",
-  expired: "bg-amber-100 text-amber-900",
-  suspended: "bg-red-100 text-red-900",
+  active: "bg-success-soft text-success",
+  expired: "bg-warning-soft text-warning",
+  suspended: "bg-danger-soft text-danger",
 };
 
 function state(merchant: AdminMerchant): "active" | "expired" | "suspended" {
@@ -62,7 +62,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/[local
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
         {own && (
@@ -77,7 +77,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/[local
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-5" data-testid="admin-counts">
         {(Object.keys(counts) as (keyof typeof counts)[]).map((key) => (
-          <li key={key} className="rounded-3xl border bg-card p-4 shadow-sm">
+          <li key={key} className="rounded-3xl border bg-card p-4 shadow-soft">
             <span className="block text-sm text-muted-foreground">{t(`counts.${key}`)}</span>
             <span className="text-2xl font-bold tabular-nums">{counts[key]}</span>
           </li>
@@ -128,7 +128,7 @@ async function MerchantCard({ merchant }: { merchant: AdminMerchant }) {
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, "ar");
 
   return (
-    <li className="space-y-3 rounded-3xl border bg-card p-5 shadow-sm" data-testid={`merchant-${merchant.slug}`}>
+    <li className="space-y-3 rounded-3xl border bg-card p-5 shadow-soft" data-testid={`merchant-${merchant.slug}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <p className="text-lg font-bold">{merchant.name}</p>

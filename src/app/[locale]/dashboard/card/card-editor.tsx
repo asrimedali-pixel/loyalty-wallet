@@ -61,7 +61,7 @@ export function CardEditor({
     });
   }
 
-  const card = "space-y-6 rounded-3xl border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6";
+  const card = "space-y-6 rounded-3xl border bg-card/80 p-5 shadow-soft backdrop-blur sm:p-7";
 
   return (
     <DesignerLayout values={values} logo={logo}>

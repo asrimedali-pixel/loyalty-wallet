@@ -2,7 +2,7 @@ import "server-only";
 
 import { PKPass } from "passkit-generator";
 
-import { brandIconSvg, fetchLogo, fitLogoPng, squareLogoPng, stampStripSvg, svgToPng } from "../images";
+import { defaultIconPng, fetchLogo, fitLogoPng, squareLogoPng, stampStripSvg, svgToPng } from "../images";
 import { walletCardContent, type WalletCardData } from "../card-content";
 import type { AppleSettings } from "../settings";
 import { applePassJson, type AppleWebService } from "./pass-json";
@@ -44,7 +44,7 @@ export async function applePassImages(options: {
       );
       files[fileName("icon", scale)] = options.logo
         ? await squareLogoPng(options.logo, ICON * scale)
-        : await svgToPng(brandIconSvg(options.brandColor, ICON * scale));
+        : await defaultIconPng(options.brandColor, ICON * scale);
       if (options.logo) files[fileName("logo", scale)] = await fitLogoPng(options.logo, LOGO * scale, LOGO * scale);
     }),
   );

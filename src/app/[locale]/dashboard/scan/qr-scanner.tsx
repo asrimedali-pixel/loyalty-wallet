@@ -137,12 +137,12 @@ export function QrScanner({
       </div>
 
       {wrongQr && live && (
-        <p role="status" className="text-center text-sm font-medium text-amber-700">
+        <p role="status" className="text-center text-sm font-medium text-warning">
           {t("wrongQr")}
         </p>
       )}
       {(state === "denied" || state === "unavailable") && (
-        <p role="alert" className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-900" data-testid="camera-problem">
+        <p role="alert" className="rounded-2xl border border-warning/30 bg-warning-soft p-3 text-sm text-warning" data-testid="camera-problem">
           {state === "denied" ? t("cameraDenied") : t("cameraUnavailable")}
         </p>
       )}

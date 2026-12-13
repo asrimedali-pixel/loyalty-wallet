@@ -23,7 +23,7 @@ export function StampsStepper({
   const t = useTranslations("CardForm");
 
   return (
-    <div id={id} className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-2">
+    <div id={id} className="flex items-center justify-between gap-3 rounded-2xl border bg-background/50 p-2">
       <Button
         type="button"
         variant="secondary"

@@ -42,7 +42,7 @@ export async function MyCardSection({ card }: { card: MyCard }) {
       )}
 
       {news && (
-        <div className="space-y-1 rounded-2xl border bg-card p-4 shadow-sm" data-testid="card-news">
+        <div className="space-y-1 rounded-2xl border bg-card p-4 shadow-soft" data-testid="card-news">
           <p className="text-xs font-semibold text-muted-foreground">{tPass("news")}</p>
           <p className="break-words whitespace-pre-line" dir="auto">
             {news}

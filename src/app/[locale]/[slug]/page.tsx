@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense, type CSSProperties } from "react";
 
+import { BrandMark } from "@/components/brand/app-logo";
 import { BackgroundShapes } from "@/components/brand/background-shapes";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Link } from "@/i18n/navigation";
@@ -44,12 +45,12 @@ async function PublicCardContent({ slug }: { slug: string }) {
   const myCard = await getMyCardForSlug(slug);
   const t = await getTranslations("PublicCard");
 
-  // The whole page takes the business's color (buttons, background shapes).
+  // The business's color tints the background glow; buttons stay in the app's gold.
   const { background, foreground } = cardColors(card.brand_color);
   const theme = { "--brand": background, "--brand-foreground": foreground } as CSSProperties;
 
   return (
-    <div className="brand-theme relative min-h-dvh" style={theme}>
+    <div className="relative min-h-dvh" style={theme}>
       <BackgroundShapes />
       <header className="mx-auto flex max-w-md justify-end px-4 py-4">
         <LanguageSwitcher />
@@ -69,7 +70,8 @@ async function PublicCardContent({ slug }: { slug: string }) {
         )}
 
         <footer className="pt-4 text-center text-xs text-muted-foreground">
-          <Link href="/" className="hover:underline">
+          <Link href="/" className="inline-flex items-center gap-2 transition-colors hover:text-gold-light">
+            <BrandMark className="size-5 rounded-md" />
             {t("poweredBy")}
           </Link>
         </footer>
@@ -81,7 +83,7 @@ async function PublicCardContent({ slug }: { slug: string }) {
 async function JoinSection({ card }: { card: PublicCard }) {
   const t = await getTranslations("PublicCard");
   return (
-    <section className="space-y-5 rounded-3xl border bg-card/90 p-5 shadow-sm backdrop-blur">
+    <section className="space-y-5 rounded-3xl border bg-card/80 p-5 shadow-soft backdrop-blur sm:p-6">
       <div className="space-y-1">
         <h2 className="text-xl font-bold">{t("join")}</h2>
         <p className="text-sm text-muted-foreground">{t("joinSubtitle")}</p>
@@ -94,7 +96,7 @@ async function JoinSection({ card }: { card: PublicCard }) {
 async function Unavailable() {
   const t = await getTranslations("PublicCard");
   return (
-    <section className="rounded-3xl border bg-card/90 p-6 text-center shadow-sm" data-testid="join-unavailable">
+    <section className="rounded-3xl border bg-card/90 p-6 text-center shadow-soft" data-testid="join-unavailable">
       <h2 className="mb-1 text-xl font-bold">{t("unavailableTitle")}</h2>
       <p className="text-muted-foreground">{t("unavailableText")}</p>
     </section>

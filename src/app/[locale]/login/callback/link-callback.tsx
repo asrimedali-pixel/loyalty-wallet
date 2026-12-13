@@ -45,9 +45,9 @@ export function LinkCallback() {
   }, [locale]);
 
   return (
-    <Card className="bg-card/90 backdrop-blur">
+    <Card className="glass border-white/10">
       <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-        <LoaderCircle className="size-10 animate-spin text-brand" aria-hidden />
+        <LoaderCircle className="size-10 animate-spin text-gold" aria-hidden />
         <p role="status" className="text-lg font-medium">
           {t("linkChecking")}
         </p>

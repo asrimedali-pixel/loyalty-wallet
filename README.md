@@ -57,6 +57,16 @@ Phase 6 adds (your side, and billing):
   Darija and French. Its customers' cards keep working; only new stamps, offers and sign-ups stop
 - a ready place to add **online payment** (for example CMI) later: `src/lib/billing/online-payment.ts`. Not built yet
 
+Design update (luxury look + landing page):
+
+- a public **landing page** at `/` (Darija + French): hero with a phone mockup, how it works, benefits, who it's for,
+  pricing, FAQ and a WhatsApp button (uses `SUPPORT_WHATSAPP`)
+- a **sign-up page** at `/signup` (landing button → sign-up → onboarding)
+- **all colors and fonts in one file**: `src/config/theme.ts`
+- **prices in one file**: `src/config/pricing.ts` (placeholders 199 DH and 349 DH per month)
+- the logo lives in `public/brand/` (full logo + square "Y" icon); the "Y" icon is the favicon, the app icon and the
+  wallet-card logo when a business has no logo of its own
+
 ---
 
 ## 1. What you need on your computer
@@ -149,7 +159,7 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 ## 4. Test Phase 1 by hand (5 minutes)
 
 1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
-2. Click **Start for free** (بدا فابور). Type your email: the page says "check your email".
+2. Click the gold **start free** button (14 days). You land on the sign-up page. Type your email: the page says "check your email".
    Open the email from "Supabase Auth" and tap the link. You land on **"Create your card"**.
 3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
    fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
@@ -456,7 +466,11 @@ supabase/checks/          database security tests (local only)
 messages/                 Darija + French text
 src/proxy.ts              runs before every page: language + login check
 src/i18n/                 language settings
-src/app/[locale]/         the pages (home, login, onboarding, dashboard, card editor)
+src/config/theme.ts       ALL colors and fonts (change the look here)
+src/config/pricing.ts     plan prices shown on the landing page
+public/brand/             the Yamouri logo, the "Y" icon and the social-sharing image
+src/app/[locale]/         the pages (landing, login, sign-up, onboarding, dashboard, card editor)
+src/components/landing/   the landing page sections and phone mockup
 src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
 src/app/[locale]/dashboard/qr/  the printable QR poster
 src/app/[locale]/dashboard/scan/  the counter: camera, card lookup, stamps, reward, undo

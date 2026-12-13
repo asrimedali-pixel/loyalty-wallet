@@ -1,4 +1,4 @@
-import { UsersRound } from "lucide-react";
+import { Sparkles, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -7,6 +7,7 @@ import { BackgroundShapes } from "@/components/brand/background-shapes";
 import { DesignerSkeleton } from "@/components/card-designer/designer-skeleton";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { SiteHeader } from "@/components/layout/site-header";
+import { pricing } from "@/config/pricing";
 import { redirect } from "@/i18n/navigation";
 import { getMyMerchantContext, getSessionUser } from "@/lib/data/merchant";
 import { getSiteHost } from "@/lib/env";
@@ -21,9 +22,13 @@ export default function OnboardingPage() {
       <SiteHeader>
         <SignOutButton />
       </SiteHeader>
-      <main className="mx-auto max-w-5xl px-4 pt-2 pb-16">
-        <h1 className="text-3xl font-bold">{t("title")}</h1>
-        <p className="mt-1 mb-6 text-muted-foreground">{t("subtitle")}</p>
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-16">
+        <p className="rise-in mb-4 inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1 text-sm font-medium text-gold-light">
+          <Sparkles className="size-4" aria-hidden />
+          {t("trialStarted", { days: pricing.trialDays })}
+        </p>
+        <h1 className="text-3xl font-bold sm:text-4xl">{t("title")}</h1>
+        <p className="mt-2 mb-8 text-muted-foreground">{t("subtitle")}</p>
         <Suspense fallback={<DesignerSkeleton />}>
           <OnboardingGate />
         </Suspense>
@@ -47,7 +52,7 @@ async function OnboardingGate() {
   return (
     <>
       <p
-        className="mb-6 flex items-start gap-2 rounded-2xl border bg-card/80 p-3 text-sm text-muted-foreground"
+        className="mb-6 flex items-start gap-2 rounded-2xl border bg-card/60 p-3 text-sm text-muted-foreground"
         data-testid="staff-hint"
       >
         <UsersRound className="mt-0.5 size-4 shrink-0" aria-hidden />

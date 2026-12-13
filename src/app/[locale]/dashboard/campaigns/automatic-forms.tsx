@@ -180,7 +180,7 @@ export function SlowDayItem({ item }: { item: SlowDayMessage }) {
         <span
           className={
             item.active
-              ? "rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800"
+              ? "rounded-full bg-success-soft px-2.5 py-0.5 font-semibold text-success"
               : "rounded-full bg-muted px-2.5 py-0.5 font-semibold text-muted-foreground"
           }
         >
@@ -239,7 +239,7 @@ export function NewSlowDay({ disabled }: { disabled: boolean }) {
   const [open, setOpen] = useState(false);
   if (open) {
     return (
-      <div className="rounded-3xl border bg-card p-4 shadow-sm">
+      <div className="rounded-3xl border bg-card p-4 shadow-soft">
         <SlowDayForm onDone={() => setOpen(false)} testId="slow-day-new" />
       </div>
     );

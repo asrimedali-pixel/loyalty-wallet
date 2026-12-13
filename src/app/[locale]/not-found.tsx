@@ -12,8 +12,8 @@ export default function NotFound() {
       <BackgroundShapes />
       <SiteHeader />
       <main className="mx-auto flex max-w-md flex-col items-center gap-6 px-4 py-24 text-center">
-        <p className="text-7xl font-bold text-brand ltr-text">404</p>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <p className="font-heading text-8xl font-bold text-gold-gradient ltr-text">404</p>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
         <Button asChild size="lg">
           <Link href="/">{t("back")}</Link>
         </Button>

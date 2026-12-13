@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import sharp from "sharp";
 
 import { cardColors, mixColors } from "@/lib/colors";
@@ -108,6 +110,24 @@ export function brandIconSvg(brandColor: string, size: number): string {
     checkMark(c, c, r, background),
     `</svg>`,
   ].join("");
+}
+
+/** The Yamouri "Y" icon (public/brand/yamouri-icon.png), read once. */
+let yamouriIcon: Promise<Buffer> | undefined;
+
+/**
+ * The card icon for a business without a logo: the Yamouri "Y". If that file
+ * can't be read, the simple stamp icon in the business color is used instead.
+ */
+export async function defaultIconPng(brandColor: string, size: number): Promise<Buffer> {
+  try {
+    yamouriIcon ??= readFile(join(process.cwd(), "public", "brand", "yamouri-icon.png"));
+    return await sharp(await yamouriIcon).resize(size, size).png().toBuffer();
+  } catch (error) {
+    yamouriIcon = undefined;
+    console.warn("Could not read the Yamouri icon, using the stamp icon:", error);
+    return svgToPng(brandIconSvg(brandColor, size));
+  }
 }
 
 export async function svgToPng(svg: string): Promise<Buffer> {

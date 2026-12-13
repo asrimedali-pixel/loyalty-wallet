@@ -12,7 +12,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/[locale]/das
           <SignOutButton />
         </SiteHeader>
       </div>
-      <main className="mx-auto max-w-5xl px-4 pt-2 pb-16 print:max-w-none print:p-0">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-20 print:max-w-none print:p-0">{children}</main>
     </div>
   );
 }

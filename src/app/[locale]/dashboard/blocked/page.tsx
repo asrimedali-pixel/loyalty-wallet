@@ -56,7 +56,7 @@ async function BlockedContent() {
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="blocked">
       <div className="flex flex-col items-center gap-2 pt-4 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <span className="flex size-14 items-center justify-center rounded-full bg-danger-soft text-danger ring-1 ring-danger/25">
           <Icon className="size-7" aria-hidden />
         </span>
         <p className="text-lg font-bold">{merchant.name}</p>
@@ -67,7 +67,7 @@ async function BlockedContent() {
           key={text.lang}
           lang={text.lang}
           dir={text.dir}
-          className="space-y-2 rounded-3xl border bg-card p-5 shadow-sm"
+          className="space-y-2 rounded-3xl border bg-card p-5 shadow-soft"
           data-testid={`blocked-${text.lang}`}
         >
           <h1 className="text-xl font-bold">{text.title}</h1>

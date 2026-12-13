@@ -54,12 +54,12 @@ export async function CampaignsView({ merchant, overview, today, active, wallets
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+      <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-gold-light">
         <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         {tCommon("back")}
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -114,7 +114,7 @@ export async function CampaignsView({ merchant, overview, today, active, wallets
 
 function Stat({ icon: Icon, value, label }: { icon: LucideIcon; value: number; label: string }) {
   return (
-    <li className="flex flex-col gap-1 rounded-3xl border bg-card p-4 shadow-sm">
+    <li className="flex flex-col gap-1 rounded-3xl border bg-card p-4 shadow-soft">
       <Icon className="size-5 text-brand" aria-hidden />
       <span className="text-2xl font-bold tabular-nums">{value}</span>
       <span className="text-xs text-muted-foreground">{label}</span>
@@ -137,7 +137,7 @@ function Notice({
     <p
       className={cn(
         "flex gap-3 rounded-3xl border p-4 text-sm",
-        tone === "warning" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-red-300 bg-red-50 text-red-900",
+        tone === "warning" ? "border-warning/30 bg-warning-soft text-warning" : "border-danger/30 bg-danger-soft text-danger",
       )}
       data-testid={testId}
     >
@@ -159,7 +159,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-5 rounded-3xl border bg-card p-5 shadow-sm">
+    <section className="space-y-5 rounded-3xl border bg-card p-5 shadow-soft">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Icon className="size-5 text-brand" aria-hidden />
@@ -245,7 +245,7 @@ async function CampaignHistory({ entries, timeZone }: { entries: HistoryEntry[];
           {t("history.empty")}
         </p>
       ) : (
-        <ul className="divide-y rounded-3xl border bg-card shadow-sm" data-testid="campaign-history">
+        <ul className="divide-y rounded-3xl border bg-card shadow-soft" data-testid="campaign-history">
           {entries.map((entry) => {
             const Icon = TYPE_ICONS[entry.type];
             return (
@@ -291,9 +291,9 @@ async function HistoryStatus({ entry }: { entry: HistoryEntry }) {
     <p className="text-sm" data-testid="history-status">
       <span className="font-medium">{t("history.recipients", { count: entry.recipients })}</span>
       <span className="text-muted-foreground"> · {t("history.inWallet", { count: entry.walletCount })}</span>
-      {entry.status === "sending" && <span className="text-amber-700"> · {t("history.sending")}</span>}
+      {entry.status === "sending" && <span className="text-warning"> · {t("history.sending")}</span>}
       {entry.status === "sent" && (entry.pushFailed > 0 || entry.error === "wallet_push_incomplete") && (
-        <span className="text-amber-700"> · {t("history.someNotNotified")}</span>
+        <span className="text-warning"> · {t("history.someNotNotified")}</span>
       )}
     </p>
   );
