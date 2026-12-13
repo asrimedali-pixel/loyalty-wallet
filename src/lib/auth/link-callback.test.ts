@@ -6,7 +6,13 @@ describe("readLinkCallback", () => {
   it("reads the login from a successful link", () => {
     expect(
       readLinkCallback("#access_token=abc&expires_in=3600&refresh_token=def&token_type=bearer&type=magiclink", ""),
-    ).toEqual({ kind: "session", accessToken: "abc", refreshToken: "def" });
+    ).toEqual({ kind: "session", accessToken: "abc", refreshToken: "def", recovery: false });
+  });
+
+  it("recognises the 'forgot password' link", () => {
+    expect(
+      readLinkCallback("#access_token=abc&expires_in=3600&refresh_token=def&token_type=bearer&type=recovery", ""),
+    ).toEqual({ kind: "session", accessToken: "abc", refreshToken: "def", recovery: true });
   });
 
   it("reports an expired or already used link", () => {

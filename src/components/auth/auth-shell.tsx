@@ -31,10 +31,10 @@ export function AuthShell({ children, below }: { children: ReactNode; below?: Re
   );
 }
 
-/** "1 E-mail · 2 Your card · 3 Ready": where the new owner is in the sign-up. */
+/** "1 Account · 2 Your card · 3 Ready": where the new owner is in the sign-up. */
 export async function SignupSteps({ current }: { current: 0 | 1 | 2 }) {
   const t = await getTranslations("Auth.signupSteps");
-  const steps = ["email", "card", "ready"] as const;
+  const steps = ["account", "card", "ready"] as const;
   return (
     <ol className="mb-6 flex items-center justify-center gap-2 text-xs font-medium" data-testid="signup-steps">
       {steps.map((step, index) => (

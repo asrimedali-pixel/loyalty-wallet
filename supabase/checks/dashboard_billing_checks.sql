@@ -20,7 +20,9 @@ insert into auth.users (id, email, email_confirmed_at) values
 insert into public.platform_admins (user_id) values ('56000000-0000-0000-0000-000000000004');
 
 create or replace function pg_temp.as_user(uid text) returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false);
+  -- Logged in with the email link ("otp"), which proves the email.
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated',
+                                                            'amr', json_build_array(json_build_object('method', 'otp')))::text, false);
 $$;
 create or replace function pg_temp.today() returns date language sql as $$
   select (now() at time zone 'Africa/Casablanca')::date;

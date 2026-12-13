@@ -2,27 +2,25 @@
 
 import type { AuthError } from "@supabase/supabase-js";
 import { Mail, MailCheck } from "lucide-react";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { AuthAlert } from "@/components/auth/auth-fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getPathname } from "@/i18n/navigation";
-import { pricing } from "@/config/pricing";
 import { LOGIN_MODE } from "@/lib/auth/login-mode";
 import { createClient } from "@/lib/supabase/client";
 import { sendLoginEmail } from "@/lib/supabase/login-email";
-import { ResendControls } from "./resend-controls";
+import { BackToPassword, RESEND_SECONDS, ResendControls, useCountdown } from "./resend-controls";
 
-const RESEND_SECONDS = 60;
 const emailSchema = z.email();
 
-type ErrorKey = "invalidEmail" | "invalidCode" | "tooManyRequests" | "linkInvalid" | "generic";
+type ErrorKey = "invalidEmail" | "invalidCode" | "tooManyRequests" | "generic";
 
 function toErrorKey(error: AuthError, fallback: ErrorKey): ErrorKey {
   if (error.status === 429 || error.code?.includes("rate_limit")) return "tooManyRequests";
@@ -34,32 +32,30 @@ function toErrorKey(error: AuthError, fallback: ErrorKey): ErrorKey {
 }
 
 /**
+ * The secondary way in ("Receive a link by email"), opened from the login page.
  * Step 1: type your email -> Supabase emails a login link.
  * Step 2: "check your email" -> tapping the link logs you in (see ./callback).
  * In "code" mode (see src/lib/auth/login-mode.ts) step 2 also asks for the
  * 6-digit code from the email. A first-time email automatically gets a new account.
- * The sign-up page shows the same form with a "free trial" title (variant="signup").
  */
-export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" }) {
+export function MagicLinkForm({
+  email,
+  onEmailChange,
+  onBack,
+}: {
+  email: string;
+  onEmailChange: (email: string) => void;
+  onBack: () => void;
+}) {
   const t = useTranslations("Auth");
   const locale = useLocale();
-  const searchParams = useSearchParams();
   const withCode = LOGIN_MODE === "code";
 
   const [step, setStep] = useState<"email" | "sent">("email");
-  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<ErrorKey | null>(
-    searchParams.get("error") === "link" ? "linkInvalid" : null,
-  );
-  const [secondsLeft, setSecondsLeft] = useState(0);
-
-  useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [secondsLeft]);
+  const [error, setError] = useState<ErrorKey | null>(null);
+  const [secondsLeft, startCountdown] = useCountdown();
 
   async function sendEmail(isResend = false) {
     const cleanEmail = email.trim().toLowerCase();
@@ -76,9 +72,9 @@ export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" 
       setError(toErrorKey(sendError, "generic"));
       return;
     }
-    setEmail(cleanEmail);
+    onEmailChange(cleanEmail);
     setStep("sent");
-    setSecondsLeft(RESEND_SECONDS);
+    startCountdown(RESEND_SECONDS);
     if (isResend) toast.success(withCode ? t("codeResent") : t("linkResent"));
   }
 
@@ -117,23 +113,19 @@ export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" 
     setError(null);
   }
 
-  const signup = variant === "signup";
-  const emailStepTitle = signup ? t("signupTitle", { days: pricing.trialDays }) : t("title");
-  const title = step === "email" ? emailStepTitle : withCode ? t("codeTitle") : t("linkSentTitle");
+  const title = step === "email" ? t("linkTitle") : withCode ? t("codeTitle") : t("linkSentTitle");
   const subtitle =
     step === "email"
-      ? signup
-        ? t("signupSubtitle")
-        : withCode
-          ? t("subtitleCode")
-          : t("subtitleLink")
+      ? withCode
+        ? t("subtitleCode")
+        : t("subtitleLink")
       : withCode
         ? t("codeSubtitle", { email })
         : t("linkSentSubtitle", { email });
   const HeaderIcon = step === "sent" && !withCode ? MailCheck : Mail;
 
   return (
-    <Card className="glass border-white/10">
+    <Card className="glass border-white/10" data-testid="magic-link-form">
       <CardHeader>
         <span className="mb-2 grid size-12 place-items-center rounded-2xl border border-gold/25 bg-gold/10 text-gold-light">
           <HeaderIcon className="size-6" aria-hidden />
@@ -143,20 +135,20 @@ export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" 
         </CardTitle>
         <CardDescription className="text-base">{subtitle}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {step === "email" && (
             <div className="space-y-2">
-              <Label htmlFor="email">{t("emailLabel")}</Label>
+              <Label htmlFor="link-email">{t("emailLabel")}</Label>
               <Input
-                id="email"
+                id="link-email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 dir="ltr"
                 placeholder={t("emailPlaceholder")}
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => onEmailChange(event.target.value)}
                 aria-invalid={error === "invalidEmail" || undefined}
                 autoFocus
                 required
@@ -190,11 +182,7 @@ export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" 
             </p>
           )}
 
-          {error && (
-            <p role="alert" className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
-              {t(`errors.${error}`)}
-            </p>
-          )}
+          {error && <AuthAlert>{t(`errors.${error}`)}</AuthAlert>}
 
           {step === "email" && (
             <Button type="submit" size="lg" className="w-full" disabled={pending}>
@@ -219,6 +207,7 @@ export function LoginForm({ variant = "login" }: { variant?: "login" | "signup" 
             />
           )}
         </form>
+        <BackToPassword onClick={onBack} />
       </CardContent>
     </Card>
   );

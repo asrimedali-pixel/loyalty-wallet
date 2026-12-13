@@ -1,12 +1,13 @@
 /**
- * After someone taps the link in the login email, Supabase sends them back to
- * our site with the result in the address, after the "#":
+ * After someone taps the link in a login (or "forgot password") email,
+ * Supabase sends them back to our site with the result in the address, after the "#":
  *   success: /login/callback#access_token=...&refresh_token=...&type=magiclink
+ *   password reset: the same, with type=recovery
  *   failure: /login/callback#error=access_denied&error_code=otp_expired&...
  * (Errors can also arrive after the "?".) This reads that address.
  */
 export type LinkCallbackResult =
-  | { kind: "session"; accessToken: string; refreshToken: string }
+  | { kind: "session"; accessToken: string; refreshToken: string; recovery: boolean }
   | { kind: "error"; code: string }
   | { kind: "empty" };
 
@@ -20,7 +21,9 @@ export function readLinkCallback(hash: string, search: string): LinkCallbackResu
 
   const accessToken = fragment.get("access_token");
   const refreshToken = fragment.get("refresh_token");
-  if (accessToken && refreshToken) return { kind: "session", accessToken, refreshToken };
+  if (accessToken && refreshToken) {
+    return { kind: "session", accessToken, refreshToken, recovery: fragment.get("type") === "recovery" };
+  }
 
   return { kind: "empty" };
 }

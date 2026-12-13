@@ -6,7 +6,7 @@ import { AuthShell, SignupSteps } from "@/components/auth/auth-shell";
 import { ChosenPlan } from "@/components/auth/chosen-plan";
 import { pricing } from "@/config/pricing";
 import { Link } from "@/i18n/navigation";
-import { LoginForm } from "../login/login-form";
+import { SignupForm } from "./signup-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth");
@@ -14,9 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Sign-up (from the home page's "free trial" buttons). Same email link as the
- * login: a new email gets a new account, then the dashboard sends it to onboarding,
- * where the owner confirms the offer (monthly or yearly).
+ * Sign-up (from the home page's "free trial" buttons): owner's name, email and
+ * password, or "Continue with Google". Then straight to the onboarding, where
+ * the owner creates the card and confirms the offer (monthly or yearly).
  */
 export default async function SignupPage() {
   const t = await getTranslations("Auth");
@@ -36,10 +36,7 @@ export default async function SignupPage() {
       <Suspense fallback={null}>
         <ChosenPlan />
       </Suspense>
-      {/* The form reads ?error= from the address, which is only known at request time. */}
-      <Suspense fallback={<div className="h-80 animate-pulse rounded-3xl bg-card/70" />}>
-        <LoginForm variant="signup" />
-      </Suspense>
+      <SignupForm />
     </AuthShell>
   );
 }

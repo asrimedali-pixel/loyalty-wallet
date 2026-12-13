@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { ownerNameFrom } from "@/lib/auth/owner-name";
 import { merchantAccess, type MerchantAccess } from "@/lib/billing/access";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -12,14 +13,19 @@ import { createClient } from "@/lib/supabase/server";
  * `cache` makes repeated calls in the same request hit the database once.
  */
 
-export type SessionUser = { id: string; email: string };
+/** `name`: typed at sign-up or given by Google ("" when unknown). */
+export type SessionUser = { id: string; email: string; name: string };
 
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  return { id: claims.sub, email: typeof claims.email === "string" ? claims.email : "" };
+  return {
+    id: claims.sub,
+    email: typeof claims.email === "string" ? claims.email : "",
+    name: ownerNameFrom(claims.user_metadata),
+  };
 });
 
 export type MerchantContext = {

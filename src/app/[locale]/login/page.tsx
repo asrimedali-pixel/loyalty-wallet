@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { pricing } from "@/config/pricing";
 import { Link } from "@/i18n/navigation";
-import { LoginForm } from "./login-form";
+import { LoginPanel } from "./login-panel";
 
 export default async function LoginPage() {
   const t = await getTranslations("Auth");
@@ -20,8 +20,8 @@ export default async function LoginPage() {
       }
     >
       {/* The form reads ?error= from the address, which is only known at request time. */}
-      <Suspense fallback={<div className="h-80 animate-pulse rounded-3xl bg-card/70" />}>
-        <LoginForm />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-card/70" />}>
+        <LoginPanel />
       </Suspense>
     </AuthShell>
   );

@@ -71,6 +71,15 @@ Design update (luxury look + landing page):
 - the logo lives in `public/brand/` (full logo + square "Y" icon); the "Y" icon is the favicon, the app icon and the
   wallet-card logo when a business has no logo of its own
 
+Simpler login (owners):
+
+- **sign-up** with the owner's name, email and password (8 characters or more, typed twice), then straight to the
+  onboarding. No confirmation email
+- **login** with email + password, **"Forgot password?"** (a reset link by email), and an eye button to show the password
+- **"Continue with Google"** on the login and sign-up pages (switch it on first: section 2a)
+- the email link is still there, as a small **"Receive a link by email"** under the login form
+- staff added in **Team** join with Google or the email link (a password alone doesn't prove the email is theirs)
+
 ---
 
 ## 1. What you need on your computer
@@ -91,14 +100,15 @@ Design update (luxury look + landing page):
    paste it into the editor and click **Run**. You should see "Success. No rows returned".
    Then do the same, in a new query, for each other file in `supabase/migrations/`, **in name order**
    (the date at the start of the name). Each file only needs to run once.
-3. **Login emails: nothing to do for now.** The app uses Supabase's standard emails. They're in English,
-   from "Supabase Auth": "Confirm your email address" the first time, then "Log In". Tapping the link logs
-   you in, in whatever browser opens it. See "Later: login code" below.
+3. **Email + password login.** Open **Authentication → Sign In / Providers → Email**: keep it **enabled**, switch
+   **Confirm email** **off**, and **Save**. Owners then sign up with a password and go straight to the onboarding.
+   The few emails the app still sends ("Forgot password?", "Receive a link by email") are Supabase's standard ones,
+   in English, from "Supabase Auth". See "Later: login code" below.
 4. **Website address.** This matters: without it the email link can't bring you back to the app. Go to **Authentication → URL Configuration**:
    - **Site URL**: `http://localhost:3000`
    - **Redirect URLs**: add `http://localhost:3000/**`
    - When the app goes online, change the Site URL to `https://your-domain.ma` and add `https://your-domain.ma/**`.
-5. Check that **Authentication → Sign In / Providers → Email** is enabled. It is enabled by default.
+5. *Optional:* **"Continue with Google"**: section 2a. Until you do it, the button says Google isn't switched on yet.
 
 ### Where to find the keys
 
@@ -141,6 +151,38 @@ Supabase only lets you change the email text once your own email sender (SMTP) i
 
    The link keeps working too.
 
+## 2a. "Continue with Google" (optional, about 15 minutes)
+
+> I couldn't open Google's or Supabase's websites from my work environment. The steps are right as of late 2026,
+> but a menu name may be slightly different.
+
+1. **Find your Supabase callback address.** It's your Project URL followed by `/auth/v1/callback`, e.g.
+   `https://abcdefgh.supabase.co/auth/v1/callback`. (Supabase also shows it as **Callback URL (for OAuth)** in
+   **Authentication → Sign In / Providers → Google**.)
+2. **Open Google Cloud:** https://console.cloud.google.com. At the top, pick your project, or **New project** →
+   name it `yamouri` → **Create** (the Google Wallet project from section 9 is fine too).
+3. In the left menu (☰) open **Google Auth Platform** (older name: **APIs & Services → OAuth consent screen**) and
+   click **Get started**:
+   - App name `Yamouri`, user support email: yours → **Next**
+   - Audience: **External** → **Next**
+   - Contact information: your email → **Next** → tick the agreement → **Create**
+4. **Branding** (left menu): under **Authorized domains** click **Add domain** and type `supabase.co`
+   (later also your own domain, e.g. `yamouri.ma`). **Save**.
+5. **Data Access** → **Add or remove scopes**: tick `.../auth/userinfo.email`, `.../auth/userinfo.profile` and
+   `openid` → **Update** → **Save**. These are basic scopes: Google doesn't need to review the app.
+6. **Clients** → **Create client**:
+   - Application type: **Web application**, name `Yamouri`
+   - **Authorized JavaScript origins**: `http://localhost:3000` and your Vercel address (e.g. `https://loyalty-wallet.vercel.app`)
+   - **Authorized redirect URIs**: the Supabase callback address from step 1, exactly
+   - **Create**. Copy the **Client ID** and the **Client secret** (keep the secret private: never in chat or GitHub).
+7. **Audience** → **Publish app** → **Confirm**. Until you do, only the test users listed there can use Google login.
+8. **Back in Supabase:** **Authentication → Sign In / Providers → Google** → switch **Enable Sign in with Google** on,
+   paste the **Client ID** (in **Client IDs**) and the **Client secret** → **Save**.
+9. Check **Authentication → URL Configuration → Redirect URLs** still has `http://localhost:3000/**` and
+   `https://your-vercel-address/**` (section 2, step 4). Nothing to add in `.env.local` or Vercel.
+10. Try it: on the login page, **كمل بـ Google** → pick your Google account → you're in. An email that already has an
+    account (password or email link) gets Google added to that same account: same business, same admin rights.
+
 ## 3. Run the app on your computer
 
 ```bash
@@ -163,8 +205,8 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 ## 4. Test Phase 1 by hand (5 minutes)
 
 1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
-2. Click the gold **start free** button (7 days). You land on the sign-up page. Type your email: the page says "check your email".
-   Open the email from "Supabase Auth" and tap the link. You land on **"Create your card"**.
+2. Click the gold **start free** button (7 days). You land on the sign-up page. Type your name, your email and a password
+   (twice), then **صاوب الحساب ديالي**. You land on **"Create your card"**.
 3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
    fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
    in small Latin letters, e.g. `salon-yasmine`. Try `admin`: it's refused, because some words are reserved for the app.
@@ -184,6 +226,9 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 insert into public.platform_admins (user_id)
 select id from auth.users where email = 'your-email@example.com';
 ```
+
+Your admin account keeps working with the new login: use **توصل برابط فالإيميل** as before, or tap
+**نسيتي كلمة السر؟** once to give it a password, or **كمل بـ Google** with the same email.
 
 ## 4a. Test Phase 2 by hand (10 minutes)
 
@@ -241,9 +286,11 @@ so it's safe for a site that's already online. Run it **after** the Phase 2 one.
 **B. Add a staff member** (needs a second email address you can open)
 
 1. **الفريق** → type the second email (and a name if you like) → **زيد للفريق**. It shows under **كيتسناو يدخلو** (waiting).
-2. In another browser (or a private window), log in with that second email. After tapping the link in the email,
-   this person lands directly on the scan screen of your business. They can't open the dashboard, the card editor,
-   the QR poster or the team page.
+2. In another browser (or a private window), log in with that second email: **كمل بـ Google**, or
+   **توصل برابط فالإيميل** and tap the link in the email. This person lands directly on the scan screen of your business.
+   They can't open the dashboard, the card editor, the QR poster or the team page.
+   (If they create an account with a password instead, the app asks them to tap an email link once: a password alone
+   doesn't prove the email is theirs.)
 3. Back on **الفريق**, tap **حيد** (remove) next to them: they can no longer scan (they land on "create a business").
 
 Good to know:
@@ -427,6 +474,24 @@ read only from these settings and shown only to the logged-in owner, never on th
 2. **صيفط الوصل ديالي** opens WhatsApp with a message that has the business name and the offer.
 3. On the "subscription ended" screen, the owner sees **خلص الاشتراك** too. You then record the payment in `/admin`.
 
+## 4g. Test the simpler login (5 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261216000000_staff_invite_email_proof.sql`
+(open it, copy all, paste in a new query, **Run**), **after** the earlier files. It only replaces one function (staff
+must prove their email to join a team), so it's safe for a site that's already online. Check that **Confirm email** is
+off (section 2, step 3).
+
+1. **Sign up:** log out, open `/signup`. Tap **صاوب الحساب ديالي** with everything empty: each field says what's
+   missing. Fill in name, a new email, a password of 8+ characters twice (tap the eye to see it). You land on the
+   onboarding; once the card is made, the dashboard says hello with your name.
+2. **Login:** log out, then log in with that email and a wrong password: a clear message. Then the right password:
+   you're on the dashboard.
+3. **Forgot password:** on the login page tap **نسيتي كلمة السر؟** → **صيفط ليا الرابط**. Open the email from
+   "Supabase Auth", tap the link, choose a new password: you're in. Log out and log in with the new password.
+4. **Admin + email link:** tap **توصل برابط فالإيميل**, type your admin email, tap the link in the email: you're in
+   `/admin` as before.
+5. **Google** (after section 2a): tap **كمل بـ Google** on the login or sign-up page.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -466,6 +531,7 @@ It creates a throwaway database called `loyalty_checks` and checks that:
 
 - one business can never see or change another business's data
 - staff can't do owner things
+- a team invitation is only used by a login that proves the email (email link, reset link, Google), never by a password alone
 - customers can't add stamps themselves
 - staff can only find and stamp cards of their own business, a repeated request never adds stamps twice,
   a reward needs a full card, and undo only works for 10 minutes
@@ -500,6 +566,7 @@ src/config/theme.ts       ALL colors and fonts (change the look here)
 src/config/pricing.ts     the 2 offers (monthly / yearly) and the free-trial length
 public/brand/             the Yamouri logo, the "Y" icon and the social-sharing image
 src/app/[locale]/         the pages (landing, login, sign-up, onboarding, dashboard, card editor)
+src/app/[locale]/login/   email + password, "forgot password", the small email-link option, ./new-password
 src/components/landing/   the landing page sections and phone mockup
 src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
 src/app/[locale]/dashboard/qr/  the printable QR poster
@@ -518,7 +585,9 @@ src/lib/campaigns/        tells the wallets about a campaign (claimed from the d
 src/app/api/passkit/      the addresses iPhones call to get card updates (Apple's "web service")
 src/app/api/wallet/       Apple .pkpass download, Google Wallet link, card icon
 src/app/api/qr/           the QR code image (PNG or SVG)
-src/app/auth/confirm/     the link inside the login email
+src/app/auth/confirm/     the link inside the login email (when the bilingual email template is used)
+src/app/auth/callback/    where "Continue with Google" comes back
+src/lib/auth/             login helpers: error messages, Google, the email-link page, safe return addresses
 src/components/ui/        basic building blocks (buttons, inputs, cards)
 src/components/card-preview/   the wallet card preview
 src/components/card-designer/  the form pieces (color picker, stamps, logo…)
@@ -559,6 +628,9 @@ src/lib/supabase/         connection to Supabase
 6. **SMTP (emails):** create a free Resend or Brevo account, verify your domain there, and paste its SMTP settings in
    Supabase (**Project Settings → Authentication → SMTP Settings**). Without it Supabase sends only a few login emails
    per hour. Then you can switch on the bilingual login code (section 2, "Later: login code").
+   Also consider switching **Confirm email** back on then: with it off, anyone can create an account with an email
+   that isn't theirs (for example to take a real owner's email before they sign up). The sign-up page already handles
+   it: it then says "check your email", and the link opens the onboarding.
 7. Have a native Darija speaker read `messages/ar.json` (section 6).
 
 Online payment (CMI) is not built: record payments by hand in `/admin`. When you're ready, the place to add it is

@@ -15,6 +15,7 @@ import { getMyMerchantContext, getSessionUser } from "@/lib/data/merchant";
 import { getSiteHost } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { OnboardingWizard } from "./onboarding-wizard";
+import { StaffConfirm } from "./staff-confirm";
 
 export default function OnboardingPage() {
   const t = useTranslations("Onboarding");
@@ -48,10 +49,13 @@ async function OnboardingGate() {
   const user = await getSessionUser();
   if (!user) redirect({ href: "/login", locale });
   if (await getMyMerchantContext()) redirect({ href: "/dashboard", locale });
-  if ((await acceptStaffInvite()) === "joined") redirect({ href: "/dashboard", locale });
+  const invite = await acceptStaffInvite();
+  if (invite === "joined") redirect({ href: "/dashboard", locale });
+  // Invited, but logged in with a password: the email link confirms it's really them.
+  if (invite === "confirm_email") return <StaffConfirm email={user!.email} />;
 
   const t = await getTranslations("Onboarding");
-  // The offer clicked on the home page, kept during the email login (or monthly).
+  // The offer clicked on the home page, kept during the sign-up (or monthly).
   const initialPlan = toPlanId((await cookies()).get(PLAN_COOKIE)?.value);
   return (
     <>
@@ -67,7 +71,10 @@ async function OnboardingGate() {
   );
 }
 
-/** "joined" when the owner of a business had added this person's email. */
+/**
+ * "joined" when the owner of a business had added this person's email,
+ * "confirm_email" when they were added but logged in with a password.
+ */
 async function acceptStaffInvite(): Promise<string | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("accept_staff_invite");
