@@ -1,4 +1,4 @@
-import { Ban, CalendarX, Mail, MessageCircle, RotateCw } from "lucide-react";
+import { Ban, Banknote, CalendarX, Mail, MessageCircle, RotateCw } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -26,6 +26,8 @@ async function BlockedContent() {
   if (access.active) redirect({ href: "/dashboard", locale: await getLocale() });
 
   const support = getSupportContact();
+  // A suspended business is unblocked by you (activate), not by paying.
+  const canPay = access.reason !== "suspended";
   const Icon = access.reason === "suspended" ? Ban : CalendarX;
   const languages = [
     { locale: "ar-MA", lang: "ar", dir: "rtl" },
@@ -79,10 +81,18 @@ async function BlockedContent() {
 
       {/* Online payment (e.g. CMI) is not built yet. When getOnlinePaymentProvider()
           (src/lib/billing/online-payment.ts) returns a provider, add a "Pay online" button here. */}
-      {role === "owner" && (support.whatsappUrl || support.email) && (
+      {role === "owner" && (canPay || support.whatsappUrl || support.email) && (
         <div className="flex flex-wrap justify-center gap-2">
-          {support.whatsappUrl && (
+          {canPay && (
             <Button asChild size="lg">
+              <Link href="/dashboard/pay" data-testid="blocked-pay">
+                <Banknote aria-hidden />
+                {t("pay")}
+              </Link>
+            </Button>
+          )}
+          {support.whatsappUrl && (
+            <Button asChild size="lg" variant={canPay ? "outline" : "default"}>
               <a href={support.whatsappUrl} target="_blank" rel="noreferrer" data-testid="support-whatsapp">
                 <MessageCircle aria-hidden />
                 {t("whatsapp")}

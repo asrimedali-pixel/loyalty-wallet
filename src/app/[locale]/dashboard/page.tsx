@@ -72,8 +72,10 @@ async function DashboardContent() {
               </Link>
             </Button>
           )}
-          <span
-            className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground"
+          {/* The trial / subscription badge opens the "pay my subscription" page. */}
+          <Link
+            href="/dashboard/pay"
+            className="group inline-flex items-center gap-2 rounded-full border border-gold/25 bg-secondary py-1.5 ps-3 pe-1.5 text-sm font-medium text-secondary-foreground transition hover:border-gold/60"
             data-testid="plan-badge"
           >
             <CalendarCheck className="size-4" aria-hidden />
@@ -82,7 +84,10 @@ async function DashboardContent() {
               ·
             </span>
             {tPlans(`${merchant.plan}.name`)}
-          </span>
+            <span className="rounded-full bg-gold-gradient px-2.5 py-0.5 text-xs font-bold text-primary-foreground transition group-hover:brightness-110">
+              {t("payNow")}
+            </span>
+          </Link>
         </div>
       </section>
 
@@ -93,7 +98,12 @@ async function DashboardContent() {
           data-testid="ending-soon"
         >
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          {t("endingSoon", { days: access.daysLeft, date: until })}
+          <span className="flex-1">
+            {t("endingSoon", { days: access.daysLeft, date: until })}{" "}
+            <Link href="/dashboard/pay" className="font-semibold underline underline-offset-4">
+              {t("payNow")}
+            </Link>
+          </span>
         </p>
       )}
 

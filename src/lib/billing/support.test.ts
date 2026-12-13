@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { supportContact } from "./support";
+import { supportContact, whatsappWithMessage } from "./support";
 
 describe("supportContact", () => {
   it("builds a WhatsApp link from a Moroccan number", () => {
@@ -18,5 +18,13 @@ describe("supportContact", () => {
       phone: null,
       email: null,
     });
+  });
+});
+
+describe("whatsappWithMessage", () => {
+  it("adds the message, encoded", () => {
+    expect(whatsappWithMessage("https://wa.me/212612345678", "Reçu: Café & Co (Annuel)")).toBe(
+      "https://wa.me/212612345678?text=Re%C3%A7u%3A%20Caf%C3%A9%20%26%20Co%20(Annuel)",
+    );
   });
 });

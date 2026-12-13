@@ -417,6 +417,16 @@ the old plan names with **monthly** and **yearly** (every existing business beco
    **900** and the new date is 12 months later. Choose **بالشهر** to switch: 150 and 1 month. Save: the badge becomes **خدام**.
 5. When the 7 days are over (or set `paid_until` in the past, section 4e), the dashboard is blocked until you record a payment.
 
+**Pay my subscription (bank transfer).** In `.env.local` (and Vercel) fill in `PAYMENT_HOLDER`, `PAYMENT_BANK`,
+`PAYMENT_RIB`, `PAYMENT_IBAN`, `PAYMENT_SWIFT` and `SUPPORT_WHATSAPP`, then restart `npm run dev`. The bank details are
+read only from these settings and shown only to the logged-in owner, never on the home page.
+
+1. On the dashboard, tap the trial badge (**خلص**): the page **خلص الاشتراك** shows the offer and its price, the 3 steps
+   (transfer, send the receipt on WhatsApp, activated within 24h) and the bank details with **نسخ** (copy) buttons for
+   the RIB and IBAN.
+2. **صيفط الوصل ديالي** opens WhatsApp with a message that has the business name and the offer.
+3. On the "subscription ended" screen, the owner sees **خلص الاشتراك** too. You then record the payment in `/admin`.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -499,6 +509,7 @@ src/app/[locale]/dashboard/campaigns/  offers (now or planned), birthday and slo
 src/app/[locale]/dashboard/stats/  the dashboard numbers, the visits chart, the "extra revenue" card
 src/app/[locale]/dashboard/customers/  the customer list with search
 src/app/[locale]/dashboard/blocked/  the "subscription ended / suspended" screen (Darija + French)
+src/app/[locale]/dashboard/pay/  "pay my subscription": offer, bank details (PAYMENT_* settings), send the receipt
 src/app/[locale]/admin/   the super admin panel: businesses, suspend/activate, record a payment
 src/lib/billing/          who may use the dashboard (paid-until), support contact, where online payment (CMI) will plug in
 src/lib/stats/            small calculations for the dashboard (returning rate, extra revenue, chart)
@@ -537,7 +548,8 @@ src/lib/supabase/         connection to Supabase
 2. **Domain name:** buy it (e.g. `yamouri.ma`, from a `.ma` registrar, or any domain from Vercel).
 3. **Vercel:** deploy (section 4b), then **switch to the Pro plan** before you take money (Hobby is for personal use).
    In **Settings → Domains** add your domain and follow the DNS steps Vercel shows. In **Settings → Environment
-   Variables** set `NEXT_PUBLIC_SITE_URL=https://your-domain`, `SUPPORT_WHATSAPP` and `SUPPORT_EMAIL`, then **Redeploy**.
+   Variables** set `NEXT_PUBLIC_SITE_URL=https://your-domain`, `SUPPORT_WHATSAPP`, `SUPPORT_EMAIL` and your bank account
+   (`PAYMENT_HOLDER`, `PAYMENT_BANK`, `PAYMENT_RIB`, `PAYMENT_IBAN`, `PAYMENT_SWIFT`), then **Redeploy**.
    In Supabase, **Authentication → URL Configuration**: Site URL = `https://your-domain`, add `https://your-domain/**`.
    Run `select private.start_campaign_scheduler('https://your-domain');` again with the final address.
 4. **Apple Developer** ($99/year): Pass Type ID + certificate (section 9). Do this **after** choosing the final domain:

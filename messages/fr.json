@@ -359,7 +359,8 @@
     "atCounter": "Au comptoir",
     "talkToCustomers": "Parlez à vos clients",
     "adminPanel": "Panneau admin",
-    "endingSoon": "Votre abonnement se termine le {date} ({days, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}). Contactez-nous pour le renouveler sans interruption."
+    "endingSoon": "Votre abonnement se termine le {date} ({days, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}). Contactez-nous pour le renouveler sans interruption.",
+    "payNow": "Payer"
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -748,7 +749,35 @@
     "ownerNext": "Contactez-nous pour renouveler : dès que le paiement est enregistré, tout refonctionne immédiatement.",
     "staffNext": "Demandez au propriétaire de nous contacter pour renouveler.",
     "whatsapp": "Nous écrire sur WhatsApp",
-    "tryAgain": "Vérifier à nouveau"
+    "tryAgain": "Vérifier à nouveau",
+    "pay": "Payer mon abonnement"
+  },
+  "Pay": {
+    "title": "Payer mon abonnement",
+    "subtitle": "Paiement par virement bancaire. Dès réception du reçu, nous activons votre compte.",
+    "endedOn": "Abonnement terminé le {date}",
+    "yourPlan": "Votre offre",
+    "toPay": "Montant à virer : {amount}",
+    "changePlan": "Envie de changer d'offre ? Dites-le-nous dans le message du reçu.",
+    "stepsTitle": "Comment payer",
+    "steps": {
+      "transfer": "Faites un virement de {amount} sur le compte ci-dessous, avec le nom de votre commerce dans le motif.",
+      "receipt": "Envoyez-nous le reçu du virement sur WhatsApp.",
+      "activated": "Votre compte est activé sous 24 h."
+    },
+    "bankTitle": "Coordonnées bancaires",
+    "holder": "Titulaire",
+    "bank": "Banque",
+    "rib": "RIB",
+    "iban": "IBAN",
+    "swift": "SWIFT / BIC",
+    "copy": "Copier",
+    "copied": "Copié",
+    "noBank": "Les coordonnées bancaires ne sont pas encore disponibles. Écrivez-nous sur WhatsApp pour savoir comment payer.",
+    "sendReceipt": "Envoyer mon reçu",
+    "sendReceiptEmail": "Envoyer mon reçu par e-mail",
+    "whatsappMessage": "Bonjour, voici le reçu de virement pour {business} (offre : {plan}, {amount}).",
+    "ownerOnly": "Seul le propriétaire du commerce peut payer l'abonnement."
   },
   "Admin": {
     "title": "Panneau admin",
