@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LoginLinkForwarder } from "@/components/layout/login-link-forwarder";
 import { Toaster } from "@/components/ui/sonner";
+import { pricing } from "@/config/pricing";
 import { colors, themeCss } from "@/config/theme";
 import { routing, textDirection } from "@/i18n/routing";
 import { getSiteUrl } from "@/lib/env";
@@ -30,23 +31,24 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await rootLocale();
   const t = await getTranslations("Metadata");
   const ogLocale = locale === "fr-MA" ? "fr_MA" : "ar_MA";
+  const description = t("description", { days: pricing.trialDays });
   return {
     metadataBase: siteUrlOrUndefined(),
     title: { default: t("title"), template: `%s · ${t("siteName")}` },
-    description: t("description"),
+    description,
     applicationName: t("siteName"),
     openGraph: {
       type: "website",
       siteName: t("siteName"),
       title: t("title"),
-      description: t("description"),
+      description,
       locale: ogLocale,
       images: [{ url: "/brand/og-image.png", width: 1200, height: 630, alt: t("siteName") }],
     },
     twitter: {
       card: "summary_large_image",
       title: t("title"),
-      description: t("description"),
+      description,
       images: ["/brand/og-image.png"],
     },
   };

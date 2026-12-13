@@ -1,5 +1,6 @@
 import { Sparkles, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -7,8 +8,9 @@ import { BackgroundShapes } from "@/components/brand/background-shapes";
 import { DesignerSkeleton } from "@/components/card-designer/designer-skeleton";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { SiteHeader } from "@/components/layout/site-header";
-import { pricing } from "@/config/pricing";
+import { pricing, toPlanId } from "@/config/pricing";
 import { redirect } from "@/i18n/navigation";
+import { PLAN_COOKIE } from "@/lib/billing/plan-cookie";
 import { getMyMerchantContext, getSessionUser } from "@/lib/data/merchant";
 import { getSiteHost } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +51,8 @@ async function OnboardingGate() {
   if ((await acceptStaffInvite()) === "joined") redirect({ href: "/dashboard", locale });
 
   const t = await getTranslations("Onboarding");
+  // The offer clicked on the home page, kept during the email login (or monthly).
+  const initialPlan = toPlanId((await cookies()).get(PLAN_COOKIE)?.value);
   return (
     <>
       <p
@@ -58,7 +62,7 @@ async function OnboardingGate() {
         <UsersRound className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{t("staffHint", { email: user!.email })}</span>
       </p>
-      <OnboardingWizard siteHost={getSiteHost()} />
+      <OnboardingWizard siteHost={getSiteHost()} initialPlan={initialPlan} />
     </>
   );
 }

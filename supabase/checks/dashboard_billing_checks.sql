@@ -39,7 +39,7 @@ select pg_temp.as_user('56000000-0000-0000-0000-000000000002') \gset
 select public.accept_staff_invite() \gset
 select pg_temp.as_user('56000000-0000-0000-0000-000000000003') \gset
 select set_config('t.x', public.create_merchant('Autre Stats', 'autre-stats', 'other', '#111111', null,
-                                                'Carte', 5, 'Cadeau')::text, false) \gset
+                                                'Carte', 5, 'Cadeau', 'fr', 'yearly')::text, false) \gset
 reset role;
 
 -- Customers: Amina (3 visits), Badr (1 visit, 1 reward), Chama (none); Driss at the other business (2 visits).
@@ -196,12 +196,12 @@ do $$ declare uid text; begin
     end;
     begin
       perform public.admin_record_payment(current_setting('t.m')::uuid, 100, pg_temp.today(), pg_temp.today() + 365,
-                                          'cash', 'pro', gen_random_uuid());
+                                          'cash', 'yearly', gen_random_uuid());
       raise exception 'FAIL  % recorded a payment', uid;
     exception when insufficient_privilege then null;
     end;
   end loop;
-  assert (select paid_until from public.merchants where id = current_setting('t.m')::uuid) = current_date + 14;
+  assert (select paid_until from public.merchants where id = current_setting('t.m')::uuid) = current_date + 7;
   raise notice 'PASS  owners and staff cannot use the admin functions';
 end $$;
 
@@ -221,12 +221,15 @@ set role authenticated;
 select pg_temp.as_user('56000000-0000-0000-0000-000000000004') \gset
 do $$ declare r record; begin
   select * into r from public.admin_merchants() where slug = 'hammam-nour';
-  assert r.owner_email = 'owner56@test' and r.customers = 3 and r.plan = 'trial' and r.status = 'active', format('%s', r);
-  assert r.is_active and r.paid_until = current_date + 14 and r.visits_30d = 3 and r.last_payment_on is null;
+  assert r.owner_email = 'owner56@test' and r.customers = 3 and r.plan = 'monthly' and r.status = 'active', format('%s', r);
+  assert r.is_active and r.in_trial and r.paid_until = current_date + 7 and r.visits_30d = 3
+     and r.last_payment_on is null, format('%s', r);
+  select * into r from public.admin_merchants('autre-stats');
+  assert r.plan = 'yearly' and r.in_trial and r.paid_until = current_date + 7, 'offer chosen at onboarding';
   assert (select count(*) from public.admin_merchants('owner56')) = 1, 'search by owner email';
   assert (select count(*) from public.admin_merchants('autre-stats')) = 1, 'search by address';
   assert (select count(*) from public.admin_merchants() where slug in ('hammam-nour', 'autre-stats')) = 2;
-  raise notice 'PASS  admin lists every business with owner, plan, status, paid-until and customers';
+  raise notice 'PASS  admin lists every business with owner, chosen offer, trial, status, paid-until and customers';
 end $$;
 
 do $$ begin
@@ -278,14 +281,15 @@ do $$ declare r record; p record; before timestamptz; begin
   assert r.result = 'recorded' and r.paid_until = pg_temp.today() + 45 and r.slug = 'hammam-nour', format('%s', r);
   select * into p from public.payments where id = r.payment_id;
   assert p.amount_mad = 199 and p.method = 'bank_transfer' and p.paid_on = pg_temp.today()
-     and p.reference = 'VIR-123' and p.note is null and p.plan = 'starter'
+     and p.reference = 'VIR-123' and p.note is null and p.plan = 'monthly'
      and p.recorded_by = '56000000-0000-0000-0000-000000000004', format('%s', p);
-  assert p.period_start = current_date + 15 and p.period_end = pg_temp.today() + 45, 'period continues the old one';
+  assert p.period_start = current_date + 8 and p.period_end = pg_temp.today() + 45, 'period continues the old one';
   assert (select paid_until from public.merchants where id = current_setting('t.m')::uuid) = pg_temp.today() + 45;
-  assert (select plan from public.merchants where id = current_setting('t.m')::uuid) = 'starter', 'trial -> starter';
+  assert (select plan from public.merchants where id = current_setting('t.m')::uuid) = 'monthly', 'keeps its offer';
+  assert not (select in_trial from public.admin_merchants('hammam-nour')), 'a paying business leaves the trial';
   assert (select updated_at from public.merchants where id = current_setting('t.m')::uuid) = before,
     'billing changes do not re-send the wallet cards';
-  raise notice 'PASS  admin records a payment: new paid-until date, plan leaves the trial, history kept';
+  raise notice 'PASS  admin records a payment: new paid-until date, the business leaves its trial, history kept';
 end $$;
 
 do $$ declare r record; begin
@@ -298,12 +302,12 @@ do $$ declare r record; begin
 end $$;
 
 do $$ declare r record; begin
-  select * into r from public.admin_record_payment(current_setting('t.m')::uuid, 349, pg_temp.today(),
-                                                   pg_temp.today() + 400, 'cash', 'pro', gen_random_uuid());
+  select * into r from public.admin_record_payment(current_setting('t.m')::uuid, 900, pg_temp.today(),
+                                                   pg_temp.today() + 400, 'cash', 'yearly', gen_random_uuid());
   assert r.result = 'recorded';
-  assert (select plan from public.merchants where id = current_setting('t.m')::uuid) = 'pro';
+  assert (select plan from public.merchants where id = current_setting('t.m')::uuid) = 'yearly';
   select * into r from public.admin_merchants('hammam-nour');
-  assert r.last_payment_amount = 349 and r.last_payment_on = pg_temp.today() and r.plan = 'pro', format('%s', r);
+  assert r.last_payment_amount = 900 and r.last_payment_on = pg_temp.today() and r.plan = 'yearly', format('%s', r);
   select * into r from public.admin_record_payment(gen_random_uuid(), 1, pg_temp.today(), pg_temp.today() + 1,
                                                    'cash', null, gen_random_uuid());
   assert r.result = 'not_found';
@@ -317,8 +321,7 @@ do $$ declare bad record; n integer := 0; begin
       (100, pg_temp.today(), pg_temp.today() - 1, 'cash', null),
       (100, pg_temp.today() + 10, pg_temp.today() + 40, 'cash', null),
       (100, pg_temp.today(), pg_temp.today() + 5000, 'cash', null),
-      (100, pg_temp.today(), pg_temp.today() + 30, 'online', null),
-      (100, pg_temp.today(), pg_temp.today() + 30, 'cash', 'trial')
+      (100, pg_temp.today(), pg_temp.today() + 30, 'online', null)
     ) as t(amount, paid_on, paid_until, method, plan)
   loop
     begin
@@ -328,8 +331,14 @@ do $$ declare bad record; n integer := 0; begin
     exception when sqlstate '22023' then n := n + 1;
     end;
   end loop;
-  assert n = 6;
-  raise notice 'PASS  wrong amounts, dates, "online" and "trial" are refused';
+  assert n = 5;
+  begin
+    perform public.admin_record_payment(current_setting('t.m')::uuid, 100, pg_temp.today(), pg_temp.today() + 30,
+                                        'cash', 'trial', gen_random_uuid());
+    raise exception 'FAIL  accepted the old "trial" plan';
+  exception when invalid_text_representation then null;
+  end;
+  raise notice 'PASS  wrong amounts, dates, "online" and old plan names are refused';
 end $$;
 
 -- Expired: paid-until in the past blocks the business; a payment unblocks it.
@@ -339,7 +348,7 @@ set role authenticated;
 do $$ declare r record; begin
   assert not (select is_active from public.admin_merchants('autre-stats'));
   select * into r from public.admin_record_payment(current_setting('t.x')::uuid, 150, pg_temp.today(),
-                                                   pg_temp.today() + 30, 'cash', 'starter', gen_random_uuid());
+                                                   pg_temp.today() + 30, 'cash', 'monthly', gen_random_uuid());
   select * into r from public.payments where id = r.payment_id;
   assert r.period_start = pg_temp.today(), 'a late payment starts on the payment day';
   assert (select is_active from public.admin_merchants('autre-stats'));

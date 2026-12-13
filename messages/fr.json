@@ -14,7 +14,7 @@
   "Metadata": {
     "title": "Yamouri : la carte de fidélité qui fait revenir vos clients",
     "siteName": "Yamouri",
-    "description": "Carte de fidélité digitale dans Apple Wallet et Google Wallet pour cafés, restaurants, salons et boutiques au Maroc. Tampons, cadeaux et offres sur l'écran verrouillé. 14 jours gratuits."
+    "description": "Carte de fidélité digitale dans Apple Wallet et Google Wallet pour cafés, restaurants, salons et boutiques au Maroc. Tampons, cadeaux et offres sur l'écran verrouillé. {days} jours gratuits."
   },
   "Landing": {
     "nav": {
@@ -127,36 +127,18 @@
     },
     "pricing": {
       "eyebrow": "Tarifs",
-      "title": "Des prix clairs, sans surprise",
-      "subtitle": "{days} jours gratuits pour tout essayer. Ensuite, choisissez la formule qui vous va.",
-      "price": "{amount} DH",
-      "perMonth": "par mois",
-      "popular": "Le plus choisi",
+      "title": "Deux offres, sans surprise",
+      "subtitle": "{days} jours gratuits pour tout essayer. Ensuite, payez au mois ou à l'année.",
       "cta": "Commencer {days} jours gratuits",
-      "trialNote": "Sans carte bancaire · Sans engagement",
-      "plans": {
-        "starter": {
-          "name": "Starter",
-          "tagline": "Pour bien démarrer",
-          "features": {
-            "f1": "Une carte fidélité à vos couleurs et votre logo",
-            "f2": "Clients illimités",
-            "f3": "Apple Wallet et Google Wallet",
-            "f4": "Scan au téléphone + affiche QR à imprimer",
-            "f5": "Offres sur l'écran verrouillé"
-          }
-        },
-        "pro": {
-          "name": "Pro",
-          "tagline": "Pour accélérer",
-          "features": {
-            "f1": "Tout ce qu'il y a dans Starter",
-            "f2": "Messages anniversaire et jours creux automatiques",
-            "f3": "Statistiques et revenu en plus",
-            "f4": "Équipe : vos employés scannent depuis leur téléphone",
-            "f5": "Support prioritaire sur WhatsApp"
-          }
-        }
+      "included": "Tout est inclus dans les deux offres :",
+      "trialNote": "Sans carte bancaire · Sans engagement · Paiement en espèces ou par virement",
+      "features": {
+        "f1": "Une carte fidélité à vos couleurs et votre logo",
+        "f2": "Clients illimités dans Apple Wallet et Google Wallet",
+        "f3": "Scan au téléphone + affiche QR à imprimer",
+        "f4": "Offres sur l'écran verrouillé, anniversaires et jours creux",
+        "f5": "Statistiques et revenu en plus",
+        "f6": "Équipe + support WhatsApp"
       }
     },
     "faq": {
@@ -172,7 +154,7 @@
       },
       "q3": {
         "q": "Que se passe-t-il après les {days} jours gratuits ?",
-        "a": "Nous vous contactons pour choisir Starter ou Pro. Aucune carte bancaire n'est demandée au départ, et les cartes de vos clients continuent de fonctionner."
+        "a": "Vous réglez l'offre choisie (mensuelle ou annuelle) en espèces ou par virement. En attendant, votre tableau de bord est en pause, mais les cartes de vos clients continuent de fonctionner. Aucune carte bancaire n'est demandée."
       },
       "q4": {
         "q": "Puis-je personnaliser la carte ?",
@@ -206,6 +188,23 @@
       "rights": "Tous droits réservés",
       "made": "Fait au Maroc"
     }
+  },
+  "Plans": {
+    "monthly": {
+      "name": "Mensuel",
+      "tagline": "Sans engagement, arrêtez quand vous voulez"
+    },
+    "yearly": {
+      "name": "Annuel",
+      "tagline": "Le meilleur prix, réglé une fois par an"
+    },
+    "price": "{amount} DH",
+    "perMonth": "par mois",
+    "perYear": "par an",
+    "discount": "-{percent} %",
+    "was": "au lieu de",
+    "equivalent": "= {amount} DH par mois",
+    "best": "Meilleure offre"
   },
   "Auth": {
     "title": "Bienvenue",
@@ -241,6 +240,7 @@
     },
     "signupTitle": "Commencez vos {days} jours gratuits",
     "signupSubtitle": "Entrez votre e-mail : nous vous envoyons un lien de connexion. Sans mot de passe, sans carte bancaire.",
+    "chosenPlan": "Offre choisie : {plan} · {days} jours gratuits d'abord",
     "signupSteps": {
       "email": "E-mail",
       "card": "Votre carte",
@@ -308,7 +308,8 @@
     "steps": {
       "business": "Commerce",
       "look": "Apparence",
-      "reward": "Cadeau"
+      "reward": "Cadeau",
+      "plan": "Offre"
     },
     "next": "Continuer",
     "create": "Créer ma carte",
@@ -321,7 +322,12 @@
       "generic": "Une erreur est survenue. Réessayez dans un instant."
     },
     "staffHint": "Vous travaillez dans un commerce ? Demandez au propriétaire d'ajouter {email} dans « Équipe », puis rouvrez cette page.",
-    "trialStarted": "Essai gratuit lancé : {days} jours pour tout essayer"
+    "trialStarted": "Essai gratuit lancé : {days} jours pour tout essayer",
+    "plan": {
+      "title": "Choisissez votre offre",
+      "subtitle": "{days} jours gratuits d'abord, sans carte bancaire. Ensuite, paiement en espèces ou par virement.",
+      "later": "Vous pourrez changer d'offre plus tard : il suffit de nous le dire."
+    }
   },
   "Dashboard": {
     "hello": "Bonjour",
@@ -762,8 +768,6 @@
     "empty": "Aucun commerce inscrit pour l'instant.",
     "badges": {
       "trial": "Essai",
-      "starter": "Starter",
-      "pro": "Pro",
       "active": "Actif",
       "expired": "Expiré",
       "suspended": "Suspendu"
@@ -795,9 +799,10 @@
     },
     "plan": "Formule",
     "plans": {
-      "starter": "Starter",
-      "pro": "Pro"
+      "monthly": "Mensuel",
+      "yearly": "Annuel"
     },
+    "planBadge": "{plan} · {price} DH",
     "reference": "Référence",
     "referencePlaceholder": "N° de virement ou de reçu",
     "note": "Note",

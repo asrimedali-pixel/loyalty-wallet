@@ -22,11 +22,12 @@ import {
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { PlanPrice } from "@/components/billing/plan-price";
 import { Button } from "@/components/ui/button";
-import { pricing } from "@/config/pricing";
+import { discountPercent, pricing } from "@/config/pricing";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { PhoneMockup } from "./phone-mockup";
@@ -269,57 +270,54 @@ export async function WhoItsFor() {
 
 export async function Pricing() {
   const t = await getTranslations("Landing.pricing");
-  const format = await getFormatter();
-  const features = ["f1", "f2", "f3", "f4", "f5"] as const;
+  const tPlans = await getTranslations("Plans");
+  const features = ["f1", "f2", "f3", "f4", "f5", "f6"] as const;
 
   return (
     <Section id="pricing">
       <SectionHeading eyebrow={t("eyebrow")} title={t("title")} subtitle={t("subtitle", { days })} />
-      <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2 md:items-center">
-        {pricing.plans.map((plan) => (
-          <div
-            key={plan.id}
-            className={cn(
-              "reveal rounded-[2rem]",
-              plan.highlighted ? "bg-gold-gradient p-px shadow-gold md:scale-[1.03]" : "border",
-            )}
-            data-testid={`plan-${plan.id}`}
-          >
-            <div className="relative flex h-full flex-col rounded-[calc(2rem-1px)] bg-card p-8">
-              {plan.highlighted && (
-                <span className="absolute -top-3.5 start-1/2 -translate-x-1/2 rounded-full bg-gold-gradient px-4 py-1 text-xs font-bold text-primary-foreground shadow-gold rtl:translate-x-1/2">
-                  {t("popular")}
-                </span>
-              )}
-              <h3 className="font-heading text-2xl font-bold">
-                <bdi>{t(`plans.${plan.id}.name`)}</bdi>
-              </h3>
-              <p className="mt-1 text-muted-foreground">{t(`plans.${plan.id}.tagline`)}</p>
-              <p className="mt-6 flex items-baseline gap-2">
-                <span
-                  className={cn("font-heading text-5xl font-bold", plan.highlighted && "text-gold-gradient")}
-                  data-testid={`price-${plan.id}`}
-                >
-                  {t("price", { amount: format.number(plan.monthlyPrice) })}
-                </span>
-                <span className="text-muted-foreground">{t("perMonth")}</span>
-              </p>
-              <ul className="my-8 space-y-3">
-                {features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-3">
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden />
-                    </span>
-                    <span>{t(`plans.${plan.id}.features.${feature}`)}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button asChild size="lg" variant={plan.highlighted ? "default" : "outline"} className="mt-auto w-full">
-                <Link href="/signup">{t("cta", { days })}</Link>
-              </Button>
+      <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+        {pricing.order.map((id) => {
+          const best = discountPercent(pricing.plans[id]) !== null;
+          return (
+            <div
+              key={id}
+              className={cn("reveal rounded-[2rem]", best ? "bg-gold-gradient p-px shadow-gold" : "border")}
+              data-testid={`plan-${id}`}
+            >
+              <div className="relative flex h-full flex-col rounded-[calc(2rem-1px)] bg-card p-8">
+                {best && (
+                  <span className="absolute -top-3.5 start-1/2 -translate-x-1/2 rounded-full bg-gold-gradient px-4 py-1 text-xs font-bold text-primary-foreground shadow-gold rtl:translate-x-1/2">
+                    {tPlans("best")}
+                  </span>
+                )}
+                <h3 className="font-heading text-2xl font-bold">{tPlans(`${id}.name`)}</h3>
+                <p className="mt-1 text-muted-foreground">{tPlans(`${id}.tagline`)}</p>
+                <div className="mt-6 mb-8">
+                  <PlanPrice id={id} gold={best} />
+                </div>
+                <Button asChild size="lg" variant={best ? "default" : "outline"} className="mt-auto w-full">
+                  <Link href={`/signup?plan=${id}`} data-testid={`plan-cta-${id}`}>
+                    {t("cta", { days })}
+                  </Link>
+                </Button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
+      </div>
+      <div className="reveal mx-auto mt-8 max-w-4xl rounded-[2rem] border bg-card/60 p-6 sm:p-8">
+        <p className="mb-5 font-semibold">{t("included")}</p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {features.map((feature) => (
+            <li key={feature} className="flex items-start gap-3">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
+                <Check className="size-3.5" strokeWidth={3} aria-hidden />
+              </span>
+              <span>{t(`features.${feature}`)}</span>
+            </li>
+          ))}
+        </ul>
       </div>
       <p className="mt-8 text-center text-sm text-muted-foreground">{t("trialNote")}</p>
     </Section>

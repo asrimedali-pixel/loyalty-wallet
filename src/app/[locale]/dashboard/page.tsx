@@ -18,7 +18,7 @@ import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview
 import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
-import { getCustomerCount, isPlatformAdmin } from "@/lib/data/merchant";
+import { getCustomerCount, hasPaid, isPlatformAdmin } from "@/lib/data/merchant";
 import { getSiteUrl, publicPageUrl } from "@/lib/env";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
 import { getWalletSettings } from "@/lib/wallet/settings";
@@ -36,6 +36,7 @@ export default function DashboardPage() {
 async function DashboardContent() {
   const { role, merchant, program, access } = await requireMerchant();
   const t = await getTranslations("Dashboard");
+  const tPlans = await getTranslations("Plans");
   const format = await getFormatter();
 
   // Staff only scan cards: their home is the scan screen.
@@ -47,7 +48,11 @@ async function DashboardContent() {
     year: "numeric",
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
-  const [customers, admin] = await Promise.all([getCustomerCount(merchant.id), isPlatformAdmin()]);
+  const [customers, admin, paid] = await Promise.all([
+    getCustomerCount(merchant.id),
+    isPlatformAdmin(),
+    hasPaid(merchant.id),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -67,9 +72,16 @@ async function DashboardContent() {
               </Link>
             </Button>
           )}
-          <span className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+          <span
+            className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground"
+            data-testid="plan-badge"
+          >
             <CalendarCheck className="size-4" aria-hidden />
-            {merchant.plan === "trial" ? t("trialUntil", { date: until }) : t("paidUntil", { date: until })}
+            {paid ? t("paidUntil", { date: until }) : t("trialUntil", { date: until })}
+            <span className="text-secondary-foreground/60" aria-hidden>
+              ·
+            </span>
+            {tPlans(`${merchant.plan}.name`)}
           </span>
         </div>
       </section>

@@ -8,8 +8,9 @@ import { toast } from "sonner";
 import { FormField } from "@/components/card-designer/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { pricing, type PlanId } from "@/config/pricing";
 import { newRequestId } from "@/lib/request-id";
-import { adminPaymentSchema, MANUAL_METHODS, PAID_PLANS, suggestPaidUntil } from "@/lib/validation/billing";
+import { adminPaymentSchema, MANUAL_METHODS, PLANS, suggestPaidUntil } from "@/lib/validation/billing";
 import { toFieldErrors, type FieldErrors } from "@/lib/validation/merchant";
 import { selectClass } from "../dashboard/campaigns/message-field";
 import { recordPayment, setMerchantStatus } from "./actions";
@@ -18,7 +19,8 @@ type Props = {
   merchantId: string;
   name: string;
   status: "active" | "suspended";
-  plan: "trial" | "starter" | "pro";
+  /** The offer the business chose: its price is the amount already filled in. */
+  plan: PlanId;
   paidUntil: string;
   today: string;
 };
@@ -68,12 +70,16 @@ export function MerchantActions(props: Props) {
 function PaymentForm({ merchantId, plan, paidUntil, today, onDone }: Props & { onDone: () => void }) {
   const t = useTranslations("Admin");
   const [requestId] = useState(() => newRequestId());
+  /** The amount and new paid-until date an offer suggests (from src/config/pricing.ts). */
+  const offer = (id: PlanId) => ({
+    plan: id,
+    amount: String(pricing.plans[id].price),
+    paidUntil: suggestPaidUntil(paidUntil, today, pricing.plans[id].months),
+  });
   const [values, setValues] = useState({
-    amount: "",
+    ...offer(plan),
     paidOn: today,
-    paidUntil: suggestPaidUntil(paidUntil, today, 1),
     method: "cash" as (typeof MANUAL_METHODS)[number],
-    plan: (plan === "trial" ? "starter" : plan) as (typeof PAID_PLANS)[number],
     reference: "",
     note: "",
   });
@@ -120,7 +126,7 @@ function PaymentForm({ merchantId, plan, paidUntil, today, onDone }: Props & { o
           id={id("amount")}
           inputMode="decimal"
           dir="ltr"
-          placeholder="199"
+          placeholder={String(pricing.plans[values.plan].price)}
           autoComplete="off"
           value={values.amount}
           aria-invalid={Boolean(errors.amount)}
@@ -182,9 +188,14 @@ function PaymentForm({ merchantId, plan, paidUntil, today, onDone }: Props & { o
             id={id("plan")}
             className={selectClass}
             value={values.plan}
-            onChange={(event) => set("plan", event.target.value as (typeof PAID_PLANS)[number])}
+            onChange={(event) => {
+              // Another offer: its price and its period (1 or 12 months) are filled in.
+              setValues((current) => ({ ...current, ...offer(event.target.value as PlanId) }));
+              setErrors((current) => ({ ...current, plan: undefined, amount: undefined, paidUntil: undefined }));
+            }}
+            data-testid="payment-plan"
           >
-            {PAID_PLANS.map((code) => (
+            {PLANS.map((code) => (
               <option key={code} value={code}>
                 {t(`plans.${code}`)}
               </option>

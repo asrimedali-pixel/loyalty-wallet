@@ -69,19 +69,20 @@ export default async function LandingPage() {
 async function StructuredData() {
   const t = await getTranslations("Landing");
   const tMeta = await getTranslations("Metadata");
+  const tPlans = await getTranslations("Plans");
   const days = pricing.trialDays;
   const data = [
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       name: tMeta("siteName"),
-      description: tMeta("description"),
+      description: tMeta("description", { days }),
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, iOS, Android",
-      offers: pricing.plans.map((plan) => ({
+      offers: pricing.order.map((id) => ({
         "@type": "Offer",
-        name: t(`pricing.plans.${plan.id}.name`),
-        price: plan.monthlyPrice,
+        name: tPlans(`${id}.name`),
+        price: pricing.plans[id].price,
         priceCurrency: "MAD",
       })),
     },

@@ -63,7 +63,11 @@ Design update (luxury look + landing page):
   pricing, FAQ and a WhatsApp button (uses `SUPPORT_WHATSAPP`)
 - a **sign-up page** at `/signup` (landing button → sign-up → onboarding)
 - **all colors and fonts in one file**: `src/config/theme.ts`
-- **prices in one file**: `src/config/pricing.ts` (placeholders 199 DH and 349 DH per month)
+- **prices and trial in one file**: `src/config/pricing.ts`: **monthly 150 DH**, **yearly 900 DH** (shown as -50%,
+  1 800 DH crossed out, = 75 DH per month), **7-day free trial**
+- the owner **chooses monthly or yearly** in the onboarding (monthly by default; the offer clicked on the landing page
+  is pre-selected). The admin panel shows each business's offer and price, and fills in that price when you record a
+  payment. Payment stays manual (cash or bank transfer)
 - the logo lives in `public/brand/` (full logo + square "Y" icon); the "Y" icon is the favicon, the app icon and the
   wallet-card logo when a business has no logo of its own
 
@@ -159,7 +163,7 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 ## 4. Test Phase 1 by hand (5 minutes)
 
 1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
-2. Click the gold **start free** button (14 days). You land on the sign-up page. Type your email: the page says "check your email".
+2. Click the gold **start free** button (7 days). You land on the sign-up page. Type your email: the page says "check your email".
    Open the email from "Supabase Auth" and tap the link. You land on **"Create your card"**.
 3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
    fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
@@ -168,7 +172,7 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 5. **Step 3:** choose the number of stamps (2–20) and type the reward. Click **صاوب البطاقة**.
 6. You arrive on the **dashboard**. You should see:
    - your business name
-   - "free trial until …" (14 days from today)
+   - "free trial until …" (7 days from today) and the offer you chose
    - your card
    - your customer link
 7. Click **Edit card**, change something, then save. The dashboard shows the change.
@@ -397,6 +401,22 @@ Good to know:
 - Staff of a blocked business see the same message, asking them to tell the owner.
 - No Supabase secret key is needed, and nothing else to set up.
 
+## 4f. Test the offers and the 7-day trial (5 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261215000000_plans_monthly_yearly.sql`
+(open it, copy all, paste in a new query, **Run**), **after** the Phase 5-6 one and **before** you put the new website
+online. It makes the free trial 7 days for **new** businesses (existing ones keep their paid-until date) and replaces
+the old plan names with **monthly** and **yearly** (every existing business becomes monthly).
+
+1. On the home page, in **الأثمنة** (prices): **150 DH** per month, and yearly **900 DH** with **-50%**,
+   1 800 DH crossed out and "= 75 DH" per month. Every button says **7** days free.
+2. Click the yearly button: the sign-up page shows the chosen offer. Sign up with a new email.
+3. The onboarding has a 4th step, **العرض** (offer), with yearly already selected. Create the card.
+   The dashboard shows "free trial until …" (7 days from today) and the offer.
+4. In `/admin`, that business shows **بالعام · 900 درهم** and **تجربة** (trial). Tap **سجل خلاص**: the amount is already
+   **900** and the new date is 12 months later. Choose **بالشهر** to switch: 150 and 1 month. Save: the badge becomes **خدام**.
+5. When the 7 days are over (or set `paid_until` in the past, section 4e), the dashboard is blocked until you record a payment.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -467,7 +487,7 @@ messages/                 Darija + French text
 src/proxy.ts              runs before every page: language + login check
 src/i18n/                 language settings
 src/config/theme.ts       ALL colors and fonts (change the look here)
-src/config/pricing.ts     plan prices shown on the landing page
+src/config/pricing.ts     the 2 offers (monthly / yearly) and the free-trial length
 public/brand/             the Yamouri logo, the "Y" icon and the social-sharing image
 src/app/[locale]/         the pages (landing, login, sign-up, onboarding, dashboard, card editor)
 src/components/landing/   the landing page sections and phone mockup

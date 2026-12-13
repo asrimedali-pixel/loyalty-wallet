@@ -11,7 +11,8 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 type MerchantRole = "owner" | "staff";
 type MerchantStatus = "active" | "suspended";
-type PlanCode = "trial" | "starter" | "pro";
+/** The offer the business chose (prices: src/config/pricing.ts). */
+type PlanCode = "monthly" | "yearly";
 type CampaignType = "manual" | "birthday" | "slow_day";
 type CampaignStatus = "draft" | "scheduled" | "active" | "paused" | "sent" | "cancelled";
 type SendStatus = "sending" | "sent" | "failed";
@@ -381,6 +382,7 @@ export type Database = {
           p_stamps_required: number;
           p_reward_text: string;
           p_default_locale?: string;
+          p_plan?: PlanCode;
         };
         Returns: string;
       };
@@ -613,6 +615,8 @@ export type Database = {
           paid_until: string;
           today: string;
           is_active: boolean;
+          /** No payment recorded yet: still on the free trial. */
+          in_trial: boolean;
           created_at: string;
           owner_email: string | null;
           customers: number;

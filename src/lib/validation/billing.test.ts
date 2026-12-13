@@ -32,30 +32,32 @@ describe("adminPaymentSchema", () => {
   const valid = {
     merchantId: "7d0f6a0e-3b4e-4c55-9a43-6f1d8b2a1c11",
     requestId: "0b8f2c1e-5a4d-4e3f-8a2b-1c0d9e8f7a6b",
-    amount: "199",
+    amount: "150",
     paidOn: "2026-12-11",
     paidUntil: "2027-01-11",
     method: "cash",
-    plan: "starter",
+    plan: "monthly",
     reference: "  ",
     note: " Payé au salon ",
   };
 
   it("accepts a normal payment and cleans the text", () => {
     expect(adminPaymentSchema.parse(valid)).toMatchObject({
-      amount: 199,
+      amount: 150,
       reference: undefined,
       note: "Payé au salon",
     });
   });
 
-  it("refuses a paid-until date before the payment, online, trial and bad amounts", () => {
+  it("refuses a paid-until date before the payment, online, old plan names and bad amounts", () => {
     const errors = (input: object) => adminPaymentSchema.safeParse({ ...valid, ...input }).error?.issues[0];
     expect(errors({ paidUntil: "2026-12-10" })?.message).toBe("paidUntilBeforePaidOn");
     expect(errors({ paidOn: "2026-02-30" })?.message).toBe("dateRequired");
     expect(errors({ amount: "-1" })?.message).toBe("amountInvalid");
     expect(errors({ method: "online" })).toBeDefined();
     expect(errors({ plan: "trial" })).toBeDefined();
+    expect(errors({ plan: "starter" })).toBeDefined();
+    expect(adminPaymentSchema.safeParse({ ...valid, plan: "yearly" }).success).toBe(true);
     expect(errors({ note: "x".repeat(301) })?.message).toBe("textTooLong");
   });
 });

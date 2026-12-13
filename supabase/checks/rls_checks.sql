@@ -76,7 +76,7 @@ do $$ declare col text; begin
   foreach col in array array['paid_until', 'plan', 'status', 'slug'] loop
     begin
       execute format('update public.merchants set %I = %s', col,
-        case col when 'paid_until' then '''2099-01-01''' when 'plan' then '''pro''' when 'status' then '''suspended''' else '''new-slug''' end);
+        case col when 'paid_until' then '''2099-01-01''' when 'plan' then '''yearly''' when 'status' then '''suspended''' else '''new-slug''' end);
       raise exception 'FAIL: owner changed %', col;
     exception when insufficient_privilege then null;
     end;
@@ -215,8 +215,8 @@ select pg_temp.as_user('99999999-9999-9999-9999-999999999999') \gset
 do $$ begin
   assert (select count(*) from public.merchants) = 2, 'admin sees all businesses';
   assert (select count(*) from public.customers) = 3, 'admin sees all customers';
-  update public.merchants set paid_until = current_date + 30, plan = 'starter' where id = current_setting('test.m1')::uuid;
-  assert (select plan from public.merchants where id = current_setting('test.m1')::uuid) = 'starter';
+  update public.merchants set paid_until = current_date + 30, plan = 'yearly' where id = current_setting('test.m1')::uuid;
+  assert (select plan from public.merchants where id = current_setting('test.m1')::uuid) = 'yearly';
   insert into public.payments (merchant_id, amount_mad, method, period_start, period_end, reference)
   values (current_setting('test.m1')::uuid, 199, 'bank_transfer', current_date, current_date + 30, 'VIR-001');
   raise notice 'PASS  admin sees everything, extends subscription, records payment';
