@@ -24,6 +24,14 @@ create function auth.uid() returns uuid language sql stable as $$
   ), '')::uuid
 $$;
 
+-- Same definition Supabase uses: the claims of the login token.
+create function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(
+    nullif(current_setting('request.jwt.claim', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')
+  )::jsonb
+$$;
+
 create table storage.buckets (
   id text primary key, name text not null, public boolean default false,
   file_size_limit bigint, allowed_mime_types text[]

@@ -22,7 +22,9 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('0d000000-0000-0000-0000-000000000005', 'nobody3@test', now());
 
 create or replace function pg_temp.as_user(uid text) returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false);
+  -- Logged in with the email link ("otp"), which proves the email.
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated',
+                                                            'amr', json_build_array(json_build_object('method', 'otp')))::text, false);
 $$;
 
 set role authenticated;
@@ -73,6 +75,49 @@ do $$ begin
   end;
   raise notice 'PASS  another owner cannot see or add invitations';
 end $$;
+
+-- Logged in with a password: Supabase marks every new email "confirmed" by itself
+-- (Confirm email is off), so the password alone must not use the invitation.
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '0d000000-0000-0000-0000-000000000002', 'role', 'authenticated',
+  'amr', json_build_array(json_build_object('method', 'password')))::text, false) \gset
+do $$ begin
+  assert public.accept_staff_invite() = 'confirm_email', 'a password login must confirm the email first';
+  assert public.accept_staff_invite() = 'confirm_email', 'still waiting, nothing changed';
+  assert not exists (select 1 from public.merchant_users where user_id = '0d000000-0000-0000-0000-000000000002');
+  raise notice 'PASS  invited person logged in with a password must open the email link first';
+end $$;
+
+-- A login token without any method (or a broken one) proves nothing either.
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '0d000000-0000-0000-0000-000000000002', 'role', 'authenticated', 'amr', 'otp')::text, false) \gset
+do $$ begin
+  assert public.accept_staff_invite() = 'confirm_email', 'amr that is not a list must not count';
+end $$;
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '0d000000-0000-0000-0000-000000000002', 'role', 'authenticated')::text, false) \gset
+do $$ begin
+  assert public.accept_staff_invite() = 'confirm_email', 'no amr must not count';
+  raise notice 'PASS  a login token without a proven method does not use the invitation';
+end $$;
+
+-- Google (oauth) proves the email: joins straight away. Shown on a copy of
+-- the invitation so the email-link login below can still be tested.
+reset role;
+insert into auth.users (id, email, email_confirmed_at) values ('0d000000-0000-0000-0000-000000000006', 'google3@test.ma', now());
+insert into public.staff_invites (merchant_id, email) values (current_setting('t.m')::uuid, 'google3@test.ma');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object(
+  'sub', '0d000000-0000-0000-0000-000000000006', 'role', 'authenticated',
+  'amr', json_build_array(json_build_object('method', 'oauth', 'timestamp', 1)))::text, false) \gset
+do $$ begin
+  assert public.accept_staff_invite() = 'joined', 'Google login should join';
+  raise notice 'PASS  invited person who logs in with Google joins';
+end $$;
+reset role;
+delete from public.merchant_users where user_id = '0d000000-0000-0000-0000-000000000006';
+delete from auth.users where id = '0d000000-0000-0000-0000-000000000006';
+set role authenticated;
 
 select pg_temp.as_user('0d000000-0000-0000-0000-000000000002') \gset
 do $$ begin

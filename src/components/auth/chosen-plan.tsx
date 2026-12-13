@@ -10,7 +10,7 @@ import { PLAN_COOKIE } from "@/lib/billing/plan-cookie";
 
 /**
  * Sign-up page: shows the offer picked on the home page (?plan=) and keeps it
- * for the onboarding, which opens after the email link.
+ * for the onboarding, which opens right after the sign-up.
  */
 export function ChosenPlan() {
   const t = useTranslations("Auth");

@@ -20,7 +20,9 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('0e000000-0000-0000-0000-000000000004', 'empty4@test', now());
 
 create or replace function pg_temp.as_user(uid text) returns text language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, false);
+  -- Logged in with the email link ("otp"), which proves the email.
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated',
+                                                            'amr', json_build_array(json_build_object('method', 'otp')))::text, false);
 $$;
 -- A time on the business's clock (Morocco).
 create or replace function pg_temp.local(ts text) returns timestamptz language sql as $$

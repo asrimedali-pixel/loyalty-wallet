@@ -10,8 +10,9 @@ import { readLinkCallback } from "@/lib/auth/link-callback";
 import { createClient } from "@/lib/supabase/client";
 
 /**
- * Opened by the link in the login email. Saves the login in this browser,
- * then goes to the dashboard (which sends new accounts on to onboarding).
+ * Opened by the link in the login email (or the "forgot password" email).
+ * Saves the login in this browser, then goes to the dashboard (which sends new
+ * accounts on to onboarding), or to the "new password" page after a reset link.
  * If the link is expired or already used: back to the login page with a message.
  */
 export function LinkCallback() {
@@ -35,12 +36,13 @@ export function LinkCallback() {
       backToLogin();
       return;
     }
+    const next = result.recovery ? "/login/new-password" : "/dashboard";
     void createClient()
       .auth.setSession({ access_token: result.accessToken, refresh_token: result.refreshToken })
       .then(({ error }) => {
         if (error) backToLogin();
         // Full page load so the server sees the new login cookie straight away.
-        else window.location.replace(getPathname({ href: "/dashboard", locale }));
+        else window.location.replace(getPathname({ href: next, locale }));
       });
   }, [locale]);
 

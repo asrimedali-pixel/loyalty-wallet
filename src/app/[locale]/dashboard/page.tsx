@@ -18,7 +18,7 @@ import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview
 import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
-import { getCustomerCount, hasPaid, isPlatformAdmin } from "@/lib/data/merchant";
+import { getCustomerCount, getSessionUser, hasPaid, isPlatformAdmin } from "@/lib/data/merchant";
 import { getSiteUrl, publicPageUrl } from "@/lib/env";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
 import { getWalletSettings } from "@/lib/wallet/settings";
@@ -48,17 +48,20 @@ async function DashboardContent() {
     year: "numeric",
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
-  const [customers, admin, paid] = await Promise.all([
+  const [customers, admin, paid, user] = await Promise.all([
     getCustomerCount(merchant.id),
     isPlatformAdmin(),
     hasPaid(merchant.id),
+    getSessionUser(),
   ]);
 
   return (
     <div className="space-y-8">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-muted-foreground">{t("hello")} 👋</p>
+          <p className="text-muted-foreground" data-testid="dashboard-hello">
+            {user?.name ? t.rich("helloName", { name: user.name, bdi: (chunks) => <bdi>{chunks}</bdi> }) : t("hello")} 👋
+          </p>
           <h1 className="text-3xl font-bold sm:text-4xl" data-testid="dashboard-business-name">
             {merchant.name}
           </h1>
