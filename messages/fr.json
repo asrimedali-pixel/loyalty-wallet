@@ -12,30 +12,199 @@
     }
   },
   "Metadata": {
-    "title": "Yamouri : la carte de fidélité dans le téléphone",
-    "description": "La carte de fidélité de votre commerce dans Apple Wallet et Google Wallet, sans application."
+    "title": "Yamouri : la carte de fidélité qui fait revenir vos clients",
+    "siteName": "Yamouri",
+    "description": "Carte de fidélité digitale dans Apple Wallet et Google Wallet pour cafés, restaurants, salons et boutiques au Maroc. Tampons, cadeaux et offres sur l'écran verrouillé. {days} jours gratuits."
   },
   "Landing": {
-    "badge": "Pour salons, cafés et boutiques",
-    "title": "La carte de fidélité de votre commerce, dans le téléphone de vos clients",
-    "subtitle": "Vos clients ajoutent la carte à Apple Wallet ou Google Wallet sans rien télécharger. Chaque visite = un tampon, et le cadeau arrive tout seul.",
-    "cta": "Commencer gratuitement",
-    "login": "J'ai déjà un compte",
-    "trial": "14 jours gratuits, sans carte bancaire",
-    "features": {
+    "nav": {
+      "how": "Comment ça marche",
+      "benefits": "Avantages",
+      "pricing": "Tarifs",
+      "faq": "FAQ",
+      "login": "Connexion",
+      "cta": "Essai gratuit",
+      "menu": "Menu"
+    },
+    "hero": {
+      "badge": "La carte de fidélité digitale des commerces marocains",
+      "title": "Faites <gold>revenir vos clients</gold>, encore et encore",
+      "subtitle": "Une carte de fidélité dans Apple Wallet et Google Wallet : le client scanne un QR code, la carte arrive dans son téléphone sans application, et chaque visite le rapproche de son cadeau.",
+      "cta": "Commencer {days} jours gratuits",
+      "secondary": "Voir comment ça marche",
+      "trust": {
+        "card": "Sans carte bancaire",
+        "fast": "Prête en 5 minutes",
+        "noApp": "Aucune appli pour vos clients"
+      }
+    },
+    "mockup": {
+      "label": "Une carte de fidélité Yamouri dans le Wallet du téléphone",
+      "wallet": "Wallet",
+      "business": "Café Atlas",
+      "cardTitle": "Carte fidélité",
+      "stamps": "Tampons",
+      "reward": "Cadeau",
+      "rewardText": "Un café offert ☕",
+      "customer": "Client",
+      "customerName": "Salma",
+      "notificationTitle": "Café Atlas",
+      "notificationText": "Aujourd'hui seulement : -20 % sur tous les cafés ☕",
+      "now": "maintenant",
+      "stampAdded": "+1 tampon",
+      "rewardClose": "Plus que 3 tampons avant le cadeau"
+    },
+    "steps": {
+      "eyebrow": "3 étapes",
+      "title": "Comment ça marche ?",
+      "subtitle": "Pas d'application, pas de carton, pas de prise de tête.",
       "scan": {
-        "title": "Scannez, tamponnez",
-        "text": "Votre équipe scanne la carte avec son téléphone et le tampon s'ajoute aussitôt."
+        "title": "Le client scanne le QR",
+        "text": "Au comptoir, il scanne votre QR code avec l'appareil photo et entre juste son nom et son numéro."
       },
-      "notify": {
-        "title": "Vos offres sur leur écran",
-        "text": "Envoyez une offre : elle s'affiche sur l'écran de verrouillage de vos clients."
+      "wallet": {
+        "title": "La carte arrive dans son téléphone",
+        "text": "En un clic dans Apple Wallet ou Google Wallet. Impossible de la perdre ou de l'oublier."
+      },
+      "rewards": {
+        "title": "Tampons et cadeaux",
+        "text": "Chaque visite, un tampon. Carte pleine : il reçoit son cadeau… et revient pour la suivante."
+      }
+    },
+    "benefits": {
+      "eyebrow": "Avantages",
+      "title": "Pourquoi Yamouri ?",
+      "subtitle": "Tout pour faire grandir votre chiffre d'affaires, au même endroit.",
+      "returning": {
+        "title": "Plus de clients qui reviennent",
+        "text": "Tampons et cadeaux donnent une vraie raison de revenir chez vous, pas chez le voisin."
+      },
+      "lockscreen": {
+        "title": "Offres sur l'écran verrouillé",
+        "text": "Envoyez une offre : elle s'affiche sur l'écran du téléphone, même verrouillé."
+      },
+      "birthday": {
+        "title": "Messages d'anniversaire",
+        "text": "Un message automatique le jour J, avec une petite attention qui fait plaisir."
+      },
+      "slowDays": {
+        "title": "Offres pour les jours creux",
+        "text": "Mardi calme ? Programmez une offre qui part toute seule au jour et à l'heure choisis."
       },
       "stats": {
-        "title": "Voyez qui revient",
-        "text": "Nouveaux clients, clients fidèles, cadeaux offerts : tout en un coup d'œil."
+        "title": "Des chiffres clairs",
+        "text": "Nouveaux clients, taux de retour, cadeaux offerts : tout sur un seul écran."
+      },
+      "revenue": {
+        "title": "Le « revenu en plus »",
+        "text": "Voyez en dirhams ce que vous rapportent les visites de vos clients fidèles."
       }
+    },
+    "who": {
+      "eyebrow": "Pour qui ?",
+      "title": "Pensé pour les commerces qui ont des habitués",
+      "subtitle": "Café, restaurant, salon, barbier ou boutique : la carte s'adapte à votre activité.",
+      "cafes": {
+        "title": "Cafés",
+        "example": "Le 10e café offert"
+      },
+      "restaurants": {
+        "title": "Restaurants",
+        "example": "Un plat offert après 8 repas"
+      },
+      "salons": {
+        "title": "Salons de beauté",
+        "example": "Un brushing offert"
+      },
+      "barbers": {
+        "title": "Barbiers",
+        "example": "La 6e coupe offerte"
+      },
+      "shops": {
+        "title": "Boutiques et commerces",
+        "example": "-10 % sur le prochain achat"
+      }
+    },
+    "pricing": {
+      "eyebrow": "Tarifs",
+      "title": "Deux offres, sans surprise",
+      "subtitle": "{days} jours gratuits pour tout essayer. Ensuite, payez au mois ou à l'année.",
+      "cta": "Commencer {days} jours gratuits",
+      "included": "Tout est inclus dans les deux offres :",
+      "trialNote": "Sans carte bancaire · Sans engagement · Paiement en espèces ou par virement",
+      "features": {
+        "f1": "Une carte fidélité à vos couleurs et votre logo",
+        "f2": "Clients illimités dans Apple Wallet et Google Wallet",
+        "f3": "Scan au téléphone + affiche QR à imprimer",
+        "f4": "Offres sur l'écran verrouillé, anniversaires et jours creux",
+        "f5": "Statistiques et revenu en plus",
+        "f6": "Équipe + support WhatsApp"
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions fréquentes",
+      "q1": {
+        "q": "Mes clients doivent-ils télécharger une application ?",
+        "a": "Non. La carte s'ajoute à Apple Wallet ou Google Wallet, déjà présents sur leur téléphone. Elle reste aussi visible dans le navigateur."
+      },
+      "q2": {
+        "q": "Comment j'ajoute un tampon ?",
+        "a": "Depuis votre téléphone ou votre ordinateur : scannez le QR code du client ou tapez son numéro, le tampon est ajouté en une seconde."
+      },
+      "q3": {
+        "q": "Que se passe-t-il après les {days} jours gratuits ?",
+        "a": "Vous réglez l'offre choisie (mensuelle ou annuelle) en espèces ou par virement. En attendant, votre tableau de bord est en pause, mais les cartes de vos clients continuent de fonctionner. Aucune carte bancaire n'est demandée."
+      },
+      "q4": {
+        "q": "Puis-je personnaliser la carte ?",
+        "a": "Oui : logo, couleur, nombre de tampons et cadeau. Les cartes déjà installées se mettent à jour toutes seules."
+      },
+      "q5": {
+        "q": "Mes employés peuvent-ils scanner ?",
+        "a": "Oui, ajoutez-les par e-mail. Ils n'ont accès qu'à l'écran de scan : ni aux chiffres, ni aux réglages de la carte."
+      },
+      "q6": {
+        "q": "Les données de mes clients sont-elles protégées ?",
+        "a": "Oui. Chaque commerce ne voit que ses propres clients, et les données sont stockées sur des serveurs sécurisés. Nous ne revendons aucune donnée."
+      }
+    },
+    "finalCta": {
+      "title": "Prêt à faire revenir vos clients ?",
+      "text": "Créez votre carte en 5 minutes et essayez-la gratuitement pendant {days} jours.",
+      "cta": "Commencer {days} jours gratuits",
+      "whatsapp": "Une question ? WhatsApp"
+    },
+    "whatsapp": {
+      "label": "Nous contacter sur WhatsApp",
+      "message": "Bonjour, je voudrais en savoir plus sur Yamouri"
+    },
+    "footer": {
+      "tagline": "Cartes de fidélité digitales pour les commerces marocains.",
+      "product": "Produit",
+      "account": "Compte",
+      "login": "Connexion",
+      "signup": "Essai gratuit",
+      "rights": "Tous droits réservés",
+      "made": "Fait au Maroc"
     }
+  },
+  "Plans": {
+    "monthly": {
+      "name": "Mensuel",
+      "tagline": "Sans engagement, arrêtez quand vous voulez"
+    },
+    "yearly": {
+      "name": "Annuel",
+      "tagline": "Le meilleur prix, réglé une fois par an"
+    },
+    "price": "{amount} DH",
+    "perMonth": "par mois",
+    "perYear": "par an",
+    "discount": "-{percent} %",
+    "was": "au lieu de",
+    "equivalent": "= {amount} DH par mois",
+    "best": "Meilleure offre"
   },
   "Auth": {
     "title": "Bienvenue",
@@ -68,7 +237,19 @@
       "tooManyRequests": "Trop de tentatives. Patientez un peu puis réessayez.",
       "linkInvalid": "Ce lien n'est plus valide ou a déjà servi. Demandez-en un nouveau.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
-    }
+    },
+    "signupTitle": "Commencez vos {days} jours gratuits",
+    "signupSubtitle": "Entrez votre e-mail : nous vous envoyons un lien de connexion. Sans mot de passe, sans carte bancaire.",
+    "chosenPlan": "Offre choisie : {plan} · {days} jours gratuits d'abord",
+    "signupSteps": {
+      "email": "E-mail",
+      "card": "Votre carte",
+      "ready": "C'est prêt"
+    },
+    "haveAccount": "Déjà un compte ?",
+    "loginLink": "Se connecter",
+    "newHere": "Nouveau ici ?",
+    "signupLink": "Essai gratuit {days} jours"
   },
   "Categories": {
     "beauty_salon": "Salon de beauté",
@@ -127,7 +308,8 @@
     "steps": {
       "business": "Commerce",
       "look": "Apparence",
-      "reward": "Cadeau"
+      "reward": "Cadeau",
+      "plan": "Offre"
     },
     "next": "Continuer",
     "create": "Créer ma carte",
@@ -139,7 +321,13 @@
       "notLoggedIn": "Vous avez été déconnecté. Reconnectez-vous.",
       "generic": "Une erreur est survenue. Réessayez dans un instant."
     },
-    "staffHint": "Vous travaillez dans un commerce ? Demandez au propriétaire d'ajouter {email} dans « Équipe », puis rouvrez cette page."
+    "staffHint": "Vous travaillez dans un commerce ? Demandez au propriétaire d'ajouter {email} dans « Équipe », puis rouvrez cette page.",
+    "trialStarted": "Essai gratuit lancé : {days} jours pour tout essayer",
+    "plan": {
+      "title": "Choisissez votre offre",
+      "subtitle": "{days} jours gratuits d'abord, sans carte bancaire. Ensuite, paiement en espèces ou par virement.",
+      "later": "Vous pourrez changer d'offre plus tard : il suffit de nous le dire."
+    }
   },
   "Dashboard": {
     "hello": "Bonjour",
@@ -171,7 +359,8 @@
     "atCounter": "Au comptoir",
     "talkToCustomers": "Parlez à vos clients",
     "adminPanel": "Panneau admin",
-    "endingSoon": "Votre abonnement se termine le {date} ({days, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}). Contactez-nous pour le renouveler sans interruption."
+    "endingSoon": "Votre abonnement se termine le {date} ({days, plural, =0 {dernier jour aujourd'hui} one {encore # jour} other {encore # jours}}). Contactez-nous pour le renouveler sans interruption.",
+    "payNow": "Payer"
   },
   "CardEditor": {
     "title": "Personnaliser la carte",
@@ -560,7 +749,35 @@
     "ownerNext": "Contactez-nous pour renouveler : dès que le paiement est enregistré, tout refonctionne immédiatement.",
     "staffNext": "Demandez au propriétaire de nous contacter pour renouveler.",
     "whatsapp": "Nous écrire sur WhatsApp",
-    "tryAgain": "Vérifier à nouveau"
+    "tryAgain": "Vérifier à nouveau",
+    "pay": "Payer mon abonnement"
+  },
+  "Pay": {
+    "title": "Payer mon abonnement",
+    "subtitle": "Paiement par virement bancaire. Dès réception du reçu, nous activons votre compte.",
+    "endedOn": "Abonnement terminé le {date}",
+    "yourPlan": "Votre offre",
+    "toPay": "Montant à virer : {amount}",
+    "changePlan": "Envie de changer d'offre ? Dites-le-nous dans le message du reçu.",
+    "stepsTitle": "Comment payer",
+    "steps": {
+      "transfer": "Faites un virement de {amount} sur le compte ci-dessous, avec le nom de votre commerce dans le motif.",
+      "receipt": "Envoyez-nous le reçu du virement sur WhatsApp.",
+      "activated": "Votre compte est activé sous 24 h."
+    },
+    "bankTitle": "Coordonnées bancaires",
+    "holder": "Titulaire",
+    "bank": "Banque",
+    "rib": "RIB",
+    "iban": "IBAN",
+    "swift": "SWIFT / BIC",
+    "copy": "Copier",
+    "copied": "Copié",
+    "noBank": "Les coordonnées bancaires ne sont pas encore disponibles. Écrivez-nous sur WhatsApp pour savoir comment payer.",
+    "sendReceipt": "Envoyer mon reçu",
+    "sendReceiptEmail": "Envoyer mon reçu par e-mail",
+    "whatsappMessage": "Bonjour, voici le reçu de virement pour {business} (offre : {plan}, {amount}).",
+    "ownerOnly": "Seul le propriétaire du commerce peut payer l'abonnement."
   },
   "Admin": {
     "title": "Panneau admin",
@@ -580,8 +797,6 @@
     "empty": "Aucun commerce inscrit pour l'instant.",
     "badges": {
       "trial": "Essai",
-      "starter": "Starter",
-      "pro": "Pro",
       "active": "Actif",
       "expired": "Expiré",
       "suspended": "Suspendu"
@@ -613,9 +828,10 @@
     },
     "plan": "Formule",
     "plans": {
-      "starter": "Starter",
-      "pro": "Pro"
+      "monthly": "Mensuel",
+      "yearly": "Annuel"
     },
+    "planBadge": "{plan} · {price} DH",
     "reference": "Référence",
     "referencePlaceholder": "N° de virement ou de reçu",
     "note": "Note",

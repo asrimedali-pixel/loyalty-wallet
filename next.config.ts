@@ -15,6 +15,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The wallet cards read the Yamouri icon from public/brand/ (see src/lib/wallet/images.ts).
+  outputFileTracingIncludes: {
+    "/api/wallet/**": ["./public/brand/yamouri-icon.png"],
+    "/api/passkit/**": ["./public/brand/yamouri-icon.png"],
+  },
   experimental: {
     serverActions: {
       // Logos are resized in the browser first; this leaves room for them.

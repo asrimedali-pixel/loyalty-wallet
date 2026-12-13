@@ -48,7 +48,7 @@ export async function StatsSection() {
       <h2 className="font-bold">{t("title")}</h2>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map(({ key, icon: Icon, value, hint }) => (
-          <li key={key} className="flex flex-col gap-1 rounded-3xl border bg-card p-4 shadow-sm" data-testid={`stat-${key}`}>
+          <li key={key} className="flex flex-col gap-1 rounded-3xl border bg-card p-4 shadow-soft" data-testid={`stat-${key}`}>
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <Icon className="size-4 text-brand" aria-hidden />
               {t(`tiles.${key}`)}
@@ -60,11 +60,11 @@ export async function StatsSection() {
       </ul>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="rounded-3xl border bg-card p-5 shadow-sm">
+        <div className="rounded-3xl border bg-card p-5 shadow-soft">
           <VisitsChart days={stats.days} />
         </div>
 
-        <div className="flex flex-col gap-3 rounded-3xl border bg-card p-5 shadow-sm" data-testid="extra-revenue">
+        <div className="flex flex-col gap-3 rounded-3xl border bg-card p-5 shadow-soft" data-testid="extra-revenue">
           <span className="flex items-center gap-2 font-bold">
             <Coins className="size-5 text-brand" aria-hidden />
             {t("revenueTitle")}

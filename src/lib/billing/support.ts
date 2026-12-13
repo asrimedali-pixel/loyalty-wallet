@@ -28,3 +28,8 @@ export function supportContact(values: { whatsapp?: string; email?: string }): S
 export function getSupportContact(): SupportContact {
   return supportContact({ whatsapp: process.env.SUPPORT_WHATSAPP, email: process.env.SUPPORT_EMAIL });
 }
+
+/** The WhatsApp link with a message already typed in: https://wa.me/212…?text=… */
+export function whatsappWithMessage(whatsappUrl: string, message: string): string {
+  return `${whatsappUrl}?text=${encodeURIComponent(message)}`;
+}

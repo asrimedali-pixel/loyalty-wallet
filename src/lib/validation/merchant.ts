@@ -60,6 +60,7 @@ export const ONBOARDING_STEPS = [
   ["name", "category", "city", "slug"],
   ["brandColor"],
   ["stampsRequired", "rewardText", "cardTitle"],
+  [], // the offer (monthly / yearly): always valid, monthly by default
 ] as const satisfies ReadonlyArray<ReadonlyArray<keyof OnboardingInput>>;
 
 export type FieldErrors = Partial<Record<string, string>>;

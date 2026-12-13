@@ -148,8 +148,8 @@ export function ScanStation({ brandColor }: { brandColor: string }) {
           role={notice.tone === "error" ? "alert" : "status"}
           className={
             notice.tone === "error"
-              ? "rounded-2xl bg-red-50 p-3 text-center font-medium text-red-900"
-              : "rounded-2xl bg-emerald-50 p-3 text-center text-lg font-bold text-emerald-900"
+              ? "rounded-2xl border border-danger/25 bg-danger-soft p-3 text-center font-medium text-danger"
+              : "rounded-2xl border border-success/25 bg-success-soft p-3 text-center text-lg font-bold text-success"
           }
           data-testid="scan-notice"
         >

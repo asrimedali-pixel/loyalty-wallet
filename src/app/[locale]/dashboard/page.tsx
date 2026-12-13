@@ -18,7 +18,7 @@ import { WalletCardPreview } from "@/components/card-preview/wallet-card-preview
 import { CopyButton } from "@/components/layout/copy-button";
 import { Button } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
-import { getCustomerCount, isPlatformAdmin } from "@/lib/data/merchant";
+import { getCustomerCount, hasPaid, isPlatformAdmin } from "@/lib/data/merchant";
 import { getSiteUrl, publicPageUrl } from "@/lib/env";
 import { trustedLogoUrl } from "@/lib/merchant/logo-url";
 import { getWalletSettings } from "@/lib/wallet/settings";
@@ -36,6 +36,7 @@ export default function DashboardPage() {
 async function DashboardContent() {
   const { role, merchant, program, access } = await requireMerchant();
   const t = await getTranslations("Dashboard");
+  const tPlans = await getTranslations("Plans");
   const format = await getFormatter();
 
   // Staff only scan cards: their home is the scan screen.
@@ -47,14 +48,18 @@ async function DashboardContent() {
     year: "numeric",
   });
   const publicUrl = publicPageUrl(getSiteUrl(), merchant.slug, merchant.default_locale);
-  const [customers, admin] = await Promise.all([getCustomerCount(merchant.id), isPlatformAdmin()]);
+  const [customers, admin, paid] = await Promise.all([
+    getCustomerCount(merchant.id),
+    isPlatformAdmin(),
+    hasPaid(merchant.id),
+  ]);
 
   return (
     <div className="space-y-8">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-muted-foreground">{t("hello")} 👋</p>
-          <h1 className="text-3xl font-bold" data-testid="dashboard-business-name">
+          <h1 className="text-3xl font-bold sm:text-4xl" data-testid="dashboard-business-name">
             {merchant.name}
           </h1>
         </div>
@@ -67,21 +72,38 @@ async function DashboardContent() {
               </Link>
             </Button>
           )}
-          <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground">
+          {/* The trial / subscription badge opens the "pay my subscription" page. */}
+          <Link
+            href="/dashboard/pay"
+            className="group inline-flex items-center gap-2 rounded-full border border-gold/25 bg-secondary py-1.5 ps-3 pe-1.5 text-sm font-medium text-secondary-foreground transition hover:border-gold/60"
+            data-testid="plan-badge"
+          >
             <CalendarCheck className="size-4" aria-hidden />
-            {merchant.plan === "trial" ? t("trialUntil", { date: until }) : t("paidUntil", { date: until })}
-          </span>
+            {paid ? t("paidUntil", { date: until }) : t("trialUntil", { date: until })}
+            <span className="text-secondary-foreground/60" aria-hidden>
+              ·
+            </span>
+            {tPlans(`${merchant.plan}.name`)}
+            <span className="rounded-full bg-gold-gradient px-2.5 py-0.5 text-xs font-bold text-primary-foreground transition group-hover:brightness-110">
+              {t("payNow")}
+            </span>
+          </Link>
         </div>
       </section>
 
       {access.endingSoon && (
         <p
-          className="flex items-start gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+          className="flex items-start gap-3 rounded-3xl border border-warning/30 bg-warning-soft p-4 text-sm text-warning"
           role="status"
           data-testid="ending-soon"
         >
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          {t("endingSoon", { days: access.daysLeft, date: until })}
+          <span className="flex-1">
+            {t("endingSoon", { days: access.daysLeft, date: until })}{" "}
+            <Link href="/dashboard/pay" className="font-semibold underline underline-offset-4">
+              {t("payNow")}
+            </Link>
+          </span>
         </p>
       )}
 
@@ -90,7 +112,7 @@ async function DashboardContent() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             href="/dashboard/scan"
-            className="flex flex-col gap-2 rounded-3xl bg-primary p-5 text-primary-foreground shadow-sm transition hover:bg-primary/90"
+            className="flex flex-col gap-2 rounded-3xl bg-gold-gradient p-5 text-primary-foreground shadow-gold transition duration-300 hover:-translate-y-0.5 hover:brightness-105"
             data-testid="scan-link"
           >
             <ScanLine className="size-7" aria-hidden />
@@ -99,7 +121,7 @@ async function DashboardContent() {
           </Link>
           <Link
             href="/dashboard/team"
-            className="flex flex-col gap-2 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            className="flex flex-col gap-2 rounded-3xl border bg-card p-5 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-gold/35 hover:bg-accent"
             data-testid="team-link"
           >
             <UsersRound className="size-7 text-brand" aria-hidden />
@@ -118,7 +140,7 @@ async function DashboardContent() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             href="/dashboard/customers"
-            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-gold/35 hover:bg-accent"
             data-testid="customers-link"
           >
             <Users className="size-8 shrink-0 text-brand" aria-hidden />
@@ -129,7 +151,7 @@ async function DashboardContent() {
           </Link>
           <Link
             href="/dashboard/campaigns"
-            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-sm transition hover:bg-accent"
+            className="flex items-center gap-4 rounded-3xl border bg-card p-5 shadow-soft transition duration-300 hover:-translate-y-0.5 hover:border-gold/35 hover:bg-accent"
             data-testid="campaigns-link"
           >
             <Megaphone className="size-8 shrink-0 text-brand" aria-hidden />
@@ -161,7 +183,7 @@ async function DashboardContent() {
         </section>
 
         <section className="space-y-6">
-          <div className="space-y-3 rounded-3xl border bg-card p-5 shadow-sm">
+          <div className="space-y-3 rounded-3xl border bg-card p-5 shadow-soft">
             <h2 className="font-bold">{t("publicLink")}</h2>
             <a
               href={publicUrl}
@@ -208,7 +230,7 @@ async function WalletStatus() {
 
   return (
     <div
-      className="flex gap-3 rounded-3xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
+      className="flex gap-3 rounded-3xl border border-warning/30 bg-warning-soft p-4 text-sm text-warning"
       data-testid="wallet-status"
     >
       <FlaskConical className="mt-0.5 size-5 shrink-0" aria-hidden />

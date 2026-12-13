@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { PlanId } from "@/config/pricing";
+
 /**
  * ONLINE PAYMENT (for example CMI): NOT BUILT YET. This is where it plugs in.
  *
@@ -25,7 +27,7 @@ import "server-only";
 
 export type CheckoutRequest = {
   merchantId: string;
-  plan: "starter" | "pro";
+  plan: PlanId;
   months: number;
   amountMad: number;
   /** Where the customer comes back after paying. */

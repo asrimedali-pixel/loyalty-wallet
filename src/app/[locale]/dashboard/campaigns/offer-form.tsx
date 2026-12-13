@@ -122,7 +122,7 @@ export function OfferForm(props: Props) {
                 key={option}
                 className={cn(
                   "flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold transition has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40",
-                  when === option ? "bg-card shadow-sm" : "text-muted-foreground",
+                  when === option ? "bg-gold-gradient text-primary-foreground shadow-sm" : "text-muted-foreground",
                 )}
               >
                 <input

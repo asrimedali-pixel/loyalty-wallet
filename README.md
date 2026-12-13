@@ -57,6 +57,20 @@ Phase 6 adds (your side, and billing):
   Darija and French. Its customers' cards keep working; only new stamps, offers and sign-ups stop
 - a ready place to add **online payment** (for example CMI) later: `src/lib/billing/online-payment.ts`. Not built yet
 
+Design update (luxury look + landing page):
+
+- a public **landing page** at `/` (Darija + French): hero with a phone mockup, how it works, benefits, who it's for,
+  pricing, FAQ and a WhatsApp button (uses `SUPPORT_WHATSAPP`)
+- a **sign-up page** at `/signup` (landing button → sign-up → onboarding)
+- **all colors and fonts in one file**: `src/config/theme.ts`
+- **prices and trial in one file**: `src/config/pricing.ts`: **monthly 150 DH**, **yearly 900 DH** (shown as -50%,
+  1 800 DH crossed out, = 75 DH per month), **7-day free trial**
+- the owner **chooses monthly or yearly** in the onboarding (monthly by default; the offer clicked on the landing page
+  is pre-selected). The admin panel shows each business's offer and price, and fills in that price when you record a
+  payment. Payment stays manual (cash or bank transfer)
+- the logo lives in `public/brand/` (full logo + square "Y" icon); the "Y" icon is the favicon, the app icon and the
+  wallet-card logo when a business has no logo of its own
+
 ---
 
 ## 1. What you need on your computer
@@ -149,7 +163,7 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 ## 4. Test Phase 1 by hand (5 minutes)
 
 1. **Home page.** It should be in Darija, right-to-left. Click **Français** at the top: everything switches to French, left-to-right. Switch back.
-2. Click **Start for free** (بدا فابور). Type your email: the page says "check your email".
+2. Click the gold **start free** button (7 days). You land on the sign-up page. Type your email: the page says "check your email".
    Open the email from "Supabase Auth" and tap the link. You land on **"Create your card"**.
 3. **Step 1:** type a business name. If it's in Latin letters, the page address (`localhost:3000/your-name`)
    fills itself in and shows **متوفر** (available). If it's in Arabic letters, type the address yourself
@@ -158,7 +172,7 @@ Use the "Network" address that `npm run dev` prints, and add it to the Redirect 
 5. **Step 3:** choose the number of stamps (2–20) and type the reward. Click **صاوب البطاقة**.
 6. You arrive on the **dashboard**. You should see:
    - your business name
-   - "free trial until …" (14 days from today)
+   - "free trial until …" (7 days from today) and the offer you chose
    - your card
    - your customer link
 7. Click **Edit card**, change something, then save. The dashboard shows the change.
@@ -387,6 +401,32 @@ Good to know:
 - Staff of a blocked business see the same message, asking them to tell the owner.
 - No Supabase secret key is needed, and nothing else to set up.
 
+## 4f. Test the offers and the 7-day trial (5 minutes)
+
+**First, one time:** in the Supabase **SQL Editor**, run `supabase/migrations/20261215000000_plans_monthly_yearly.sql`
+(open it, copy all, paste in a new query, **Run**), **after** the Phase 5-6 one and **before** you put the new website
+online. It makes the free trial 7 days for **new** businesses (existing ones keep their paid-until date) and replaces
+the old plan names with **monthly** and **yearly** (every existing business becomes monthly).
+
+1. On the home page, in **الأثمنة** (prices): **150 DH** per month, and yearly **900 DH** with **-50%**,
+   1 800 DH crossed out and "= 75 DH" per month. Every button says **7** days free.
+2. Click the yearly button: the sign-up page shows the chosen offer. Sign up with a new email.
+3. The onboarding has a 4th step, **العرض** (offer), with yearly already selected. Create the card.
+   The dashboard shows "free trial until …" (7 days from today) and the offer.
+4. In `/admin`, that business shows **بالعام · 900 درهم** and **تجربة** (trial). Tap **سجل خلاص**: the amount is already
+   **900** and the new date is 12 months later. Choose **بالشهر** to switch: 150 and 1 month. Save: the badge becomes **خدام**.
+5. When the 7 days are over (or set `paid_until` in the past, section 4e), the dashboard is blocked until you record a payment.
+
+**Pay my subscription (bank transfer).** In `.env.local` (and Vercel) fill in `PAYMENT_HOLDER`, `PAYMENT_BANK`,
+`PAYMENT_RIB`, `PAYMENT_IBAN`, `PAYMENT_SWIFT` and `SUPPORT_WHATSAPP`, then restart `npm run dev`. The bank details are
+read only from these settings and shown only to the logged-in owner, never on the home page.
+
+1. On the dashboard, tap the trial badge (**خلص**): the page **خلص الاشتراك** shows the offer and its price, the 3 steps
+   (transfer, send the receipt on WhatsApp, activated within 24h) and the bank details with **نسخ** (copy) buttons for
+   the RIB and IBAN.
+2. **صيفط الوصل ديالي** opens WhatsApp with a message that has the business name and the offer.
+3. On the "subscription ended" screen, the owner sees **خلص الاشتراك** too. You then record the payment in `/admin`.
+
 ## 4b. Put it online with Vercel (works from a phone)
 
 1. Do section 2 first (Supabase project, tables).
@@ -456,7 +496,11 @@ supabase/checks/          database security tests (local only)
 messages/                 Darija + French text
 src/proxy.ts              runs before every page: language + login check
 src/i18n/                 language settings
-src/app/[locale]/         the pages (home, login, onboarding, dashboard, card editor)
+src/config/theme.ts       ALL colors and fonts (change the look here)
+src/config/pricing.ts     the 2 offers (monthly / yearly) and the free-trial length
+public/brand/             the Yamouri logo, the "Y" icon and the social-sharing image
+src/app/[locale]/         the pages (landing, login, sign-up, onboarding, dashboard, card editor)
+src/components/landing/   the landing page sections and phone mockup
 src/app/[locale]/[slug]/  a business's public page: customer sign-up + "my card"
 src/app/[locale]/dashboard/qr/  the printable QR poster
 src/app/[locale]/dashboard/scan/  the counter: camera, card lookup, stamps, reward, undo
@@ -465,6 +509,7 @@ src/app/[locale]/dashboard/campaigns/  offers (now or planned), birthday and slo
 src/app/[locale]/dashboard/stats/  the dashboard numbers, the visits chart, the "extra revenue" card
 src/app/[locale]/dashboard/customers/  the customer list with search
 src/app/[locale]/dashboard/blocked/  the "subscription ended / suspended" screen (Darija + French)
+src/app/[locale]/dashboard/pay/  "pay my subscription": offer, bank details (PAYMENT_* settings), send the receipt
 src/app/[locale]/admin/   the super admin panel: businesses, suspend/activate, record a payment
 src/lib/billing/          who may use the dashboard (paid-until), support contact, where online payment (CMI) will plug in
 src/lib/stats/            small calculations for the dashboard (returning rate, extra revenue, chart)
@@ -503,7 +548,8 @@ src/lib/supabase/         connection to Supabase
 2. **Domain name:** buy it (e.g. `yamouri.ma`, from a `.ma` registrar, or any domain from Vercel).
 3. **Vercel:** deploy (section 4b), then **switch to the Pro plan** before you take money (Hobby is for personal use).
    In **Settings → Domains** add your domain and follow the DNS steps Vercel shows. In **Settings → Environment
-   Variables** set `NEXT_PUBLIC_SITE_URL=https://your-domain`, `SUPPORT_WHATSAPP` and `SUPPORT_EMAIL`, then **Redeploy**.
+   Variables** set `NEXT_PUBLIC_SITE_URL=https://your-domain`, `SUPPORT_WHATSAPP`, `SUPPORT_EMAIL` and your bank account
+   (`PAYMENT_HOLDER`, `PAYMENT_BANK`, `PAYMENT_RIB`, `PAYMENT_IBAN`, `PAYMENT_SWIFT`), then **Redeploy**.
    In Supabase, **Authentication → URL Configuration**: Site URL = `https://your-domain`, add `https://your-domain/**`.
    Run `select private.start_campaign_scheduler('https://your-domain');` again with the final address.
 4. **Apple Developer** ($99/year): Pass Type ID + certificate (section 9). Do this **after** choosing the final domain:

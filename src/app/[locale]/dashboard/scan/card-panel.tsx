@@ -67,14 +67,14 @@ export function CardPanel({
       </div>
 
       {!card.businessActive && (
-        <p role="alert" className="flex gap-2 rounded-2xl bg-red-50 p-3 text-sm font-medium text-red-900">
+        <p role="alert" className="flex gap-2 rounded-2xl border border-danger/25 bg-danger-soft p-3 text-sm font-medium text-danger">
           <TriangleAlert className="size-5 shrink-0" aria-hidden />
           {t("notActive")}
         </p>
       )}
 
       {progress.rewardReady && (
-        <div className="space-y-3 rounded-3xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950" data-testid="reward-box">
+        <div className="space-y-3 rounded-3xl border border-gold/50 bg-gold/10 p-4 text-foreground shadow-gold" data-testid="reward-box">
           <p className="flex items-center gap-2 font-bold">
             <Gift className="size-6 shrink-0" aria-hidden />
             {t("rewardReady", { count: progress.rewardsAvailable, reward: card.rewardText })}
@@ -82,7 +82,7 @@ export function CardPanel({
           <Button
             type="button"
             size="lg"
-            className="w-full bg-amber-500 text-amber-950 hover:bg-amber-400"
+            className="w-full"
             disabled={pending || !card.businessActive}
             onClick={onRedeem}
             data-testid="give-reward"
@@ -93,7 +93,7 @@ export function CardPanel({
         </div>
       )}
 
-      <div className="space-y-3 rounded-3xl border bg-card p-4 shadow-sm">
+      <div className="space-y-3 rounded-3xl border bg-card p-4 shadow-soft">
         <p className="text-sm font-semibold">{t("howMany")}</p>
         <StampsStepper id="visit-stamps" value={count} onChange={onCountChange} min={1} max={MAX_STAMPS_PER_VISIT} />
         <Button

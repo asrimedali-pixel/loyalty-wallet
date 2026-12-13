@@ -1,8 +1,11 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
 
+import { toPlanId } from "@/config/pricing";
 import { routing, toLanguageCode, type AppLocale } from "@/i18n/routing";
+import { PLAN_COOKIE } from "@/lib/billing/plan-cookie";
 import { getSessionUser } from "@/lib/data/merchant";
 import { publicCardTag } from "@/lib/data/public-card";
 import { formDataLogo, formDataToDesign } from "@/lib/merchant/form-data";
@@ -15,8 +18,9 @@ export type CreateMerchantResult =
   | { ok: false; fieldErrors?: FieldErrors; error?: "alreadyHasBusiness" | "notLoggedIn" | "generic" };
 
 /**
- * Creates the business, its owner link and its loyalty program (one database
- * call, all-or-nothing), then uploads the logo if one was chosen.
+ * Creates the business (with the offer chosen: monthly or yearly), its owner
+ * link and its loyalty program (one database call, all-or-nothing), then
+ * uploads the logo if one was chosen.
  * Errors are returned as translation keys; the browser shows the text.
  */
 export async function createMerchant(formData: FormData): Promise<CreateMerchantResult> {
@@ -53,6 +57,7 @@ export async function createMerchant(formData: FormData): Promise<CreateMerchant
     p_stamps_required: data.stampsRequired,
     p_reward_text: data.rewardText,
     p_default_locale: toLanguageCode(locale),
+    p_plan: toPlanId(formData.get("plan")),
   });
 
   if (error) {
@@ -73,6 +78,8 @@ export async function createMerchant(formData: FormData): Promise<CreateMerchant
       : { error: true };
     logoFailed = Boolean(updateError);
   }
+
+  (await cookies()).delete(PLAN_COOKIE);
 
   // Someone may have opened this address before it existed ("not found" is cached too).
   updateTag(publicCardTag(data.slug));

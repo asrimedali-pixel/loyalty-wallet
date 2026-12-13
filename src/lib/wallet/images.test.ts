@@ -1,6 +1,7 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { brandIconSvg, stampLayout, stampStripSvg } from "./images";
+import { brandIconSvg, defaultIconPng, stampLayout, stampStripSvg } from "./images";
 
 describe("stamp strip", () => {
   it("uses 1 row up to 7 stamps, then 2 rows", () => {
@@ -27,5 +28,15 @@ describe("stamp strip", () => {
   it("never draws user text (no fonts needed on the server)", () => {
     expect(stampStripSvg({ total: 10, filled: 2, brandColor: "#000000", width: 10, height: 10 })).not.toContain("<text");
     expect(brandIconSvg("#DB2777", 87)).not.toContain("<text");
+  });
+});
+
+describe("default card icon (business without a logo)", () => {
+  it("is the Yamouri icon from public/brand, at the asked size", async () => {
+    const png = await defaultIconPng("#DB2777", 87);
+    expect(await sharp(png).metadata()).toMatchObject({ format: "png", width: 87, height: 87 });
+    // The Yamouri icon is dark navy, unlike the pink stamp icon it replaces.
+    const { dominant } = await sharp(png).stats();
+    expect(dominant.r).toBeLessThan(60);
   });
 });

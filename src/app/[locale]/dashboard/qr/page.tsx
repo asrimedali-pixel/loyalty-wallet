@@ -43,12 +43,12 @@ async function QrPosterContent() {
   return (
     <div className="space-y-6">
       <div className="space-y-4 print:hidden">
-        <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+        <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-gold-light">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {tCommon("back")}
         </Link>
         <div>
-          <h1 className="text-2xl font-bold">{t("pageTitle")}</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{t("pageTitle")}</h1>
           <p className="text-muted-foreground">{t("pageSubtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">

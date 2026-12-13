@@ -61,7 +61,7 @@ export function SlugField({
     <div className="space-y-2">
       <div
         dir="ltr"
-        className="flex h-12 items-center overflow-hidden rounded-xl border border-input bg-card shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40 aria-invalid:border-destructive"
+        className="flex h-12 items-center overflow-hidden rounded-xl border border-input bg-background/60 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/40 aria-invalid:border-destructive"
         aria-invalid={invalid || undefined}
       >
         <span className="shrink-0 ps-4 text-sm text-muted-foreground">{siteHost}/</span>
@@ -72,19 +72,19 @@ export function SlugField({
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
-          className="h-full rounded-none border-0 ps-0.5 shadow-none focus-visible:ring-0"
+          className="h-full rounded-none border-0 bg-transparent ps-0.5 shadow-none focus-visible:ring-0"
           placeholder="salon-yasmine"
           aria-invalid={invalid || undefined}
         />
         <span className="shrink-0 pe-3" aria-hidden>
           {status === "checking" && <LoaderCircle className="size-5 animate-spin text-muted-foreground" />}
-          {status === "available" && <CircleCheck className="size-5 text-emerald-600" />}
+          {status === "available" && <CircleCheck className="size-5 text-success" />}
           {status === "taken" && <CircleX className="size-5 text-destructive" />}
         </span>
       </div>
       <p aria-live="polite" className="text-sm">
         {status === "checking" && <span className="text-muted-foreground">{t("slugChecking")}</span>}
-        {status === "available" && <span className="font-medium text-emerald-700">{t("slugAvailable")}</span>}
+        {status === "available" && <span className="font-medium text-success">{t("slugAvailable")}</span>}
         {status === "taken" && <span className="font-medium text-destructive">{tValidation("slugTaken")}</span>}
       </p>
     </div>

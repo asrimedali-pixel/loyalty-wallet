@@ -48,7 +48,7 @@ export function LogoPicker({
 
   return (
     <div className="flex items-center gap-4">
-      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-dashed bg-card">
+      <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-dashed border-input bg-background/50">
         {preview ? (
           // eslint-disable-next-line @next/next/no-img-element -- local preview of a picked file
           <img src={preview} alt="" className="size-full object-contain" />

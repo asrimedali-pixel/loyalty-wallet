@@ -1,4 +1,4 @@
-import { Ban, CalendarX, Mail, MessageCircle, RotateCw } from "lucide-react";
+import { Ban, Banknote, CalendarX, Mail, MessageCircle, RotateCw } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -26,6 +26,8 @@ async function BlockedContent() {
   if (access.active) redirect({ href: "/dashboard", locale: await getLocale() });
 
   const support = getSupportContact();
+  // A suspended business is unblocked by you (activate), not by paying.
+  const canPay = access.reason !== "suspended";
   const Icon = access.reason === "suspended" ? Ban : CalendarX;
   const languages = [
     { locale: "ar-MA", lang: "ar", dir: "rtl" },
@@ -56,7 +58,7 @@ async function BlockedContent() {
   return (
     <div className="mx-auto max-w-2xl space-y-4" data-testid="blocked">
       <div className="flex flex-col items-center gap-2 pt-4 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+        <span className="flex size-14 items-center justify-center rounded-full bg-danger-soft text-danger ring-1 ring-danger/25">
           <Icon className="size-7" aria-hidden />
         </span>
         <p className="text-lg font-bold">{merchant.name}</p>
@@ -67,7 +69,7 @@ async function BlockedContent() {
           key={text.lang}
           lang={text.lang}
           dir={text.dir}
-          className="space-y-2 rounded-3xl border bg-card p-5 shadow-sm"
+          className="space-y-2 rounded-3xl border bg-card p-5 shadow-soft"
           data-testid={`blocked-${text.lang}`}
         >
           <h1 className="text-xl font-bold">{text.title}</h1>
@@ -79,10 +81,18 @@ async function BlockedContent() {
 
       {/* Online payment (e.g. CMI) is not built yet. When getOnlinePaymentProvider()
           (src/lib/billing/online-payment.ts) returns a provider, add a "Pay online" button here. */}
-      {role === "owner" && (support.whatsappUrl || support.email) && (
+      {role === "owner" && (canPay || support.whatsappUrl || support.email) && (
         <div className="flex flex-wrap justify-center gap-2">
-          {support.whatsappUrl && (
+          {canPay && (
             <Button asChild size="lg">
+              <Link href="/dashboard/pay" data-testid="blocked-pay">
+                <Banknote aria-hidden />
+                {t("pay")}
+              </Link>
+            </Button>
+          )}
+          {support.whatsappUrl && (
+            <Button asChild size="lg" variant={canPay ? "outline" : "default"}>
               <a href={support.whatsappUrl} target="_blank" rel="noreferrer" data-testid="support-whatsapp">
                 <MessageCircle aria-hidden />
                 {t("whatsapp")}

@@ -1,8 +1,8 @@
 import { getPublicCard } from "@/lib/data/public-card";
-import { brandIconSvg, svgToPng } from "@/lib/wallet/images";
+import { defaultIconPng } from "@/lib/wallet/images";
 
 /**
- * A square icon in the business color, for businesses without a logo.
+ * The card icon for businesses without a logo (the Yamouri "Y").
  * Google Wallet downloads it to show on the card.
  */
 export async function GET(_request: Request, context: RouteContext<"/api/wallet/icon/[slug]">) {
@@ -10,7 +10,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/wallet/
   const card = await getPublicCard(slug);
   if (!card) return new Response("Not found", { status: 404 });
 
-  const png = await svgToPng(brandIconSvg(card.brand_color, 660));
+  const png = await defaultIconPng(card.brand_color, 660);
   return new Response(new Uint8Array(png), {
     headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=3600" },
   });

@@ -89,3 +89,17 @@ export async function getCustomerCount(merchantId: string): Promise<number> {
   if (error) throw new Error(`Could not count customers: ${error.message}`);
   return count ?? 0;
 }
+
+/**
+ * Whether a payment was ever recorded for this business (owners only; RLS
+ * checks it). Before the first payment, the business is on its free trial.
+ */
+export async function hasPaid(merchantId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("payments")
+    .select("id", { count: "exact", head: true })
+    .eq("merchant_id", merchantId);
+  if (error) throw new Error(`Could not read payments: ${error.message}`);
+  return (count ?? 0) > 0;
+}

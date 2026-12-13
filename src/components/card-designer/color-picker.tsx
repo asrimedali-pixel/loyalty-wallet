@@ -31,8 +31,8 @@ export function ColorPicker({
             aria-pressed={selected}
             onClick={() => onChange(color)}
             className={cn(
-              "grid size-10 cursor-pointer place-items-center rounded-full shadow-sm ring-offset-2 ring-offset-background transition-transform active:scale-95",
-              selected && "ring-2 ring-foreground",
+              "grid size-10 cursor-pointer place-items-center rounded-full shadow-sm ring-1 ring-white/15 ring-offset-2 ring-offset-card transition-transform active:scale-95",
+              selected && "ring-2 ring-gold",
             )}
             style={{ backgroundColor: color, color: readableTextColor(color) }}
           >
@@ -43,8 +43,8 @@ export function ColorPicker({
 
       <label
         className={cn(
-          "relative flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-card px-3 text-sm font-medium shadow-sm",
-          isCustom && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+          "relative flex h-10 cursor-pointer items-center gap-2 rounded-full border border-input bg-background/40 px-3 text-sm font-medium",
+          isCustom && "ring-2 ring-gold ring-offset-2 ring-offset-card",
         )}
       >
         <span

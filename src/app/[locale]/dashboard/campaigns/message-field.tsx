@@ -9,10 +9,10 @@ import { CAMPAIGN_MESSAGE_MAX, hourLabel, SEND_HOURS, WEEKDAYS } from "@/lib/val
 /** Pieces shared by the offer, birthday and slow-day forms. */
 
 export const selectClass =
-  "h-12 w-full rounded-xl border border-input bg-card px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "h-12 w-full rounded-xl border border-input bg-background/60 px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
 const textareaClass =
-  "block min-h-28 w-full resize-y rounded-xl border border-input bg-card px-4 py-3 text-base leading-relaxed shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
+  "block min-h-28 w-full resize-y rounded-xl border border-input bg-background/60 px-4 py-3 text-base leading-relaxed shadow-xs outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-invalid:border-destructive";
 
 /** The message box, with a letter counter and optional ready-made ideas. */
 export function MessageField({
@@ -230,7 +230,7 @@ export function LockScreenPreview({
   return (
     <figure className="space-y-2" data-testid="lock-screen-preview">
       <figcaption className="text-xs font-medium text-muted-foreground">{t("preview.label")}</figcaption>
-      <div className="rounded-[28px] bg-gradient-to-b from-slate-700 via-slate-800 to-slate-900 p-4 pt-6">
+      <div className="rounded-[28px] border border-white/10 bg-gradient-to-b from-surface-raised via-card to-background p-4 pt-6">
         <p className="text-center text-4xl font-semibold text-white/90 tabular-nums" dir="ltr" aria-hidden>
           9:41
         </p>

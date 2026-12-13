@@ -5,12 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { PlanPicker } from "@/components/billing/plan-picker";
 import { DesignerLayout } from "@/components/card-designer/designer-layout";
 import { FormField } from "@/components/card-designer/form-field";
 import { BusinessSection, LookSection, RewardSection } from "@/components/card-designer/sections";
 import { SlugField, useSlugAvailability } from "@/components/card-designer/slug-field";
 import type { CardDesignValues, FieldErrorKeys, LogoState } from "@/components/card-designer/types";
 import { Button } from "@/components/ui/button";
+import { pricing, type PlanId } from "@/config/pricing";
 import { getPathname } from "@/i18n/navigation";
 import { DEFAULT_CARD_COLOR } from "@/lib/colors";
 import { designToFormData } from "@/lib/merchant/form-data";
@@ -19,9 +21,10 @@ import { ONBOARDING_STEPS, onboardingSchema, toFieldErrors } from "@/lib/validat
 import { cn } from "@/lib/utils";
 import { createMerchant } from "./actions";
 
-const STEP_KEYS = ["business", "look", "reward"] as const;
+const STEP_KEYS = ["business", "look", "reward", "plan"] as const;
 
-export function OnboardingWizard({ siteHost }: { siteHost: string }) {
+/** initialPlan: the offer clicked on the home page, if any (the owner can change it in the last step). */
+export function OnboardingWizard({ siteHost, initialPlan }: { siteHost: string; initialPlan: PlanId }) {
   const t = useTranslations("Onboarding");
   const tForm = useTranslations("CardForm");
   const tPreview = useTranslations("CardPreview");
@@ -41,6 +44,7 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [logo, setLogo] = useState<LogoState>({ kind: "none" });
+  const [plan, setPlan] = useState<PlanId>(initialPlan);
   const [errors, setErrors] = useState<FieldErrorKeys>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -79,6 +83,7 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
     }
     setFormError(null);
     const formData = designToFormData(values, { slug, locale });
+    formData.set("plan", plan);
     if (logo.kind === "new") formData.set("logo", new File([logo.blob], "logo.png", { type: "image/png" }));
 
     startTransition(async () => {
@@ -120,7 +125,12 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
         <ol className="flex gap-2" aria-label={t("stepOf", { current: step + 1, total: STEP_KEYS.length })}>
           {STEP_KEYS.map((key, index) => (
             <li key={key} className="flex-1">
-              <div className={cn("h-1.5 rounded-full", index <= step ? "bg-brand" : "bg-border")} />
+              <div
+                className={cn(
+                  "h-1.5 rounded-full transition-colors duration-500",
+                  index <= step ? "bg-gold-gradient" : "bg-white/10",
+                )}
+              />
               <span
                 className={cn(
                   "mt-2 block text-xs font-medium",
@@ -134,7 +144,7 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
           ))}
         </ol>
 
-        <div className="space-y-6 rounded-3xl border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+        <div className="space-y-6 rounded-3xl border bg-card/80 p-5 shadow-soft backdrop-blur sm:p-7">
           {step === 0 && (
             <>
               <BusinessSection values={values} errors={errors} onChange={update} />
@@ -165,10 +175,22 @@ export function OnboardingWizard({ siteHost }: { siteHost: string }) {
             />
           )}
           {step === 2 && <RewardSection values={values} errors={errors} onChange={update} />}
+          {step === 3 && (
+            <section className="space-y-4">
+              <div>
+                <h2 id="plan-title" className="text-lg font-bold">
+                  {t("plan.title")}
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("plan.subtitle", { days: pricing.trialDays })}</p>
+              </div>
+              <PlanPicker value={plan} onChange={setPlan} labelledBy="plan-title" />
+              <p className="text-xs text-muted-foreground">{t("plan.later")}</p>
+            </section>
+          )}
         </div>
 
         {formError && (
-          <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-danger/25 bg-danger-soft px-4 py-3 text-sm text-danger">
             {formError}
           </p>
         )}

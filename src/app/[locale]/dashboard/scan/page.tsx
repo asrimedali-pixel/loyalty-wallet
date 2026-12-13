@@ -23,7 +23,7 @@ async function ScanContent() {
   return (
     <div className="mx-auto max-w-md space-y-5">
       {role === "owner" && (
-        <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:underline">
+        <Link href="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-gold-light">
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {tCommon("back")}
         </Link>
@@ -33,7 +33,7 @@ async function ScanContent() {
           {merchant.name}
           {role === "staff" && ` · ${t("staffBadge")}`}
         </p>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       <ScanStation brandColor={merchant.brand_color} />

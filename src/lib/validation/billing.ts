@@ -10,7 +10,8 @@ import { toLatinDigits } from "./phone";
 
 export const MAX_AVERAGE_TICKET = 100_000;
 export const MAX_PAYMENT = 1_000_000;
-export const PAID_PLANS = ["starter", "pro"] as const;
+/** The two offers (prices: src/config/pricing.ts). Same list as the database's plan_code. */
+export const PLANS = ["monthly", "yearly"] as const;
 export const MANUAL_METHODS = ["cash", "bank_transfer"] as const;
 
 /** "45", "45,50", "٤٥" or 45 -> 45.5; anything else -> NaN. Empty -> null. */
@@ -62,7 +63,7 @@ export const adminPaymentSchema = z
     paidOn: day,
     paidUntil: day,
     method: z.enum(MANUAL_METHODS),
-    plan: z.enum(PAID_PLANS),
+    plan: z.enum(PLANS),
     reference: optionalText(100),
     note: optionalText(300),
   })

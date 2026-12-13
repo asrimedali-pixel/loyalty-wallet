@@ -10,7 +10,7 @@ export default function AdminLayout({ children }: LayoutProps<"/[locale]/admin">
       <SiteHeader logoHref="/admin">
         <SignOutButton />
       </SiteHeader>
-      <main className="mx-auto max-w-5xl px-4 pt-2 pb-16">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 pt-8 pb-20">{children}</main>
     </div>
   );
 }
