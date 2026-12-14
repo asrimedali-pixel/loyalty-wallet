@@ -20,6 +20,7 @@ the rules to follow, and **where the work stopped**. `README.md` is the owner's 
   الفاخر وصفحة الاستقبال، العروض بالشهر (150 درهم) وبالعام (900 درهم) مع 7 أيام مجانية، صفحة "خلص الاشتراك"
   بالتحويل البنكي، وأخيرا تسجيل الدخول بالإيميل وكلمة السر وGoogle (PR #6، 13 دجنبر 2026).
   الفحوصات كاملين ناجحين.
+- **طريقة الخدمة:** المشروع فالبيسي ← رفع لـ GitHub ← سحب للـ VPS ديال Hostinger (الربط مع Hostinger باقي).
 - **الخطوة الجاية:** تجهيز الإطلاق (القسم 8 فـ `README.md`): Supabase، الدومين، Vercel Pro، شهادة Apple،
   حساب Google Wallet، خدمة الإيميل (SMTP)، ومراجعة الدارجة. الدفع الأونلاين (CMI) باقي ما تبناش.
 
@@ -41,7 +42,12 @@ UI language: **Darija in Arabic script, RTL, default** (`ar-MA`, no URL prefix) 
 
 ## 2. Where we stopped (last update: 2026-12-14)
 
-All work is merged into `main` (Vercel deploys `main` automatically, if the owner connected it).
+All feature work is merged into `main`.
+
+**Workflow decided on 2026-12-14 (owner's choice):** the project lives on the owner's **PC** → changes are pushed
+to **GitHub** (`asrimedali-pixel/loyalty-wallet`) → the **Hostinger VPS** pulls from GitHub and runs the app.
+The VPS is not connected yet (the owner links Hostinger later). Hosting is moving from Vercel to this VPS:
+the README's Vercel steps (sections 4b, 8) still need rewriting for the VPS once it is set up.
 
 | Date | PR | What |
 |---|---|---|
@@ -198,5 +204,6 @@ Business rules already implemented (keep them consistent):
 - They do Supabase/Vercel/Apple/Google setup themselves by following `README.md`; keep it updated (setup, a manual test
   section per feature, the pre-launch checklist) whenever behaviour or setup changes.
 - Never ask for, or accept, secrets in chat.
+- Flow: PC → GitHub → Hostinger VPS (`git pull` on the VPS, then build and restart). Never edit code directly on the VPS.
 - Git: work on a `claude/*` branch, one PR per feature, the owner merges into `main`. Commit messages: short title,
   bullet-point body describing what changed for the user.
