@@ -48,7 +48,10 @@ All feature work is merged into `main`.
 
 **Workflow decided on 2026-12-14 (owner's choice):** the project lives on the owner's **PC** → changes are pushed
 to **GitHub** (`asrimedali-pixel/loyalty-wallet`) → the **Hostinger VPS** pulls from GitHub and runs the app.
-Hosting moves from Vercel to this VPS. The owner has the Hostinger VPS (with Claude on it) and the domain **`yamouri.io`** (Hostinger).
+Hosting moves from Vercel to this VPS. The owner has the Hostinger VPS and the domain **`yamouri.io`** (Hostinger).
+VPS: `srv2191070.hstgr.cloud`, IP `2.25.21.138`, Ubuntu 24.04, KVM 4. It **already runs Chatwoot in Docker**
+(Hostinger app, port 3000): never stop or change it. Yamouri uses port 3210; how to share ports 80/443 with
+Chatwoot is in `deploy/VPS.md` step 0. Only Claude sessions on the owner's PC (SSH) or on the VPS can reach it.
 
 **2026-12-16:** the VPS deployment kit is ready in `deploy/` (guide `deploy/VPS.md`, nginx site, systemd service,
 `update.sh`). Tested in a container: production build, `next start -H localhost` behind the exact nginx config
@@ -138,8 +141,8 @@ In a cloud container, Postgres 16 is installed but stopped: `pg_ctlcluster 16 ma
   wrong. Live updates/notifications only work on an `https://` address (not localhost).
 - Camera scanning needs a secure context (`localhost` or `https`).
 - **Self-hosting:** start with `next start -H localhost`, never `-H 127.0.0.1`: with 127.0.0.1 the next-intl rewrite
-  (`/` → `/ar-MA`) is treated as external and loops (`Failed to proxy http://localhost:3000/ar-MA/ar-MA/...`).
-  nginx must point to `http://localhost:3000`, rewrite the app's redirects (`proxy_redirect`), and not buffer
+  (`/` → `/ar-MA`) is treated as external and loops (`Failed to proxy http://localhost:3210/ar-MA/ar-MA/...`).
+  The app listens on port **3210** (3000 is Chatwoot's on the VPS). nginx must point to `http://localhost:3210`, rewrite the app's redirects (`proxy_redirect`), and not buffer
   (`proxy_buffering off`, pages stream). `NEXT_PUBLIC_SITE_URL` is required on the VPS, and `NEXT_PUBLIC_*` values are
   built in: change one → rebuild (`deploy/update.sh`).
 

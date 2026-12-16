@@ -43,7 +43,7 @@ systemctl restart "$SERVICE"
 
 # Wait until the app answers (the home page, or a redirect from it).
 for _ in $(seq 1 30); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/ || true)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3210/ || true)"
   if [[ "$code" =~ ^(200|307|308)$ ]]; then
     echo "Done: the site is online (HTTP $code)."
     exit 0
