@@ -21,9 +21,9 @@ the rules to follow, and **where the work stopped**. `README.md` is the owner's 
   بالتحويل البنكي، وأخيرا تسجيل الدخول بالإيميل وكلمة السر وGoogle (PR #6، 13 دجنبر 2026).
   الفحوصات كاملين ناجحين.
 - **طريقة الخدمة:** المشروع فالبيسي ← رفع لـ GitHub ← سحب للـ VPS ديال Hostinger.
-- **16 دجنبر 2026:** الملفات باش يطلع الموقع فالـ VPS واجدين فـ `deploy/` (الدليل: `deploy/VPS.md`). باقي خاصهم
-  يتطبقو فالـ VPS نيت، مع الدومين `yamouri.io` وhttps.
-- **الخطوة الجاية:** تطليع الموقع فالـ VPS بالدومين، ومن بعد تجهيز الإطلاق: Supabase، شهادة Apple،
+- **16 دجنبر 2026:** الموقع طالع فـ **https://yamouri.io** فالـ VPS (Docker حدا التطبيقات الأخرى، https خدام).
+  التحديث: `bash /docker/yamouri/deploy/update-docker.sh` فالـ VPS.
+- **الخطوة الجاية:** العنوان الجديد فـ Supabase (Site URL + Redirect URLs + الجدولة)، ومن بعد: شهادة Apple،
   حساب Google Wallet، خدمة الإيميل (SMTP)، ومراجعة الدارجة. الدفع الأونلاين (CMI) باقي ما تبناش.
 
 ---
@@ -50,15 +50,16 @@ All feature work is merged into `main`.
 to **GitHub** (`asrimedali-pixel/loyalty-wallet`) → the **Hostinger VPS** pulls from GitHub and runs the app.
 Hosting moves from Vercel to this VPS. The owner has the Hostinger VPS and the domain **`yamouri.io`** (Hostinger).
 VPS: `srv2191070.hstgr.cloud`, IP `2.25.21.138`, Ubuntu 24.04, KVM 4. It **already runs Chatwoot in Docker**
-(Hostinger app, port 3000): never stop or change it. Yamouri uses port 3210; how to share ports 80/443 with
-Chatwoot is in `deploy/VPS.md` step 0. Only Claude sessions on the owner's PC (SSH) or on the VPS can reach it.
+(Hostinger app) plus other apps, all behind Chatwoot's **Traefik** on 80/443: never stop or change them.
+Only Claude sessions on the owner's PC (SSH key `~/.ssh/yamouri_vps`, `root@2.25.21.138`) or on the VPS can reach it.
 
-**2026-12-16:** the VPS deployment kit is ready in `deploy/` (guide `deploy/VPS.md`, nginx site, systemd service,
-`update.sh`). Tested in a container: production build, `next start -H localhost` behind the exact nginx config
-(home, `/fr`, `/signup`, `/login` → 200, private pages redirect to `/login` on the public address, home streams).
-**Not done yet:** running it on the real VPS, the domain's DNS, https, and pointing Supabase/Google to the domain
-(`deploy/VPS.md` steps 1, 7, 8). Site address once live: `https://yamouri.io` (`NEXT_PUBLIC_SITE_URL`). The README's Vercel
-steps (sections 4b, 8) still need rewriting for the VPS once it runs.
+**2026-12-16: live at https://yamouri.io.** Yamouri runs as the Docker container `yamouri_app` in `/docker/yamouri`
+(`Dockerfile`, `deploy/docker-compose.yml` with Traefik labels, Let's Encrypt https by Traefik; `www` redirects to the
+apex). Update: `bash /docker/yamouri/deploy/update-docker.sh`. See `deploy/VPS.md`, "VPS with Traefik (Docker)".
+The nginx/systemd files in `deploy/` are for a plain VPS and are not used on this one. DNS: `A @ → 2.25.21.138`.
+Checked: home, `/fr`, `/signup`, `/login`, a business page → 200; `/dashboard` → 307 to `https://yamouri.io/login`.
+**Not done yet:** Supabase URL Configuration + `start_campaign_scheduler('https://yamouri.io')` (`deploy/VPS.md` step 8),
+Apple/Google Wallet live keys, SMTP. The README's Vercel steps (sections 4b, 8) still need rewriting for the VPS.
 
 | Date | PR | What |
 |---|---|---|
@@ -111,8 +112,9 @@ Code not built yet (only when the owner asks):
 - **zod 4** for validation; `passkit-generator` + `node-forge` (Apple), `jose` (Google JWT), `qrcode`, `jsqr`, `sharp`.
 - **Vitest 5** for unit tests; plain SQL check scripts for the database.
 - Node.js 22+. Fonts self-hosted via `@fontsource`.
-- **Hosting: the owner's Hostinger VPS** (nginx → `next start` as the systemd service `yamouri`, Let's Encrypt https).
-  Everything is in `deploy/`: `VPS.md` (step-by-step guide), `nginx-yamouri.conf`, `yamouri.service`, `update.sh`.
+- **Hosting: the owner's Hostinger VPS**, in Docker behind the VPS's Traefik (`Dockerfile`, `deploy/docker-compose.yml`,
+  `deploy/update-docker.sh`; Let's Encrypt https by Traefik). `deploy/` also keeps a plain-VPS variant (nginx + systemd:
+  `nginx-yamouri.conf`, `yamouri.service`, `update.sh`), not used on this VPS. Guide: `deploy/VPS.md`.
   The README still describes Vercel; the VPS replaces it.
 
 ## 4. Commands
