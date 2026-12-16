@@ -48,10 +48,27 @@ ss -tlnp | grep -E ':(80|443)\b'
 - **80/443 held by a host nginx** that serves Chatwoot: keep it, just add the Yamouri site file next to Chatwoot's
   (step 7, without deleting anything).
 - **80/443 held by a Docker proxy** (Traefik, Caddy, nginx-proxy… in front of Chatwoot): don't install a second
-  program on 80/443. Keep nginx for Yamouri (it fixes the app's redirects, see `nginx-yamouri.conf`) but make it
-  listen only on the Docker bridge, e.g. `listen 172.17.0.1:8210;` instead of `listen 80;`, and add to the existing
-  proxy a route `yamouri.io` + `www.yamouri.io` → `http://172.17.0.1:8210`, with https from that proxy (not
-  certbot). **Tell the owner what you found and what you'll change before touching that proxy's config.**
+  program on 80/443, and skip steps 2 to 7. **This is the owner's VPS** (found 2026-12-16): Chatwoot's Traefik
+  (`chatwoot-traefik-1`, config in `/root/chatwoot`) holds 80/443 and finds apps by their Docker labels, with https
+  from Let's Encrypt (`certresolver=letsencrypt`). Several other apps run behind it (`chat.`, `n8n.`, `kassa.`,
+  `nouba.`, `fidelite.`, `modakira.yamouri.io`, `api.grilladelegout.com`): never stop or change them.
+  See "VPS with Traefik (Docker)" below.
+
+### VPS with Traefik (Docker): how Yamouri runs on the owner's VPS (live since 2026-12-16)
+
+Yamouri runs as its own container `yamouri_app` (built from `Dockerfile`), on Traefik's `web` network, with the labels
+in `deploy/docker-compose.yml` (`yamouri.io` → the app; `www.yamouri.io` → redirect to `yamouri.io`). Traefik and the
+other apps are not touched. No nginx, Node.js or certbot on the host. Port 3210 and the systemd service are not used here.
+
+```bash
+git clone https://github.com/asrimedali-pixel/loyalty-wallet.git /docker/yamouri
+# .env.local: copied from the PC with scp (never through a chat), then:
+#   NEXT_PUBLIC_SITE_URL=https://yamouri.io   and   chmod 600 /docker/yamouri/.env.local
+bash /docker/yamouri/deploy/update-docker.sh   # build the image, start the container, check it answers
+```
+
+Every update after that: `bash /docker/yamouri/deploy/update-docker.sh` (instead of `deploy/update.sh` in step 9).
+Logs: `docker logs yamouri_app --tail 100`. DNS (hPanel): `A @ → 2.25.21.138`, `CNAME www → yamouri.io`.
 
 If the VPS has less than 2 GB of RAM, add swap so `npm run build` doesn't run out of memory:
 

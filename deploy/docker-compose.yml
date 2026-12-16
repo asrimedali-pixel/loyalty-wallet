@@ -1,0 +1,44 @@
+# Yamouri on a VPS where Traefik (Docker) already holds ports 80/443, as on the owner's Hostinger VPS
+# (Traefik comes with the Chatwoot app there). Traefik sees the labels below, sends yamouri.io to this container
+# and gets the https certificate by itself. Nothing in Traefik or in the other apps is changed.
+#
+# Start or update (from /docker/yamouri):   bash deploy/update-docker.sh
+# Logs:                                     docker logs yamouri_app --tail 100
+
+services:
+  yamouri:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: yamouri:latest
+    container_name: yamouri_app
+    restart: unless-stopped
+    # The settings file on the VPS, read when the app starts: after changing a secret (Wallet keys, bank details),
+    # `docker compose -f deploy/docker-compose.yml up -d --force-recreate` is enough. NEXT_PUBLIC_* values are built
+    # into the site: after changing one of those, run deploy/update-docker.sh (it rebuilds).
+    volumes:
+      - ../.env.local:/app/.env.local:ro
+    networks:
+      - web
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: web
+      traefik.http.services.yamouri.loadbalancer.server.port: "3000"
+      # The site itself.
+      traefik.http.routers.yamouri.rule: Host(`yamouri.io`)
+      traefik.http.routers.yamouri.entrypoints: websecure
+      traefik.http.routers.yamouri.tls.certresolver: letsencrypt
+      traefik.http.routers.yamouri.service: yamouri
+      # www.yamouri.io sends people to yamouri.io (one address, so logins and wallet cards stay on it).
+      traefik.http.routers.yamouri-www.rule: Host(`www.yamouri.io`)
+      traefik.http.routers.yamouri-www.entrypoints: websecure
+      traefik.http.routers.yamouri-www.tls.certresolver: letsencrypt
+      traefik.http.routers.yamouri-www.service: yamouri
+      traefik.http.routers.yamouri-www.middlewares: yamouri-www-redirect
+      traefik.http.middlewares.yamouri-www-redirect.redirectregex.regex: ^https://www\.yamouri\.io/(.*)
+      traefik.http.middlewares.yamouri-www-redirect.redirectregex.replacement: https://yamouri.io/$${1}
+      traefik.http.middlewares.yamouri-www-redirect.redirectregex.permanent: "true"
+
+networks:
+  web:
+    external: true

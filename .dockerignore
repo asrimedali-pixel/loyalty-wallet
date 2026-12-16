@@ -1,0 +1,8 @@
+# Files Docker leaves out when building the image (see Dockerfile).
+# .env.local is NOT listed: the build needs it.
+node_modules
+.next
+.git
+coverage
+*.tsbuildinfo
+npm-debug.log*
