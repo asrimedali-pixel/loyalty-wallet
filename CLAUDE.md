@@ -62,7 +62,13 @@ Checked: home, `/fr`, `/signup`, `/login`, a business page → 200; `/dashboard`
 Supabase (2026-12-16): all 7 migrations are applied; Site URL `https://yamouri.io`, Redirect URLs `https://yamouri.io/**`
 and `https://www.yamouri.io/**` (the old `yamouri.vercel.app/**` kept); pg_cron + pg_net on and
 `start_campaign_scheduler('https://yamouri.io')` run (OK).
-**Not done yet:** Apple/Google Wallet live keys (still test mode), SMTP, Google login origins if Google login is used.
+Google Wallet (2026-12-16): live keys on the VPS. Google account `Medali Elasri`: Pay & Wallet Console business
+"Yamouri" (issuer `3388000000023250942`), Google Cloud project `yamouri` (Wallet API on), service account
+`yamouri-wallet@yamouri.iam.gserviceaccount.com` = Developer in the console. Checked from the VPS: token OK, issuer
+visible. Until Google grants **publishing access** (console → Google Wallet API → "Demander"), only console users can
+save cards. (A second, unused "Yamouri" business was made by mistake on the owner's other Google account: ignore it.)
+**Not done yet:** Google publishing access request, Apple Wallet (needs the owner's Apple Developer account), SMTP,
+Google login origins if Google login is used.
 The README's Vercel steps (sections 4b, 8) still need rewriting for the VPS.
 
 | Date | PR | What |

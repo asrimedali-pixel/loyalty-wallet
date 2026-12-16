@@ -13,6 +13,11 @@ services:
     image: yamouri:latest
     container_name: yamouri_app
     restart: unless-stopped
+    # The settings file on the VPS, read when the app starts: after changing a secret (Wallet keys, bank details),
+    # `docker compose -f deploy/docker-compose.yml up -d --force-recreate` is enough. NEXT_PUBLIC_* values are built
+    # into the site: after changing one of those, run deploy/update-docker.sh (it rebuilds).
+    volumes:
+      - ../.env.local:/app/.env.local:ro
     networks:
       - web
     labels:
