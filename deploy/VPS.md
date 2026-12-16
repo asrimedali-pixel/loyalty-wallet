@@ -2,8 +2,8 @@
 
 Workflow: **PC → GitHub (`main`) → VPS**. The VPS only pulls from GitHub; nobody edits code on it.
 
-This guide is written for the owner **and** for Claude running on the VPS. Replace `YOUR_DOMAIN` everywhere with
-the real domain (without `https://` and without `www`).
+This guide is written for the owner **and** for Claude running on the VPS. The domain is **`yamouri.io`**
+(bought at Hostinger), with `www.yamouri.io` as a second name.
 
 > **For Claude on the VPS:** read `CLAUDE.md` first. Do step 0 and report what you find before changing anything.
 > Never ask the owner to paste secrets (keys, passwords, bank details) in the chat: they type them into
@@ -41,18 +41,18 @@ echo '/swapfile none swap sw 0 0' >> /etc/fstab
 
 ## 1. Point the domain to the VPS (owner, in hPanel)
 
-Hostinger **hPanel → Domains → YOUR_DOMAIN → DNS / Nameservers → DNS records**:
+Hostinger **hPanel → Domains → yamouri.io → DNS / Nameservers → DNS records**:
 
 | Type | Name | Points to | TTL |
 |---|---|---|---|
 | A | `@` | the VPS IP (step 0) | 3600 |
-| CNAME | `www` | `YOUR_DOMAIN` | 3600 |
+| CNAME | `www` | `yamouri.io` | 3600 |
 
 Delete an older `A @` or `CNAME www` record that points somewhere else (for example Hostinger's parking page).
 Check from the VPS (can take from a few minutes to a few hours):
 
 ```bash
-getent hosts YOUR_DOMAIN www.YOUR_DOMAIN   # both must show the VPS IP
+getent hosts yamouri.io www.yamouri.io   # both must show the VPS IP
 ```
 
 ## 2. Install the tools
@@ -86,7 +86,7 @@ nano .env.local
 Fill in at least (the comments in the file say where each value comes from):
 
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- `NEXT_PUBLIC_SITE_URL=https://YOUR_DOMAIN` (**required** on the VPS: there is no Vercel address to fall back on)
+- `NEXT_PUBLIC_SITE_URL=https://yamouri.io` (**required** on the VPS: there is no Vercel address to fall back on)
 - `SUPPORT_WHATSAPP`, `SUPPORT_EMAIL`, the `PAYMENT_*` bank details if you want them shown
 - Apple/Google Wallet values later (README section 9); empty = test mode
 
@@ -113,7 +113,7 @@ curl -sI http://localhost:3000/ | head -1   # HTTP/1.1 200 (or 307)
 ## 7. nginx + https
 
 ```bash
-DOMAIN=YOUR_DOMAIN                            # the real domain, e.g. yamouri.io
+DOMAIN=yamouri.io
 cd /var/www/loyalty-wallet
 sed "s/YOUR_DOMAIN/$DOMAIN/g" deploy/nginx-yamouri.conf > /etc/nginx/sites-available/yamouri
 ln -sf /etc/nginx/sites-available/yamouri /etc/nginx/sites-enabled/yamouri
@@ -122,24 +122,24 @@ nginx -t && systemctl reload nginx
 certbot --nginx -d "$DOMAIN" -d "www.$DOMAIN" --redirect -m OWNER_EMAIL --agree-tos -n
 ```
 
-Certbot renews the certificate by itself. Open `https://YOUR_DOMAIN`: the Yamouri home page must show.
+Certbot renews the certificate by itself. Open `https://yamouri.io`: the Yamouri home page must show.
 
 Firewall: if `ufw` is active, allow the web without closing SSH: `ufw allow OpenSSH && ufw allow 'Nginx Full'`.
 Also check the firewall in **hPanel → VPS → Security → Firewall** lets ports 80 and 443 in.
 
 ## 8. Tell Supabase and Google the new address (owner)
 
-1. **Supabase → Authentication → URL Configuration:** Site URL = `https://YOUR_DOMAIN`; Redirect URLs: add
-   `https://YOUR_DOMAIN/**` (and `https://www.YOUR_DOMAIN/**`).
+1. **Supabase → Authentication → URL Configuration:** Site URL = `https://yamouri.io`; Redirect URLs: add
+   `https://yamouri.io/**` (and `https://www.yamouri.io/**`).
 2. **Supabase → SQL Editor:** if not done yet, run every file of `supabase/migrations/` in name order (README section 2).
    Then start (or move) the automatic campaign sending to the new address:
 
    ```sql
-   select private.start_campaign_scheduler('https://YOUR_DOMAIN');
+   select private.start_campaign_scheduler('https://yamouri.io');
    ```
 
 3. **Google login** (if switched on, README 2a): Google Cloud → Clients → Yamouri → **Authorized JavaScript origins**:
-   add `https://YOUR_DOMAIN`. Branding → Authorized domains: add `YOUR_DOMAIN`.
+   add `https://yamouri.io`. Branding → Authorized domains: add `yamouri.io`.
 4. Test: sign up, create a card, open the public page on a phone, scan, send an offer (README sections 4 to 4g).
 
 ## 9. Every update after that

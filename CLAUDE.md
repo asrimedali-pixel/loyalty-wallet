@@ -22,7 +22,7 @@ the rules to follow, and **where the work stopped**. `README.md` is the owner's 
   الفحوصات كاملين ناجحين.
 - **طريقة الخدمة:** المشروع فالبيسي ← رفع لـ GitHub ← سحب للـ VPS ديال Hostinger.
 - **16 دجنبر 2026:** الملفات باش يطلع الموقع فالـ VPS واجدين فـ `deploy/` (الدليل: `deploy/VPS.md`). باقي خاصهم
-  يتطبقو فالـ VPS نيت، مع الدومين وhttps.
+  يتطبقو فالـ VPS نيت، مع الدومين `yamouri.io` وhttps.
 - **الخطوة الجاية:** تطليع الموقع فالـ VPS بالدومين، ومن بعد تجهيز الإطلاق: Supabase، شهادة Apple،
   حساب Google Wallet، خدمة الإيميل (SMTP)، ومراجعة الدارجة. الدفع الأونلاين (CMI) باقي ما تبناش.
 
@@ -48,13 +48,13 @@ All feature work is merged into `main`.
 
 **Workflow decided on 2026-12-14 (owner's choice):** the project lives on the owner's **PC** → changes are pushed
 to **GitHub** (`asrimedali-pixel/loyalty-wallet`) → the **Hostinger VPS** pulls from GitHub and runs the app.
-Hosting moves from Vercel to this VPS. The owner has the Hostinger VPS (with Claude on it) and a domain to use.
+Hosting moves from Vercel to this VPS. The owner has the Hostinger VPS (with Claude on it) and the domain **`yamouri.io`** (Hostinger).
 
 **2026-12-16:** the VPS deployment kit is ready in `deploy/` (guide `deploy/VPS.md`, nginx site, systemd service,
 `update.sh`). Tested in a container: production build, `next start -H localhost` behind the exact nginx config
 (home, `/fr`, `/signup`, `/login` → 200, private pages redirect to `/login` on the public address, home streams).
 **Not done yet:** running it on the real VPS, the domain's DNS, https, and pointing Supabase/Google to the domain
-(`deploy/VPS.md` steps 1, 7, 8). The domain name is not written in the repo yet: ask the owner. The README's Vercel
+(`deploy/VPS.md` steps 1, 7, 8). Site address once live: `https://yamouri.io` (`NEXT_PUBLIC_SITE_URL`). The README's Vercel
 steps (sections 4b, 8) still need rewriting for the VPS once it runs.
 
 | Date | PR | What |
@@ -85,7 +85,7 @@ Owner-side setup before launch (detailed in `README.md` section 8, in this order
 
 1. Supabase: run every file in `supabase/migrations/` in name order, make the owner super admin
    (`insert into public.platform_admins ...`), start the scheduler (`select private.start_campaign_scheduler('https://…')`).
-2. Domain (the owner has one at Hostinger). 3. Put the app on the VPS with `deploy/VPS.md` (replaces Vercel).
+2. Domain: `yamouri.io` (bought, at Hostinger). 3. Put the app on the VPS with `deploy/VPS.md` (replaces Vercel).
 4. Apple Developer: Pass Type ID + certificate (after the final domain is chosen: Apple cards remember their URL).
 5. Google Wallet: issuer + service account, then "Request publishing access".
 6. SMTP (Resend/Brevo) in Supabase; then optionally the bilingual login-code email and turning **Confirm email** back on.
