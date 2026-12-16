@@ -23,7 +23,8 @@ the rules to follow, and **where the work stopped**. `README.md` is the owner's 
 - **طريقة الخدمة:** المشروع فالبيسي ← رفع لـ GitHub ← سحب للـ VPS ديال Hostinger.
 - **16 دجنبر 2026:** الموقع طالع فـ **https://yamouri.io** فالـ VPS (Docker حدا التطبيقات الأخرى، https خدام).
   التحديث: `bash /docker/yamouri/deploy/update-docker.sh` فالـ VPS.
-- **الخطوة الجاية:** العنوان الجديد فـ Supabase (Site URL + Redirect URLs + الجدولة)، ومن بعد: شهادة Apple،
+- **Supabase:** العنوان الجديد متسجل والإرسال الأوتوماتيكي ديال العروض خدام.
+- **الخطوة الجاية:** شهادة Apple،
   حساب Google Wallet، خدمة الإيميل (SMTP)، ومراجعة الدارجة. الدفع الأونلاين (CMI) باقي ما تبناش.
 
 ---
@@ -58,8 +59,11 @@ Only Claude sessions on the owner's PC (SSH key `~/.ssh/yamouri_vps`, `root@2.25
 apex). Update: `bash /docker/yamouri/deploy/update-docker.sh`. See `deploy/VPS.md`, "VPS with Traefik (Docker)".
 The nginx/systemd files in `deploy/` are for a plain VPS and are not used on this one. DNS: `A @ → 2.25.21.138`.
 Checked: home, `/fr`, `/signup`, `/login`, a business page → 200; `/dashboard` → 307 to `https://yamouri.io/login`.
-**Not done yet:** Supabase URL Configuration + `start_campaign_scheduler('https://yamouri.io')` (`deploy/VPS.md` step 8),
-Apple/Google Wallet live keys, SMTP. The README's Vercel steps (sections 4b, 8) still need rewriting for the VPS.
+Supabase (2026-12-16): all 7 migrations are applied; Site URL `https://yamouri.io`, Redirect URLs `https://yamouri.io/**`
+and `https://www.yamouri.io/**` (the old `yamouri.vercel.app/**` kept); pg_cron + pg_net on and
+`start_campaign_scheduler('https://yamouri.io')` run (OK).
+**Not done yet:** Apple/Google Wallet live keys (still test mode), SMTP, Google login origins if Google login is used.
+The README's Vercel steps (sections 4b, 8) still need rewriting for the VPS.
 
 | Date | PR | What |
 |---|---|---|
