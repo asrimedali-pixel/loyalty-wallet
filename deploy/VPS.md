@@ -23,7 +23,7 @@ This guide is written for the owner **and** for Claude running on the VPS. The d
 ```bash
 cat /etc/os-release | head -3      # expected: Ubuntu 22.04 or 24.04
 free -h && df -h /                 # RAM (2 GB+ is comfortable for the build) and free disk (5 GB+)
-ss -tlnp | grep -E ':(80|443|3000)\b' || echo "ports 80, 443, 3000 free"
+ss -tlnp | grep -E ":(80|443|3000|3210)\b" || echo "ports 80, 443, 3000, 3210 free"
 nginx -v; node -v; git --version   # what is already installed
 curl -s https://api.ipify.org; echo  # the VPS public IP
 ```
@@ -31,6 +31,27 @@ curl -s https://api.ipify.org; echo  # the VPS public IP
 If ports 80/443 are already used (another site, a control panel such as CloudPanel, Coolify, OpenLiteSpeed or a
 Docker proxy), **stop and tell the owner**: the steps below assume a plain nginx, and the site must be added to
 what is there instead.
+
+### This VPS already runs Chatwoot (Docker) — keep it working
+
+The owner's VPS (`srv2191070.hstgr.cloud`, IP `2.25.21.138`, Ubuntu 24.04, KVM 4) was set up by Hostinger with the
+**Chatwoot** app, in Docker. Chatwoot uses port **3000**: that is why Yamouri uses **3210**. Never stop, remove or
+change the Chatwoot containers. See who holds the web ports:
+
+```bash
+docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Ports}}'
+ss -tlnp | grep -E ':(80|443)\b'
+```
+
+- **80 and 443 free** (Chatwoot only on 3000): follow this guide as written. The nginx site only answers for
+  `yamouri.io` / `www.yamouri.io`; in step 7, **don't** delete `sites-enabled/default` if it serves Chatwoot.
+- **80/443 held by a host nginx** that serves Chatwoot: keep it, just add the Yamouri site file next to Chatwoot's
+  (step 7, without deleting anything).
+- **80/443 held by a Docker proxy** (Traefik, Caddy, nginx-proxy… in front of Chatwoot): don't install a second
+  program on 80/443. Keep nginx for Yamouri (it fixes the app's redirects, see `nginx-yamouri.conf`) but make it
+  listen only on the Docker bridge, e.g. `listen 172.17.0.1:8210;` instead of `listen 80;`, and add to the existing
+  proxy a route `yamouri.io` + `www.yamouri.io` → `http://172.17.0.1:8210`, with https from that proxy (not
+  certbot). **Tell the owner what you found and what you'll change before touching that proxy's config.**
 
 If the VPS has less than 2 GB of RAM, add swap so `npm run build` doesn't run out of memory:
 
@@ -107,7 +128,7 @@ sudo -u yamouri -H npm run build
 cp /var/www/loyalty-wallet/deploy/yamouri.service /etc/systemd/system/yamouri.service
 systemctl daemon-reload && systemctl enable --now yamouri
 systemctl status yamouri --no-pager
-curl -sI http://localhost:3000/ | head -1   # HTTP/1.1 200 (or 307)
+curl -sI http://localhost:3210/ | head -1   # HTTP/1.1 200 (or 307)
 ```
 
 ## 7. nginx + https
@@ -167,7 +188,7 @@ certbot certificates                        # https certificate and its expiry d
 ```
 
 - "502 Bad Gateway": the app is not running → `journalctl -u yamouri`.
-- Pages never load and the log says `Failed to proxy http://localhost:3000/ar-MA/ar-MA/...`: the service must start
+- Pages never load and the log says `Failed to proxy http://localhost:3210/ar-MA/ar-MA/...`: the service must start
   with `-H localhost` (as in `deploy/yamouri.service`), never `-H 127.0.0.1`.
 - Login link or Google sends back to `localhost` or the old address → step 8, and `NEXT_PUBLIC_SITE_URL` + rebuild.
 - Apple/Google Wallet cards remember the address they were made on: pick the final domain **before** real customers

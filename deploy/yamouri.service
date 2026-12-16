@@ -21,7 +21,7 @@ Environment=NODE_ENV=production
 # Only reachable from the VPS: nginx forwards the public traffic to it.
 # Keep "-H localhost": with "-H 127.0.0.1" the language rewrite (/ -> /ar-MA) is treated as an outside address
 # and loops, so no page loads (tested 2026-12-16).
-ExecStart=/var/www/loyalty-wallet/node_modules/.bin/next start -H localhost -p 3000
+ExecStart=/var/www/loyalty-wallet/node_modules/.bin/next start -H localhost -p 3210
 Restart=always
 RestartSec=5
 
