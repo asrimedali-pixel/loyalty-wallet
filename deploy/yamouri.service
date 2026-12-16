@@ -1,0 +1,29 @@
+# systemd service: keeps Yamouri running on the VPS, and starts it again after a crash or a reboot.
+#
+# Install:
+#   cp deploy/yamouri.service /etc/systemd/system/yamouri.service
+#   systemctl daemon-reload && systemctl enable --now yamouri
+# See it:      systemctl status yamouri
+# Its logs:    journalctl -u yamouri -n 100 --no-pager
+
+[Unit]
+Description=Yamouri loyalty cards (Next.js)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yamouri
+Group=yamouri
+WorkingDirectory=/var/www/loyalty-wallet
+Environment=NODE_ENV=production
+# Settings and secrets are read from /var/www/loyalty-wallet/.env.local by Next.js itself.
+# Only reachable from the VPS: nginx forwards the public traffic to it.
+# Keep "-H localhost": with "-H 127.0.0.1" the language rewrite (/ -> /ar-MA) is treated as an outside address
+# and loops, so no page loads (tested 2026-12-16).
+ExecStart=/var/www/loyalty-wallet/node_modules/.bin/next start -H localhost -p 3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
